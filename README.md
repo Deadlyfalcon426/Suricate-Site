@@ -13,7 +13,7 @@ The website is a collection preview. Real sales are not open, the cart is unavai
 - **Updates (`updates.html`)**: an empty updates page displaying “No updates yet.”
 - **Error page (`404.html`)**: a simple page with a homepage return link. Cart links currently lead here. It also serves as the custom missing-page template when included in the deployed Cloudflare Pages output.
 
-The homepage, Animals page, and error page share the same green announcement banner and header appearance, including the logo, section links, Animals link, cart link, and responsive mobile menu. Links from the Animals and error pages return to the appropriate homepage sections.
+The homepage, Animals page, Updates page, and error page share the same green announcement banner and header appearance, including the logo, section links, Animals link, cart link, and responsive mobile menu. Links from the Animals and error pages return to the appropriate homepage sections.
 
 Visitors can save and remove favorite concepts, filter tees and hoodies, and view saved favorites in a dialog. Favorites use browser `localStorage`; they are specific to that browser and site origin. They are not orders, reservations, or cart items, and they do not transfer automatically between domains. If storage is unavailable, favorites last only for the current visit.
 
@@ -31,6 +31,8 @@ Open **http://localhost:3000/**. On systems where Python is named `python3`, use
 
 Use a local server for previewing the complete site: some links and asset paths start with `/` and expect the site to be served from a web root.
 
+For local previews, `updates/index.html` redirects `/updates/` to `/updates.html` so the archived article folder does not appear as a directory listing. This redirect does not require JavaScript; the deployed site serves the Updates page at `/updates` directly.
+
 ## Files and structure
 
 | Path | Purpose |
@@ -38,7 +40,7 @@ Use a local server for previewing the complete site: some links and asset paths 
 | `index.html`, `animals.html`, `updates.html`, `404.html` | Source pages |
 | `style.css` | Homepage styling |
 | `pages.css` | Supporting-page styling |
-| `header.css`, `header.js` | Header/banner styling and mobile navigation for Animals and the error page |
+| `header.css`, `header.js` | Header/banner styling and mobile navigation for Animals, Updates, and the error page |
 | `script.js` | Homepage product rendering, filters, favorites, mobile navigation, and cart-unavailable panel |
 | `store-header.js` | Homepage favorites-button handler and cart availability text; loaded after `script.js` |
 | `assets/` | Logo image |
