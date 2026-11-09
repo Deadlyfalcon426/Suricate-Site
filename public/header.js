@@ -9,6 +9,13 @@ for (const link of document.querySelectorAll('a[href]')) {
   }
 }
 
+// Reconnect the shared Stripe button to the sandbox-only checkout landing page.
+for (const link of document.querySelectorAll('a.bag-button')) {
+  link.setAttribute('href', '/checkout.html');
+  link.setAttribute('aria-label', 'Open Stripe sandbox test checkout, no real payments');
+  link.textContent = 'Stripe test checkout';
+}
+
 // Keep mobile text free of platform-dependent emoji and decorative glyphs.
 const decoration = /(?:\p{Extended_Pictographic}(?:[\uFE0E\uFE0F]|\p{Emoji_Modifier})?(?:\u200D\p{Extended_Pictographic}(?:[\uFE0E\uFE0F]|\p{Emoji_Modifier})?)*)|[\u2190-\u21FF\u2733\u2734]/gu;
 const plainText = text => text.replace(decoration, '');
