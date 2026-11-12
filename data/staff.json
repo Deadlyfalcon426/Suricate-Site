@@ -100,10 +100,10 @@
       "members": [
         {
           "id": "accountant-1",
-          "name": "Accountant 1",
-          "social1": "/index.html",
-          "social2": "/index.html",
-          "photo": null
+          "name": "Ahsan Mohammed",
+          "social1": "https://github.com/Deadlyfalcon426",
+          "social2": "https://www.linkedin.com/in/ahsan-mohammed-b755373a2/",
+          "photo": "/assets/staff/accountant-1.png"
         }
       ]
     },
@@ -113,10 +113,10 @@
       "members": [
         {
           "id": "developer-1",
-          "name": "Developer 1",
-          "social1": "/index.html",
-          "social2": "/index.html",
-          "photo": null
+          "name": "Ahsan Mohammed",
+          "social1": "https://github.com/Deadlyfalcon426",
+          "social2": "https://www.linkedin.com/in/ahsan-mohammed-b755373a2/",
+          "photo": "/assets/staff/developer-1.png"
         }
       ]
     }
