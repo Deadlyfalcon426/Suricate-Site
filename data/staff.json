@@ -1,0 +1,124 @@
+{
+  "sections": [
+    {
+      "id": "co-founders",
+      "title": "Co-founders",
+      "members": [
+        {
+          "id": "co-founders-1",
+          "name": "Co-founder 1",
+          "social1": "/index.html",
+          "social2": "/index.html",
+          "photo": null
+        },
+        {
+          "id": "co-founders-2",
+          "name": "Co-founder 2",
+          "social1": "/index.html",
+          "social2": "/index.html",
+          "photo": null
+        }
+      ]
+    },
+    {
+      "id": "artists",
+      "title": "Artists",
+      "members": [
+        {
+          "id": "artists-1",
+          "name": "Artist 1",
+          "social1": "/index.html",
+          "social2": "/index.html",
+          "photo": null
+        },
+        {
+          "id": "artists-2",
+          "name": "Artist 2",
+          "social1": "/index.html",
+          "social2": "/index.html",
+          "photo": null
+        },
+        {
+          "id": "artists-3",
+          "name": "Artist 3",
+          "social1": "/index.html",
+          "social2": "/index.html",
+          "photo": null
+        }
+      ]
+    },
+    {
+      "id": "logistics",
+      "title": "Logistics",
+      "members": [
+        {
+          "id": "logistics-1",
+          "name": "Logistics 1",
+          "social1": "/index.html",
+          "social2": "/index.html",
+          "photo": null
+        }
+      ]
+    },
+    {
+      "id": "sales",
+      "title": "Sales",
+      "members": [
+        {
+          "id": "sales-1",
+          "name": "Sales 1",
+          "social1": "/index.html",
+          "social2": "/index.html",
+          "photo": null
+        },
+        {
+          "id": "sales-2",
+          "name": "Sales 2",
+          "social1": "/index.html",
+          "social2": "/index.html",
+          "photo": null
+        },
+        {
+          "id": "sales-3",
+          "name": "Sales 3",
+          "social1": "/index.html",
+          "social2": "/index.html",
+          "photo": null
+        },
+        {
+          "id": "sales-4",
+          "name": "Sales 4",
+          "social1": "/index.html",
+          "social2": "/index.html",
+          "photo": null
+        }
+      ]
+    },
+    {
+      "id": "accountant",
+      "title": "Accountant",
+      "members": [
+        {
+          "id": "accountant-1",
+          "name": "Accountant 1",
+          "social1": "/index.html",
+          "social2": "/index.html",
+          "photo": null
+        }
+      ]
+    },
+    {
+      "id": "developer",
+      "title": "Developer",
+      "members": [
+        {
+          "id": "developer-1",
+          "name": "Developer 1",
+          "social1": "/index.html",
+          "social2": "/index.html",
+          "photo": null
+        }
+      ]
+    }
+  ]
+}

@@ -8,4 +8,6 @@ Before creating or editing a website page, read and follow [Required layout for 
 - Use explicit `.html` filenames for internal page links so local preview navigation works.
 - If intentionally changing shared layout or social accounts, update all maintained pages together. Verify the shared layout separately from `node scripts/build-seo.mjs`, which does not enforce it.
 
-Edit the maintained frontend directly in `public/`; there is no separate source/build copy. Keep changes within the user's requested scope.
+For every staff-related task, read and follow [Maintaining staff profiles](README.md#maintaining-staff-profiles). Edit `data/staff.json` and supplied photos in `public/assets/staff/`, then run the existing build; never manually edit the generated profile region in `public/staff.html`. Keep stable IDs and preserve role placement and roster size unless explicitly requested.
+
+Edit the maintained frontend directly in `public/`; there is no separate source/build copy. The generated staff profile region described above is the narrow exception. Keep changes within the user's requested scope.
