@@ -4,7 +4,7 @@ const navigation = document.querySelector('#navigation');
 for (const link of document.querySelectorAll('a[href]')) {
   const href = link.getAttribute('href');
   if (['#collection', 'index.html#collection', '/#collection', '/index.html#collection'].includes(href)) {
-    link.setAttribute('href', '/collection');
+    link.setAttribute('href', '/collection.html');
     if (navigation?.contains(link)) link.textContent = 'Clothing';
   }
 }

@@ -43,7 +43,7 @@ Open **http://localhost:3000/**. On systems where Python is named `python3`, use
 
 Use a local server for previewing the complete site: some links and asset paths start with `/` and expect the site to be served from a web root.
 
-Python's basic server does not resolve Cloudflare's extensionless URLs. For this preview, open **http://localhost:3000/animals.html** and **http://localhost:3000/updates.html** directly; links to `/animals` and `/updates` work on Cloudflare Pages. With Live Server, you can also open `/animals.html` and `/updates.html` directly on its preview address. Neither static preview executes future Pages Functions.
+Internal page links use explicit `.html` filenames so navigation works with both Live Server and Python's basic server. For example, open **http://localhost:3000/collection.html**, **http://localhost:3000/animals.html**, or **http://localhost:3000/updates.html**. Canonical metadata keeps the production URLs without the extension. Neither static preview executes future Pages Functions.
 
 ## Files and structure
 

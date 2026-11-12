@@ -23,7 +23,7 @@ for (const page of pages) {
 const homepage = await readFile(new URL('index.html', publicDirectory), 'utf8');
 assert(homepage.includes('bCFWmUChzLqMeaS2URQ4YZWfXSy2wWzRYod60xF5UDg'));
 assert(homepage.includes('id="explore-project"'));
-assert(homepage.includes('<a href="/updates">Updates</a>'));
+assert(homepage.includes('<a href="/updates.html">Updates</a>'));
 assert(!homepage.includes('/updates/2026-11-05-project-status'));
 const animals = await readFile(new URL('animals.html', publicDirectory), 'utf8');
 assert((animals.match(/class="card"/g) || []).length === 20);
