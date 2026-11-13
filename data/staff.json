@@ -6,10 +6,10 @@
       "members": [
         {
           "id": "co-founders-1",
-          "name": "Co-founder 1",
-          "social1": "/index.html",
-          "social2": "/index.html",
-          "photo": null
+          "name": "Kyle Y",
+          "social1": "https://www.instagram.com/quami.ky/",
+          "social2": "https://www.instagram.com/quamiky.art/",
+          "photo": "/assets/staff/co-founders-1.jpg"
         },
         {
           "id": "co-founders-2",
@@ -33,10 +33,10 @@
         },
         {
           "id": "artists-2",
-          "name": "Artist 2",
-          "social1": "/index.html",
-          "social2": "/index.html",
-          "photo": null
+          "name": "Kyle Y",
+          "social1": "https://www.instagram.com/quami.ky/",
+          "social2": "https://www.instagram.com/quamiky.art/",
+          "photo": "/assets/staff/co-founders-1.jpg"
         },
         {
           "id": "artists-3",
@@ -73,10 +73,10 @@
         },
         {
           "id": "sales-2",
-          "name": "Sales 2",
-          "social1": "/index.html",
-          "social2": "/index.html",
-          "photo": null
+          "name": "Suvas T",
+          "social1": "https://www.instagram.com/suvas492/",
+          "social2": "https://www.tiktok.com/@suvas.tirumuru",
+          "photo": "/assets/staff/sales-2.jpg"
         },
         {
           "id": "sales-3",

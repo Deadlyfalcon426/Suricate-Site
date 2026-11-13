@@ -57,8 +57,8 @@ try {
   await evaluate(`document.querySelector('.staff-socials a').focus()`);
   await call('Input.dispatchKeyEvent', {type:'keyDown',key:'Tab',code:'Tab',windowsVirtualKeyCode:9});
   await call('Input.dispatchKeyEvent', {type:'keyUp',key:'Tab',code:'Tab',windowsVirtualKeyCode:9});
-  const focus = await evaluate(`({text:document.activeElement.textContent, outline:getComputedStyle(document.activeElement).outlineWidth})`);
-  assert.equal(focus.text,'Social 2'); assert.equal(focus.outline,'3px');
+  const focus = await evaluate(`({second:document.activeElement===document.querySelectorAll('.staff-socials a')[1], outline:getComputedStyle(document.activeElement).outlineWidth})`);
+  assert.equal(focus.second,true); assert.equal(focus.outline,'3px');
   await evaluate(`document.querySelector('.menu-toggle').click()`);
   assert.equal(await evaluate(`document.querySelector('.menu-toggle').getAttribute('aria-expanded')`),'true');
   assert.equal(await evaluate(`getComputedStyle(document.querySelector('#navigation')).display`),'flex');
