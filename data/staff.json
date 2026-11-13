@@ -39,7 +39,14 @@
     {
       "id": "logistics",
       "title": "Logistics",
-      "members": []
+      "members": [
+        {
+          "id": "logistics-1",
+          "name": "Kareem L",
+          "photo": "/assets/staff/logistics-1.jpeg",
+          "socials": ["https://www.instagram.com/kareem.clicks"]
+        }
+      ]
     },
     {
       "id": "sales",
@@ -47,7 +54,7 @@
       "members": [
         {
           "id": "sales-1",
-          "name": "Rayyan Zahir",
+          "name": "Rayyan Z",
           "photo": "/assets/staff/sales-1.jpg",
           "socials": []
         },
@@ -59,6 +66,12 @@
             "https://www.instagram.com/suvas492/",
             "https://www.tiktok.com/@suvas.tirumuru"
           ]
+        },
+        {
+          "id": "sales-3",
+          "name": "Kareem L",
+          "photo": "/assets/staff/sales-3.jpeg",
+          "socials": ["https://www.instagram.com/kareem.clicks"]
         }
       ]
     },
