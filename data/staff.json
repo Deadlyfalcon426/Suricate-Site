@@ -26,10 +26,10 @@
       "members": [
         {
           "id": "artists-1",
-          "name": "Artist 1",
-          "social1": "/index.html",
+          "name": "Anagha Rangaswami",
+          "social1": "https://www.instagram.com/__anagha.art",
           "social2": "/index.html",
-          "photo": null
+          "photo": "/assets/staff/artists-1.jpeg"
         },
         {
           "id": "artists-2",
