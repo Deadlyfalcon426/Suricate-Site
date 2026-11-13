@@ -24,7 +24,20 @@ function applyTheme(theme) {
 }
 applyTheme(chosenTheme || (systemTheme.matches ? 'dark' : 'light'));
 const siteHeader = document.querySelector('body > header');
-if (siteHeader) siteHeader.append(themeButton);
+if (siteHeader) {
+  const checkout = siteHeader.querySelector('a.bag-button');
+  if (checkout) {
+    const actions = document.createElement('div');
+    actions.className = 'header-actions';
+    checkout.before(actions);
+    actions.append(checkout, themeButton);
+    const actionStyles = document.createElement('style');
+    actionStyles.textContent = 'header .header-actions{display:flex;align-items:center;gap:8px;flex-wrap:nowrap;flex-shrink:0;max-width:100%}header .header-actions>a,header .header-actions>button{white-space:nowrap;margin:0}@media(max-width:650px){header .header-actions{margin-left:auto;gap:8px}}';
+    document.head.append(actionStyles);
+  } else {
+    siteHeader.append(themeButton);
+  }
+}
 themeButton.addEventListener('click', () => {
   chosenTheme = themeRoot.dataset.theme === 'dark' ? 'light' : 'dark';
   try { localStorage.setItem(themeStorageKey, chosenTheme); } catch {}
