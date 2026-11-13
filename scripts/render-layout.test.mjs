@@ -11,6 +11,52 @@ import {findHtmlPages, layoutStart, renderLayout, loadLayoutTemplates} from './r
 const root = fileURLToPath(new URL('../', import.meta.url));
 const run = promisify(execFile);
 
+test('production SEO uses the custom domain and updates can contain articles', async t => {
+  const fixture = await mkdtemp(join(tmpdir(), 'suricate-seo-'));
+  t.after(() => rm(fixture, {recursive: true, force: true}));
+  for (const directory of ['public', 'scripts', 'data']) {
+    await cp(join(root, directory), join(fixture, directory), {recursive: true});
+  }
+  const build = () => run(process.execPath, ['scripts/build-seo.mjs'], {cwd: fixture});
+  await build(); // The current empty state remains valid.
+  const updatesPath = join(fixture, 'public/updates.html');
+  const updates = await readFile(updatesPath, 'utf8');
+  const article = '<article><h2>Project news</h2><p>Our next milestone is ready.</p></article>';
+  assert.match(updates, /<section class="empty"[\s\S]*?<\/section>/);
+  await writeFile(updatesPath, updates.replace(/<section class="empty"[\s\S]*?<\/section>/, article));
+  await build();
+  const published = await readFile(updatesPath, 'utf8');
+  assert(published.includes(article));
+  assert(!published.includes('No updates yet.'));
+
+  const base = 'https://projectsuricate.studio';
+  const pages = JSON.parse(await readFile(join(fixture, 'scripts/seo-pages.json'), 'utf8'));
+  const sitemap = await readFile(join(fixture, 'public/sitemap.xml'), 'utf8');
+  for (const page of pages) {
+    const html = await readFile(join(fixture, 'public', page.path), 'utf8');
+    assert(html.includes(`<link rel="canonical" href="${base}${page.url}">`), page.path);
+    assert(!html.includes('suricate-site.pages.dev'), page.path);
+    assert(sitemap.includes(`<loc>${base}${page.url}</loc>`), page.path);
+  }
+  assert(!sitemap.includes('suricate-site.pages.dev'));
+  const robots = await readFile(join(fixture, 'public/robots.txt'), 'utf8');
+  assert(robots.includes(`Sitemap: ${base}/sitemap.xml`));
+  assert(!robots.includes('suricate-site.pages.dev'));
+  const homepage = await readFile(join(fixture, 'public/index.html'), 'utf8');
+  assert(homepage.includes(`<meta property="og:url" content="${base}/">`));
+  assert(homepage.includes(`<meta property="og:image" content="${base}/assets/logo.jpg">`));
+  assert(homepage.includes(`<meta name="twitter:image" content="${base}/assets/logo.jpg">`));
+  const structuredData = JSON.parse(homepage.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
+  const organization = structuredData['@graph'].find(item => item['@type'] === 'Organization');
+  const website = structuredData['@graph'].find(item => item['@type'] === 'WebSite');
+  assert.equal(organization['@id'], `${base}/#organization`);
+  assert.equal(organization.url, `${base}/`);
+  assert.equal(organization.logo, `${base}/assets/logo.jpg`);
+  assert.equal(website['@id'], `${base}/#website`);
+  assert.equal(website.url, `${base}/`);
+  assert.equal(website.publisher['@id'], organization['@id']);
+});
+
 test('one template edit reaches every page; invalid includes preserve all output', async t => {
   const fixture = await mkdtemp(join(tmpdir(), 'suricate-layout-'));
   t.after(() => rm(fixture, {recursive: true, force: true}));

@@ -2,7 +2,7 @@
 
 A responsive static website for a wildlife-inspired apparel project, built with HTML, CSS, and browser JavaScript.
 
-Site address: **https://suricate-site.pages.dev/**
+Site address: **https://projectsuricate.studio/**
 
 The website introduces the project, with a separate coming-soon clothing page. Real sales are not open and the clothing cart is unavailable. A hosted Stripe sandbox checkout is available for testing only; no production payment processing or order backend is connected.
 
@@ -12,7 +12,7 @@ The website introduces the project, with a separate coming-soon clothing page. R
 - **Clothing (`public/collection.html`)**: a coming-soon notice for wildlife-inspired tees and hoodies. Product previews, collection filters, and favorites are not currently available.
 - **Test checkout (`public/checkout.html`)**: a link to Stripe's hosted sandbox checkout for a $1 USD test item. No real money is collected or merchandise shipped; this does not restore the previous multi-item clothing cart.
 - **Animals (`public/animals.html`)**: introductions to the 20 animals in the project plan. Some entries describe animal groups rather than individual species; the page does not provide a current conservation-status assessment.
-- **Updates (`public/updates.html`)**: an empty updates page displaying “No updates yet.”
+- **Updates (`public/updates.html`)**: an empty updates page displaying “No updates yet.” Updates can be added directly to this page; the build does not require it to stay empty.
 - **Staff (`public/staff.html`)**: ordered role sections and supplied staff profiles, including headings for roles with no members, generated from `data/staff.json`. Accessible from the shared Staff navigation link on every page at `/staff.html`. It uses normal public-page metadata and sitemap inclusion. Profiles are complete HTML and remain visible without JavaScript.
 - **Error page (`public/404.html`)**: a simple page with a homepage return link. It also serves as the custom missing-page template on Cloudflare Pages.
 
@@ -143,9 +143,9 @@ node scripts/build-seo.mjs
 The script:
 
 1. Renders the shared layout into every HTML page in `public/`, validating include markers before writing. Validates page paths, URLs, and dates in `scripts/seo-pages.json` and reads the corresponding pages in `public/`.
-2. Checks canonical metadata, homepage discovery content/navigation, the 20 animal cards, the empty Updates page, and the Staff page.
+2. Checks canonical metadata, homepage discovery content/navigation, the 20 animal cards, Updates page metadata and shared layout, and the Staff page.
 3. Validates the complete staff data, photo paths, and generation markers, then renders only the marked profile region of `public/staff.html`.
-4. Generates `public/sitemap.xml` and `public/robots.txt` using `https://suricate-site.pages.dev`.
+4. Generates `public/sitemap.xml` and `public/robots.txt` using `https://projectsuricate.studio`.
 
 **`public/` contains the maintained website.** The script never deletes it or copies frontend files. Only the marked shared layout regions, marked staff profile region, and the two crawl files are generated; the rest of the frontend is edited directly. The error page is published but is not included in the sitemap. Update the page manifest when adding a public page or changing its modification date.
 
@@ -160,7 +160,7 @@ For a Cloudflare Pages deployment using this build, use:
 
 No application secrets or environment variables are required for the current static site. Deployment settings are managed outside this repository. Building locally does not publish the website.
 
-Canonical URLs, social metadata, structured data, and crawl files use the Cloudflare site address. If the domain changes, update HTML metadata in `public/` and the `base` value in `scripts/build-seo.mjs`, then regenerate the crawl files. Cart destinations currently use the local `/404.html` path.
+Canonical URLs, social metadata, structured data, and crawl files use the production domain, https://projectsuricate.studio. If the domain changes, update HTML metadata in `public/` and the `base` value in `scripts/build-seo.mjs`, then regenerate the crawl files. Cart destinations currently use the local `/404.html` path.
 
 ## Content and launch status
 

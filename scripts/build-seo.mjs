@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {renderStaff} from './render-staff.mjs';
 import {findHtmlPages, loadLayoutTemplates, renderLayout} from './render-layout.mjs';
 
-const base = 'https://suricate-site.pages.dev';
+const base = 'https://projectsuricate.studio';
 const publicDirectory = new URL('../public/', import.meta.url);
 const pages = JSON.parse(await readFile(new URL('./seo-pages.json', import.meta.url), 'utf8'));
 const templates = await loadLayoutTemplates();
@@ -34,8 +34,6 @@ assert(homepage.includes('<a href="/updates.html">Updates</a>'));
 assert(!homepage.includes('/updates/2026-11-05-project-status'));
 const animals = renderedPages.get('animals.html');
 assert((animals.match(/class="card"/g) || []).length === 20);
-const updates = renderedPages.get('updates.html');
-assert(updates.includes('No updates yet.') && !updates.includes('<article'));
 const staff = renderLayout(await renderStaff(), 'staff.html', templates);
 assert(staff.includes('<title>Staff | Project Suricate</title>'));
 renderedPages.set('staff.html', staff);
@@ -46,4 +44,4 @@ const xml = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.s
 for (const [path, html] of renderedPages) await writeFile(new URL(path, publicDirectory), html);
 await writeFile(new URL('sitemap.xml', publicDirectory), xml);
 await writeFile(new URL('robots.txt', publicDirectory), 'User-agent: *\nAllow: /\n\nSitemap: ' + base + '/sitemap.xml\n');
-console.log('Validated ' + pages.length + ' indexable pages, staff data, 20 animal cards, and empty updates page; generated shared layout for ' + renderedPages.size + ' pages, staff profiles, sitemap.xml and robots.txt.');
+console.log('Validated ' + pages.length + ' indexable pages, staff data, and 20 animal cards; generated shared layout for ' + renderedPages.size + ' pages, staff profiles, sitemap.xml and robots.txt.');

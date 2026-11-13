@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://suricate-site.pages.dev/sitemap.xml
+Sitemap: https://projectsuricate.studio/sitemap.xml
