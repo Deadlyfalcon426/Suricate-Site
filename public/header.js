@@ -1,3 +1,46 @@
+const themeRoot = document.documentElement;
+const themeStorageKey = 'suricate-theme';
+const systemTheme = window.matchMedia('(prefers-color-scheme: dark)');
+let chosenTheme = null;
+try {
+  const stored = localStorage.getItem(themeStorageKey);
+  if (stored === 'dark' || stored === 'light') chosenTheme = stored;
+} catch {}
+const themeStyles = document.createElement('link');
+themeStyles.rel = 'stylesheet';
+themeStyles.href = '/theme.css?v=20261112';
+document.head.append(themeStyles);
+const themeButton = document.createElement('button');
+themeButton.type = 'button';
+themeButton.className = 'theme-toggle';
+function applyTheme(theme) {
+  themeRoot.dataset.theme = theme;
+  const dark = theme === 'dark';
+  themeButton.textContent = dark ? 'Light mode' : 'Dark mode';
+  themeButton.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
+  themeButton.title = dark ? 'Switch to light mode' : 'Switch to dark mode';
+  const themeColor = document.querySelector('meta[name="theme-color"]');
+  if (themeColor) themeColor.content = dark ? '#101a15' : '#123b2c';
+}
+applyTheme(chosenTheme || (systemTheme.matches ? 'dark' : 'light'));
+const siteHeader = document.querySelector('body > header');
+if (siteHeader) siteHeader.append(themeButton);
+themeButton.addEventListener('click', () => {
+  chosenTheme = themeRoot.dataset.theme === 'dark' ? 'light' : 'dark';
+  try { localStorage.setItem(themeStorageKey, chosenTheme); } catch {}
+  applyTheme(chosenTheme);
+});
+function syncSystemTheme(event) {
+  if (!chosenTheme) applyTheme(event.matches ? 'dark' : 'light');
+}
+if (systemTheme.addEventListener) systemTheme.addEventListener('change', syncSystemTheme);
+else if (systemTheme.addListener) systemTheme.addListener(syncSystemTheme);
+window.addEventListener('storage', event => {
+  if (event.key !== themeStorageKey && event.key !== null) return;
+  chosenTheme = event.newValue === 'dark' || event.newValue === 'light' ? event.newValue : null;
+  applyTheme(chosenTheme || (systemTheme.matches ? 'dark' : 'light'));
+});
+
 const menu = document.querySelector('.menu-toggle');
 const navigation = document.querySelector('#navigation');
 
