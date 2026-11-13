@@ -66,10 +66,10 @@
       "members": [
         {
           "id": "sales-1",
-          "name": "Sales 1",
+          "name": "Rayyan Zahir",
           "social1": "/index.html",
           "social2": "/index.html",
-          "photo": null
+          "photo": "/assets/staff/sales-1.jpg"
         },
         {
           "id": "sales-2",
