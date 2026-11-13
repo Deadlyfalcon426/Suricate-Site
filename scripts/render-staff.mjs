@@ -27,12 +27,11 @@ function id(value, seen, label) {
 }
 
 function social(value, label) {
-  if (value === '/index.html') return;
   let url;
   try { url = new URL(value); } catch { /* Report the field below. */ }
   requireValue(typeof value === 'string' && value === value.trim() && /^https:\/\//i.test(value)
     && url?.protocol === 'https:' && Boolean(url.hostname) && !/[\u0000-\u0020\u007f]/.test(value),
-  label + ' must be an HTTPS URL or /index.html.');
+  label + ' must be an HTTPS URL.');
 }
 
 function within(directory, file) {
@@ -41,9 +40,6 @@ function within(directory, file) {
 }
 
 function renderSocial(url, name, slot) {
-  if (url === '/index.html') {
-    return `<span class="staff-social-placeholder"><img src="/assets/logo.jpg" alt="Social ${slot} not provided for ${escapeHtml(name)}" width="28" height="28"></span>`;
-  }
   const hostname = new URL(url).hostname.toLowerCase();
   const platforms = [
     ['github', 'GitHub', ['github.com']],
@@ -88,8 +84,8 @@ export async function renderStaff({
       requireValue(member && typeof member === 'object', field + ' must be an object.');
       id(member.id, memberIds, 'member ID');
       text(member.name, field + '.name');
-      social(member.social1, field + '.social1');
-      social(member.social2, field + '.social2');
+      requireValue(Array.isArray(member.socials), field + '.socials must be an array.');
+      member.socials.forEach((url, index) => social(url, field + '.socials[' + index + ']'));
       if (member.photo === null) continue;
       requireValue(typeof member.photo === 'string'
         && /^\/assets\/staff\/(?:[a-zA-Z0-9_-]+\/)*[a-zA-Z0-9_-]+\.(?:jpe?g|png|webp|avif)$/i.test(member.photo),
@@ -109,11 +105,10 @@ export async function renderStaff({
     <div class="staff-grid">
 ${section.members.map(member => `      <article class="staff-card" aria-labelledby="${escapeHtml(member.id)}-name">
         ${member.photo === null ? '<div class="staff-photo">Photo coming soon</div>' : `<img class="staff-photo" src="${escapeHtml(member.photo)}" alt="Portrait of ${escapeHtml(member.name)}" width="600" height="600" loading="lazy">`}
-        <h3 class="staff-name" id="${escapeHtml(member.id)}-name">${escapeHtml(member.name)}</h3>
+        <h3 class="staff-name" id="${escapeHtml(member.id)}-name">${escapeHtml(member.name)}</h3>${member.socials.length ? `
         <div class="staff-socials">
-          ${renderSocial(member.social1, member.name, 1)}
-          ${renderSocial(member.social2, member.name, 2)}
-        </div>
+          ${member.socials.map((url, index) => renderSocial(url, member.name, index + 1)).join('\n          ')}
+        </div>` : ''}
       </article>`).join('\n')}
     </div>
   </section>`).join('\n');

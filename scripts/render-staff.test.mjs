@@ -20,8 +20,18 @@ test('staff build and validation preserve the page on errors', async t => {
   const dataPath = join(fixture, 'data/staff.json');
   const pagePath = join(fixture, 'public/staff.html');
   const options = {dataPath, pagePath, publicPath: join(fixture, 'public')};
-  const baseline = await readFile(pagePath, 'utf8');
-  const source = JSON.parse(await readFile(dataPath, 'utf8'));
+  // Controlled fixture: regression cases must not depend on the live roster.
+  const source = {sections: [
+    {id: 'test-team', title: 'Test team', members: [
+      {id: 'test-member', name: 'Test Member', socials: [], photo: null}
+    ]},
+    {id: 'other-team', title: 'Other team', members: [
+      {id: 'other-member', name: 'Other Member', socials: ['https://example.org/profile'], photo: null}
+    ]}
+  ]};
+  await writeFile(dataPath, JSON.stringify(source));
+  const baseline = await renderStaff(options);
+  await writeFile(pagePath, baseline);
   const build = () => run(process.execPath, ['scripts/build-seo.mjs'], {cwd: fixture});
   const reset = async () => {
     await writeFile(dataPath, JSON.stringify(source));
@@ -29,24 +39,17 @@ test('staff build and validation preserve the page on errors', async t => {
   };
 
   await t.test('seed roster, bold names, same-tab links, and deterministic build', async () => {
-    assert.equal(source.sections.length, 6);
-    assert.equal(source.sections.flatMap(section => section.members).length, 12);
     await build();
     assert.equal(await readFile(pagePath, 'utf8'), baseline);
     const members = source.sections.flatMap(section => section.members);
     const placeholderPhotos = members.filter(member => member.photo === null).length;
-    const placeholderLinks = members.flatMap(member => [member.social1, member.social2]).filter(url => url === '/index.html').length;
-    for (const [expression, count] of [[/class="staff-section"/g, 6], [/Photo coming soon/g, placeholderPhotos], [/class="staff-name"/g, 12], [/class="staff-social-placeholder"/g, placeholderLinks]]) {
+    for (const [expression, count] of [[/class="staff-section"/g, source.sections.length], [/Photo coming soon/g, placeholderPhotos], [/class="staff-name"/g, members.length]]) {
       assert.equal([...baseline.matchAll(expression)].length, count);
     }
     const profiles = baseline.split(STAFF_START)[1].split(STAFF_END)[0];
     assert(!profiles.includes('href="/index.html"'));
     assert(!profiles.includes('target='));
-    assert.equal([...profiles.matchAll(/src="\/assets\/social-logos\/github.svg"/g)].length, 2);
-    assert.equal([...profiles.matchAll(/src="\/assets\/social-logos\/linkedin.svg"/g)].length, 2);
-    assert.equal([...profiles.matchAll(/src="\/assets\/social-logos\/instagram.svg"/g)].length, 1);
-    assert.match(profiles, /href="https:\/\/github.com\/Deadlyfalcon426" aria-label="Ahsan Mohammed on GitHub"/);
-    assert.match(profiles, /src="\/assets\/logo.jpg" alt="Social 1 not provided for Co-founder 1"/);
+    assert.equal([...profiles.matchAll(/<a /g)].length, members.flatMap(member => member.socials).length);
     assert.match(baseline, /\.staff-name[^}]*font-weight: 700/);
     const outputs = await Promise.all(['staff.html', 'sitemap.xml', 'robots.txt'].map(file => readFile(join(fixture, 'public', file), 'utf8')));
     await build();
@@ -64,12 +67,13 @@ test('staff build and validation preserve the page on errors', async t => {
       ['https://github.com.example.org/person', null]
     ]) {
       const data = structuredClone(source);
-      data.sections[0].members[0].social1 = url;
+      data.sections[0].members[0].socials = [url];
       await writeFile(dataPath, JSON.stringify(data));
       const html = await renderStaff(options);
       const firstCard = html.split('class="staff-socials">')[1].split('</div>')[0];
       assert(firstCard.includes(`href="${url}"`));
       assert(firstCard.includes(`src="${icon ? '/assets/social-logos/' + icon + '.svg' : '/assets/logo.jpg'}"`));
+      assert(firstCard.includes(`aria-label="Test Member${icon ? ' on ' + ({github: 'GitHub', instagram: 'Instagram', linkedin: 'LinkedIn', discord: 'Discord', tiktok: 'TikTok'})[icon] : ': Social 1'}"`));
     }
     await reset();
   });
@@ -79,7 +83,7 @@ test('staff build and validation preserve the page on errors', async t => {
     data.sections[0].title = 'People & <friends>';
     const member = data.sections[0].members[0];
     member.name = `A & B <C> "D" 'E'`;
-    member.social1 = 'https://example.com/?a=1&b=2';
+    member.socials = ['https://example.com/?a=1&b=2'];
     member.photo = '/assets/staff/co-founders-1.png';
     // A valid 1×1 PNG fixture, kept only in the isolated test directory.
     await writeFile(join(fixture, 'public/assets/staff/co-founders-1.png'), Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aU1sAAAAASUVORK5CYII=', 'base64'));
@@ -94,12 +98,45 @@ test('staff build and validation preserve the page on errors', async t => {
     await reset();
   });
 
+  await t.test('appending members and roles, empty roles, and variable social lists', async () => {
+    const data = structuredClone(source);
+    data.sections[0].members.push({id: 'added-member', name: 'Added Member', socials: [], photo: null});
+    data.sections.push({id: 'empty-role', title: 'Empty role', members: []});
+    await writeFile(dataPath, JSON.stringify(data));
+    await build();
+    const html = await readFile(pagePath, 'utf8');
+    assert(html.includes('id="added-member-name"'));
+    const emptyRole = html.split('aria-labelledby="empty-role-title"')[1].split('</section>')[0];
+    assert(emptyRole.includes('<h2 id="empty-role-title">Empty role</h2>'));
+    assert(!emptyRole.includes('staff-card'));
+    assert.equal((html.match(/class="staff-section"/g) || []).length, data.sections.length);
+    assert.equal((html.match(/class="staff-card"/g) || []).length, data.sections.flatMap(section => section.members).length);
+    for (const urls of [[], ['https://github.com/example'], ['https://example.com/one', 'https://example.com/two', 'https://example.com/three', 'https://example.com/four']]) {
+      data.sections[0].members[0].socials = urls;
+      await writeFile(dataPath, JSON.stringify(data));
+      const rendered = await renderStaff(options);
+      const card = rendered.split('<article class="staff-card"')[1].split('</article>')[0];
+      assert.equal((card.match(/<a /g) || []).length, urls.length);
+      assert.equal(card.includes('class="staff-socials"'), urls.length > 0);
+      assert(!card.includes('staff-social-placeholder'));
+      let previousPosition = -1;
+      for (const url of urls) {
+        const position = card.indexOf(`href="${url}"`);
+        assert(position > previousPosition);
+        previousPosition = position;
+      }
+    }
+    await reset();
+  });
+
   const invalidCases = [
     ['missing name', data => { delete data.sections[0].members[0].name; }, /name must be a nonempty string/],
     ['empty name', data => { data.sections[0].members[0].name = ' '; }, /name must be a nonempty string/],
-    ['invalid social URL', data => { data.sections[0].members[0].social1 = 'javascript:alert(1)'; }, /social1 must be an HTTPS URL/],
-    ['HTTP social URL', data => { data.sections[0].members[0].social2 = 'http:\/\/example.com'; }, /social2 must be an HTTPS URL/],
-    ['missing social', data => { delete data.sections[0].members[0].social2; }, /social2 must be an HTTPS URL/],
+    ['invalid social URL', data => { data.sections[0].members[0].socials = ['javascript:alert(1)']; }, /socials\[0\] must be an HTTPS URL/],
+    ['HTTP social URL', data => { data.sections[0].members[0].socials = ['http://example.com']; }, /socials\[0\] must be an HTTPS URL/],
+    ['missing socials', data => { delete data.sections[0].members[0].socials; }, /socials must be an array/],
+    ['non-array socials', data => { data.sections[0].members[0].socials = 'https://example.com'; }, /socials must be an array/],
+    ['placeholder URL', data => { data.sections[0].members[0].socials = ['/index.html']; }, /socials\[0\] must be an HTTPS URL/],
     ['duplicate member ID across sections', data => { data.sections[1].members[0].id = data.sections[0].members[0].id; }, /duplicate member ID/],
     ['duplicate section ID', data => { data.sections[1].id = data.sections[0].id; }, /duplicate section ID/],
     ['missing photo field', data => { delete data.sections[0].members[0].photo; }, /photo must be null/],

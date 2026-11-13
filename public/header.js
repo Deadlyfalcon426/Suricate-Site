@@ -73,7 +73,7 @@ for (const link of document.querySelectorAll('a[href]')) {
   }
 }
 
-// Keep mobile text free of platform-dependent emoji and decorative glyphs.
+// Keep mobile text free uncalled-for designs and emojis. Unless requested or cleared by human devs
 const decoration = /(?:\p{Extended_Pictographic}(?:[\uFE0E\uFE0F]|\p{Emoji_Modifier})?(?:\u200D\p{Extended_Pictographic}(?:[\uFE0E\uFE0F]|\p{Emoji_Modifier})?)*)|[\u2190-\u21FF\u2733\u2734]/gu;
 const plainText = text => text.replace(decoration, '');
 for (const element of document.querySelectorAll('.asterisk, .brand-dot')) element.remove();

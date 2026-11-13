@@ -17,9 +17,12 @@ test('one template edit reaches every page; invalid includes preserve all output
   for (const directory of ['public', 'scripts', 'data']) {
     await cp(join(root, directory), join(fixture, directory), {recursive: true});
   }
+  // A page without a navigation entry must be discovered and built too.
+  await cp(join(fixture, 'public/404.html'), join(fixture, 'public/extra-page.html'));
   const publicURL = pathToFileURL(join(fixture, 'public') + '/');
   const pages = await findHtmlPages(publicURL);
-  assert.equal(pages.length, 7);
+  assert(pages.includes('extra-page.html'));
+  const templates = await loadLayoutTemplates();
   const outputs = async () => Promise.all([...pages, 'sitemap.xml', 'robots.txt'].map(path => readFile(join(fixture, 'public', path), 'utf8')));
   const build = () => run(process.execPath, ['scripts/build-seo.mjs'], {cwd: fixture});
   const announcementPath = join(fixture, 'public/all-page-template/announcement.html');
@@ -39,7 +42,7 @@ test('one template edit reaches every page; invalid includes preserve all output
     assert.equal((html.match(/https:\/\/discord.gg\/shared-template-test/g) || []).length, path === 'index.html' ? 2 : 1, path);
     assert(!html.includes('https://discord.gg/YfTGFKpcUW'), path);
     const header = html.match(/<header>[\s\S]*?<\/header>/)[0];
-    const hasCurrentLink = path !== '404.html';
+    const hasCurrentLink = templates.header.includes(`href="/${path}"`);
     if (hasCurrentLink) {
       const currentTag = [...header.matchAll(/<a\b[^>]*>/g)].find(match => match[0].includes('aria-current="page"'))?.[0];
       assert(currentTag?.includes(`href="/${path}"`), path);
