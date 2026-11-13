@@ -8,8 +8,9 @@
 .staff-page img.staff-photo { display: block; width: 100%; height: auto; padding: 0; object-fit: cover; }
 .staff-page .staff-name { margin: 20px 0 12px; font-size: 20px; line-height: 1.3; font-weight: 700; }
 .staff-page .staff-socials { display: flex; flex-wrap: wrap; gap: 8px 20px; }
-.staff-page .staff-socials a { display: inline-flex; align-items: center; min-height: 44px; }
-.staff-page .staff-socials a:hover { text-decoration-thickness: 2px; }
+.staff-page .staff-socials a, .staff-page .staff-social-placeholder { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; }
+.staff-page .staff-socials img { display: block; width: 28px; height: 28px; object-fit: contain; }
+.staff-page .staff-socials a:hover { opacity: .75; }
 .staff-page .staff-socials a:focus-visible { outline: 3px solid #447e25; outline-offset: 4px; border-radius: 2px; }
 @media (max-width: 900px) { .staff-page .staff-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 600px) { .staff-page .staff-grid { grid-template-columns: minmax(0, 1fr); } }
@@ -20,7 +21,7 @@
 <header><a href="/index.html" class="brand"><img src="/assets/logo.jpg" alt=""><span>PROJECT<br>SURICATE<span class="brand-dot">®</span></span></a><button class="menu-toggle" aria-expanded="false" aria-controls="navigation">Menu +</button><nav id="navigation" aria-label="Main navigation"><a href="/collection.html">Clothing</a><a href="/animals.html">Animals</a><a href="/staff.html" aria-current="page">Staff</a><a href="/updates.html">Updates</a></nav><a class="bag-button" href="/checkout.html" aria-label="Open Stripe sandbox test checkout, no real payments">Stripe test checkout</a></header>
 <!-- INCLUDE all-page-template/header.html END --><main class="staff-page">
   <p class="eyebrow">PROJECT SURICATE</p>
-  <h1>Staff.</h1>
+  <h1>The Wonderful Staff</h1>
   <!-- STAFF PROFILES START -->
   <section class="staff-section" aria-labelledby="co-founders-title">
     <h2 id="co-founders-title">Co-founders</h2>
@@ -29,16 +30,16 @@
         <div class="staff-photo">Photo coming soon</div>
         <h3 class="staff-name" id="co-founders-1-name">Co-founder 1</h3>
         <div class="staff-socials">
-          <a href="/index.html">Social 1</a>
-          <a href="/index.html">Social 2</a>
+          <span class="staff-social-placeholder"><img src="/assets/logo.jpg" alt="Social 1 not provided for Co-founder 1" width="28" height="28"></span>
+          <span class="staff-social-placeholder"><img src="/assets/logo.jpg" alt="Social 2 not provided for Co-founder 1" width="28" height="28"></span>
         </div>
       </article>
       <article class="staff-card" aria-labelledby="co-founders-2-name">
         <div class="staff-photo">Photo coming soon</div>
         <h3 class="staff-name" id="co-founders-2-name">Co-founder 2</h3>
         <div class="staff-socials">
-          <a href="/index.html">Social 1</a>
-          <a href="/index.html">Social 2</a>
+          <span class="staff-social-placeholder"><img src="/assets/logo.jpg" alt="Social 1 not provided for Co-founder 2" width="28" height="28"></span>
+          <span class="staff-social-placeholder"><img src="/assets/logo.jpg" alt="Social 2 not provided for Co-founder 2" width="28" height="28"></span>
         </div>
       </article>
     </div>
@@ -50,24 +51,24 @@
         <img class="staff-photo" src="/assets/staff/artists-1.jpeg" alt="Portrait of Anagha Rangaswami" width="600" height="600" loading="lazy">
         <h3 class="staff-name" id="artists-1-name">Anagha Rangaswami</h3>
         <div class="staff-socials">
-          <a href="https://www.instagram.com/__anagha.art">Social 1</a>
-          <a href="/index.html">Social 2</a>
+          <a href="https://www.instagram.com/__anagha.art" aria-label="Anagha Rangaswami on Instagram"><img src="/assets/social-logos/instagram.svg" alt="" width="28" height="28"></a>
+          <span class="staff-social-placeholder"><img src="/assets/logo.jpg" alt="Social 2 not provided for Anagha Rangaswami" width="28" height="28"></span>
         </div>
       </article>
       <article class="staff-card" aria-labelledby="artists-2-name">
         <div class="staff-photo">Photo coming soon</div>
         <h3 class="staff-name" id="artists-2-name">Artist 2</h3>
         <div class="staff-socials">
-          <a href="/index.html">Social 1</a>
-          <a href="/index.html">Social 2</a>
+          <span class="staff-social-placeholder"><img src="/assets/logo.jpg" alt="Social 1 not provided for Artist 2" width="28" height="28"></span>
+          <span class="staff-social-placeholder"><img src="/assets/logo.jpg" alt="Social 2 not provided for Artist 2" width="28" height="28"></span>
         </div>
       </article>
       <article class="staff-card" aria-labelledby="artists-3-name">
         <div class="staff-photo">Photo coming soon</div>
         <h3 class="staff-name" id="artists-3-name">Artist 3</h3>
         <div class="staff-socials">
-          <a href="/index.html">Social 1</a>
-          <a href="/index.html">Social 2</a>
+          <span class="staff-social-placeholder"><img src="/assets/logo.jpg" alt="Social 1 not provided for Artist 3" width="28" height="28"></span>
+          <span class="staff-social-placeholder"><img src="/assets/logo.jpg" alt="Social 2 not provided for Artist 3" width="28" height="28"></span>
         </div>
       </article>
     </div>
@@ -79,8 +80,8 @@
         <div class="staff-photo">Photo coming soon</div>
         <h3 class="staff-name" id="logistics-1-name">Logistics 1</h3>
         <div class="staff-socials">
-          <a href="/index.html">Social 1</a>
-          <a href="/index.html">Social 2</a>
+          <span class="staff-social-placeholder"><img src="/assets/logo.jpg" alt="Social 1 not provided for Logistics 1" width="28" height="28"></span>
+          <span class="staff-social-placeholder"><img src="/assets/logo.jpg" alt="Social 2 not provided for Logistics 1" width="28" height="28"></span>
         </div>
       </article>
     </div>
@@ -92,32 +93,32 @@
         <img class="staff-photo" src="/assets/staff/sales-1.jpg" alt="Portrait of Rayyan Zahir" width="600" height="600" loading="lazy">
         <h3 class="staff-name" id="sales-1-name">Rayyan Zahir</h3>
         <div class="staff-socials">
-          <a href="/index.html">Social 1</a>
-          <a href="/index.html">Social 2</a>
+          <span class="staff-social-placeholder"><img src="/assets/logo.jpg" alt="Social 1 not provided for Rayyan Zahir" width="28" height="28"></span>
+          <span class="staff-social-placeholder"><img src="/assets/logo.jpg" alt="Social 2 not provided for Rayyan Zahir" width="28" height="28"></span>
         </div>
       </article>
       <article class="staff-card" aria-labelledby="sales-2-name">
         <div class="staff-photo">Photo coming soon</div>
         <h3 class="staff-name" id="sales-2-name">Sales 2</h3>
         <div class="staff-socials">
-          <a href="/index.html">Social 1</a>
-          <a href="/index.html">Social 2</a>
+          <span class="staff-social-placeholder"><img src="/assets/logo.jpg" alt="Social 1 not provided for Sales 2" width="28" height="28"></span>
+          <span class="staff-social-placeholder"><img src="/assets/logo.jpg" alt="Social 2 not provided for Sales 2" width="28" height="28"></span>
         </div>
       </article>
       <article class="staff-card" aria-labelledby="sales-3-name">
         <div class="staff-photo">Photo coming soon</div>
         <h3 class="staff-name" id="sales-3-name">Sales 3</h3>
         <div class="staff-socials">
-          <a href="/index.html">Social 1</a>
-          <a href="/index.html">Social 2</a>
+          <span class="staff-social-placeholder"><img src="/assets/logo.jpg" alt="Social 1 not provided for Sales 3" width="28" height="28"></span>
+          <span class="staff-social-placeholder"><img src="/assets/logo.jpg" alt="Social 2 not provided for Sales 3" width="28" height="28"></span>
         </div>
       </article>
       <article class="staff-card" aria-labelledby="sales-4-name">
         <div class="staff-photo">Photo coming soon</div>
         <h3 class="staff-name" id="sales-4-name">Sales 4</h3>
         <div class="staff-socials">
-          <a href="/index.html">Social 1</a>
-          <a href="/index.html">Social 2</a>
+          <span class="staff-social-placeholder"><img src="/assets/logo.jpg" alt="Social 1 not provided for Sales 4" width="28" height="28"></span>
+          <span class="staff-social-placeholder"><img src="/assets/logo.jpg" alt="Social 2 not provided for Sales 4" width="28" height="28"></span>
         </div>
       </article>
     </div>
@@ -129,8 +130,8 @@
         <img class="staff-photo" src="/assets/staff/accountant-1.png" alt="Portrait of Ahsan Mohammed" width="600" height="600" loading="lazy">
         <h3 class="staff-name" id="accountant-1-name">Ahsan Mohammed</h3>
         <div class="staff-socials">
-          <a href="https://github.com/Deadlyfalcon426">Social 1</a>
-          <a href="https://www.linkedin.com/in/ahsan-mohammed-b755373a2/">Social 2</a>
+          <a href="https://github.com/Deadlyfalcon426" aria-label="Ahsan Mohammed on GitHub"><img src="/assets/social-logos/github.svg" alt="" width="28" height="28"></a>
+          <a href="https://www.linkedin.com/in/ahsan-mohammed-b755373a2/" aria-label="Ahsan Mohammed on LinkedIn"><img src="/assets/social-logos/linkedin.svg" alt="" width="28" height="28"></a>
         </div>
       </article>
     </div>
@@ -142,13 +143,13 @@
         <img class="staff-photo" src="/assets/staff/developer-1.png" alt="Portrait of Ahsan Mohammed" width="600" height="600" loading="lazy">
         <h3 class="staff-name" id="developer-1-name">Ahsan Mohammed</h3>
         <div class="staff-socials">
-          <a href="https://github.com/Deadlyfalcon426">Social 1</a>
-          <a href="https://www.linkedin.com/in/ahsan-mohammed-b755373a2/">Social 2</a>
+          <a href="https://github.com/Deadlyfalcon426" aria-label="Ahsan Mohammed on GitHub"><img src="/assets/social-logos/github.svg" alt="" width="28" height="28"></a>
+          <a href="https://www.linkedin.com/in/ahsan-mohammed-b755373a2/" aria-label="Ahsan Mohammed on LinkedIn"><img src="/assets/social-logos/linkedin.svg" alt="" width="28" height="28"></a>
         </div>
       </article>
     </div>
   </section>
   <!-- STAFF PROFILES END -->
 </main><!-- INCLUDE all-page-template/footer.html START -->
-<footer class="site-footer"><a class="footer-brand" href="/index.html">PROJECT SURICATE &#8599;</a><p>On the lookout. For wildlife.</p><a href="/index.html#transparency">Our commitment</a><div class="social-links" role="group" aria-label="Project Suricate socials" data-footer-socials><a href="https://discord.gg/YfTGFKpcUW" target="_blank" rel="noopener noreferrer" aria-label="Discord (opens in a new tab)" data-platform="discord"><img src="/assets/discord.svg" alt="" width="28" height="28"></a><a href="https://www.instagram.com/projectsuricate/" target="_blank" rel="noopener noreferrer" aria-label="Instagram (opens in a new tab)" data-platform="instagram"><img src="/assets/instagram.svg" alt="" width="28" height="28"></a><a href="https://www.tiktok.com/@projectsuricate" target="_blank" rel="noopener noreferrer" aria-label="TikTok (opens in a new tab)" data-platform="tiktok"><img src="/assets/tiktok.svg" alt="" width="28" height="28"></a></div></footer>
+<footer class="site-footer"><a class="footer-brand" href="/index.html">PROJECT SURICATE &#8599;</a><p>On the lookout. For wildlife.</p><a href="/index.html#transparency">Our commitment</a><div class="social-links" role="group" aria-label="Project Suricate socials" data-footer-socials><a href="https://discord.gg/YfTGFKpcUW" target="_blank" rel="noopener noreferrer" aria-label="Discord (opens in a new tab)" data-platform="discord"><img src="/assets/social-logos/discord.svg" alt="" width="28" height="28"></a><a href="https://www.instagram.com/projectsuricate/" target="_blank" rel="noopener noreferrer" aria-label="Instagram (opens in a new tab)" data-platform="instagram"><img src="/assets/social-logos/instagram.svg" alt="" width="28" height="28"></a><a href="https://www.tiktok.com/@projectsuricate" target="_blank" rel="noopener noreferrer" aria-label="TikTok (opens in a new tab)" data-platform="tiktok"><img src="/assets/social-logos/tiktok.svg" alt="" width="28" height="28"></a></div></footer>
 <!-- INCLUDE all-page-template/footer.html END --></body></html>

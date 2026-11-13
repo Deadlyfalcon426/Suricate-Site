@@ -40,6 +40,24 @@ function within(directory, file) {
   return path !== '' && path !== '..' && !path.startsWith('..' + sep) && !isAbsolute(path);
 }
 
+function renderSocial(url, name, slot) {
+  if (url === '/index.html') {
+    return `<span class="staff-social-placeholder"><img src="/assets/logo.jpg" alt="Social ${slot} not provided for ${escapeHtml(name)}" width="28" height="28"></span>`;
+  }
+  const hostname = new URL(url).hostname.toLowerCase();
+  const platforms = [
+    ['github', 'GitHub', ['github.com']],
+    ['instagram', 'Instagram', ['instagram.com']],
+    ['linkedin', 'LinkedIn', ['linkedin.com']],
+    ['discord', 'Discord', ['discord.com', 'discord.gg']],
+    ['tiktok', 'TikTok', ['tiktok.com']]
+  ];
+  const platform = platforms.find(([, , domains]) => domains.some(domain => hostname === domain || hostname.endsWith('.' + domain)));
+  const icon = platform ? `/assets/social-logos/${platform[0]}.svg` : '/assets/logo.jpg';
+  const label = platform ? `${name} on ${platform[1]}` : `${name}: Social ${slot}`;
+  return `<a href="${escapeHtml(url)}" aria-label="${escapeHtml(label)}"><img src="${icon}" alt="" width="28" height="28"></a>`;
+}
+
 // Prepare the entire page without writing; the build writes only after validation succeeds.
 export async function renderStaff({
   dataPath = resolve(root, 'data/staff.json'),
@@ -93,8 +111,8 @@ ${section.members.map(member => `      <article class="staff-card" aria-labelled
         ${member.photo === null ? '<div class="staff-photo">Photo coming soon</div>' : `<img class="staff-photo" src="${escapeHtml(member.photo)}" alt="Portrait of ${escapeHtml(member.name)}" width="600" height="600" loading="lazy">`}
         <h3 class="staff-name" id="${escapeHtml(member.id)}-name">${escapeHtml(member.name)}</h3>
         <div class="staff-socials">
-          <a href="${escapeHtml(member.social1)}">Social 1</a>
-          <a href="${escapeHtml(member.social2)}">Social 2</a>
+          ${renderSocial(member.social1, member.name, 1)}
+          ${renderSocial(member.social2, member.name, 2)}
         </div>
       </article>`).join('\n')}
     </div>

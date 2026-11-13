@@ -36,13 +36,42 @@ test('staff build and validation preserve the page on errors', async t => {
     const members = source.sections.flatMap(section => section.members);
     const placeholderPhotos = members.filter(member => member.photo === null).length;
     const placeholderLinks = members.flatMap(member => [member.social1, member.social2]).filter(url => url === '/index.html').length;
-    for (const [expression, count] of [[/class="staff-section"/g, 6], [/Photo coming soon/g, placeholderPhotos], [/class="staff-name"/g, 12], [/<a href="\/index.html">Social [12]<\/a>/g, placeholderLinks]]) {
+    for (const [expression, count] of [[/class="staff-section"/g, 6], [/Photo coming soon/g, placeholderPhotos], [/class="staff-name"/g, 12], [/class="staff-social-placeholder"/g, placeholderLinks]]) {
       assert.equal([...baseline.matchAll(expression)].length, count);
     }
+    const profiles = baseline.split(STAFF_START)[1].split(STAFF_END)[0];
+    assert(!profiles.includes('href="/index.html"'));
+    assert(!profiles.includes('target='));
+    assert.equal([...profiles.matchAll(/src="\/assets\/social-logos\/github.svg"/g)].length, 2);
+    assert.equal([...profiles.matchAll(/src="\/assets\/social-logos\/linkedin.svg"/g)].length, 2);
+    assert.equal([...profiles.matchAll(/src="\/assets\/social-logos\/instagram.svg"/g)].length, 1);
+    assert.match(profiles, /href="https:\/\/github.com\/Deadlyfalcon426" aria-label="Ahsan Mohammed on GitHub"/);
+    assert.match(profiles, /src="\/assets\/logo.jpg" alt="Social 1 not provided for Co-founder 1"/);
     assert.match(baseline, /\.staff-name[^}]*font-weight: 700/);
     const outputs = await Promise.all(['staff.html', 'sitemap.xml', 'robots.txt'].map(file => readFile(join(fixture, 'public', file), 'utf8')));
     await build();
     assert.deepEqual(await Promise.all(['staff.html', 'sitemap.xml', 'robots.txt'].map(file => readFile(join(fixture, 'public', file), 'utf8'))), outputs);
+  });
+
+  await t.test('platform hostnames select icons without mistaking lookalike domains', async () => {
+    for (const [url, icon] of [
+      ['https://www.instagram.com/artist', 'instagram'],
+      ['https://github.com/developer', 'github'],
+      ['https://www.linkedin.com/in/person', 'linkedin'],
+      ['https://discord.gg/invite', 'discord'],
+      ['https://discord.com/users/123', 'discord'],
+      ['https://www.tiktok.com/@artist', 'tiktok'],
+      ['https://github.com.example.org/person', null]
+    ]) {
+      const data = structuredClone(source);
+      data.sections[0].members[0].social1 = url;
+      await writeFile(dataPath, JSON.stringify(data));
+      const html = await renderStaff(options);
+      const firstCard = html.split('class="staff-socials">')[1].split('</div>')[0];
+      assert(firstCard.includes(`href="${url}"`));
+      assert(firstCard.includes(`src="${icon ? '/assets/social-logos/' + icon + '.svg' : '/assets/logo.jpg'}"`));
+    }
+    await reset();
   });
 
   await t.test('real photo, escaped data, and unchanged surrounding HTML', async () => {
