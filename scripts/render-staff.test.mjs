@@ -33,7 +33,10 @@ test('staff build and validation preserve the page on errors', async t => {
     assert.equal(source.sections.flatMap(section => section.members).length, 12);
     await build();
     assert.equal(await readFile(pagePath, 'utf8'), baseline);
-    for (const [expression, count] of [[/class="staff-section"/g, 6], [/Photo coming soon/g, 12], [/class="staff-name"/g, 12], [/<a href="\/index.html">Social [12]<\/a>/g, 24]]) {
+    const members = source.sections.flatMap(section => section.members);
+    const placeholderPhotos = members.filter(member => member.photo === null).length;
+    const placeholderLinks = members.flatMap(member => [member.social1, member.social2]).filter(url => url === '/index.html').length;
+    for (const [expression, count] of [[/class="staff-section"/g, 6], [/Photo coming soon/g, placeholderPhotos], [/class="staff-name"/g, 12], [/<a href="\/index.html">Social [12]<\/a>/g, placeholderLinks]]) {
       assert.equal([...baseline.matchAll(expression)].length, count);
     }
     assert.match(baseline, /\.staff-name[^}]*font-weight: 700/);
@@ -108,16 +111,16 @@ test('staff build and validation preserve the page on errors', async t => {
   assert.equal(await renderStaff(options), baseline);
 });
 
-test('shared surrounding layout and no inbound staff links', async () => {
+test('shared surrounding layout and staff navigation', async () => {
   const staff = await readFile(join(root, 'public/staff.html'), 'utf8');
   const checkout = await readFile(join(root, 'public/checkout.html'), 'utf8');
   for (const pattern of [/<div class="announcement">[\s\S]*?<\/div>/, /<header>[\s\S]*?<\/header>/, /<footer class="site-footer">[\s\S]*?<\/footer>/]) {
-    assert.equal(staff.match(pattern)[0], checkout.match(pattern)[0].replace(' aria-current="page"', ''));
+    assert.equal(staff.match(pattern)[0].replace(' aria-current="page"', ''), checkout.match(pattern)[0].replace(' aria-current="page"', ''));
   }
   assert(!/data-floating-socials|social-links--floating/.test(staff));
   const {readdir} = await import('node:fs/promises');
   for (const file of (await readdir(join(root, 'public'))).filter(file => file.endsWith('.html'))) {
     const html = await readFile(join(root, 'public', file), 'utf8');
-    assert(!/href=["'](?:https?:\/\/suricate-site\.pages\.dev)?\/?staff(?:\.html)?(?:[?#][^"']*)?["']/i.test(html.replace(/<link\b[^>]*>/g, '')), file + ' has an inbound staff link');
+    assert(html.includes('href="/staff.html"'), file + ' needs the shared staff navigation link');
   }
 });
