@@ -23,9 +23,7 @@
           "id": "artists-1",
           "name": "Anagha Rangaswami",
           "photo": "/assets/staff/artists-1.jpeg",
-          "socials": [
-            "https://www.instagram.com/__anagha.art"
-          ]
+          "socials": ["https://www.instagram.com/__anagha.art"]
         },
         {
           "id": "artists-2",

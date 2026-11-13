@@ -1,7 +1,7 @@
-import {readFile, writeFile} from 'node:fs/promises';
+import { readFile, writeFile } from 'node:fs/promises';
 import assert from 'node:assert/strict';
-import {renderStaff} from './render-staff.mjs';
-import {findHtmlPages, loadLayoutTemplates, renderLayout} from './render-layout.mjs';
+import { renderStaff } from './render-staff.mjs';
+import { findHtmlPages, loadLayoutTemplates, renderLayout } from './render-layout.mjs';
 
 const base = 'https://projectsuricate.studio';
 const publicDirectory = new URL('../public/', import.meta.url);
@@ -9,7 +9,10 @@ const pages = JSON.parse(await readFile(new URL('./seo-pages.json', import.meta.
 const templates = await loadLayoutTemplates();
 const renderedPages = new Map();
 for (const path of await findHtmlPages(publicDirectory)) {
-  renderedPages.set(path, renderLayout(await readFile(new URL(path, publicDirectory), 'utf8'), path, templates));
+  renderedPages.set(
+    path,
+    renderLayout(await readFile(new URL(path, publicDirectory), 'utf8'), path, templates)
+  );
 }
 
 assert(Array.isArray(pages) && pages.length > 0);
@@ -38,10 +41,25 @@ const staff = renderLayout(await renderStaff(), 'staff.html', templates);
 assert(staff.includes('<title>Staff | Project Suricate</title>'));
 renderedPages.set('staff.html', staff);
 
-const xml = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-  + pages.map(page => '  <url><loc>' + base + page.url + '</loc><lastmod>' + page.updated + '</lastmod></url>').join('\n')
-  + '\n</urlset>\n';
+const xml =
+  '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
+  pages
+    .map(
+      page =>
+        '  <url><loc>' + base + page.url + '</loc><lastmod>' + page.updated + '</lastmod></url>'
+    )
+    .join('\n') +
+  '\n</urlset>\n';
 for (const [path, html] of renderedPages) await writeFile(new URL(path, publicDirectory), html);
 await writeFile(new URL('sitemap.xml', publicDirectory), xml);
-await writeFile(new URL('robots.txt', publicDirectory), 'User-agent: *\nAllow: /\n\nSitemap: ' + base + '/sitemap.xml\n');
-console.log('Validated ' + pages.length + ' indexable pages, staff data, and 20 animal cards; generated shared layout for ' + renderedPages.size + ' pages, staff profiles, sitemap.xml and robots.txt.');
+await writeFile(
+  new URL('robots.txt', publicDirectory),
+  'User-agent: *\nAllow: /\n\nSitemap: ' + base + '/sitemap.xml\n'
+);
+console.log(
+  'Validated ' +
+    pages.length +
+    ' indexable pages, staff data, and 20 animal cards; generated shared layout for ' +
+    renderedPages.size +
+    ' pages, staff profiles, sitemap.xml and robots.txt.'
+);

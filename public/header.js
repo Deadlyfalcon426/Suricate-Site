@@ -13,13 +13,15 @@ document.head.append(themeStyles);
 const themeButton = document.createElement('button');
 themeButton.type = 'button';
 themeButton.className = 'theme-toggle';
-themeButton.style.cssText = 'width:44px;height:44px;min-width:44px;min-height:44px;padding:10px;border-radius:50%;background:#f5f4ec;flex-shrink:0';
+themeButton.style.cssText =
+  'width:44px;height:44px;min-width:44px;min-height:44px;padding:10px;border-radius:50%;background:#f5f4ec;flex-shrink:0';
 const themeIcon = document.createElement('img');
 themeIcon.alt = '';
 themeIcon.width = 24;
 themeIcon.height = 24;
 themeIcon.setAttribute('aria-hidden', 'true');
-themeIcon.style.cssText = 'display:block;width:24px;height:24px;object-fit:contain;pointer-events:none';
+themeIcon.style.cssText =
+  'display:block;width:24px;height:24px;object-fit:contain;pointer-events:none';
 themeButton.append(themeIcon);
 function applyTheme(theme) {
   themeRoot.dataset.theme = theme;
@@ -40,7 +42,8 @@ if (siteHeader) {
     checkout.before(actions);
     actions.append(checkout, themeButton);
     const actionStyles = document.createElement('style');
-    actionStyles.textContent = 'header .header-actions{display:flex;align-items:center;gap:8px;flex-wrap:nowrap;flex-shrink:0;max-width:100%}header .header-actions>a,header .header-actions>button{white-space:nowrap;margin:0}@media(max-width:650px){header .header-actions{margin-left:auto;gap:8px}}';
+    actionStyles.textContent =
+      'header .header-actions{display:flex;align-items:center;gap:8px;flex-wrap:nowrap;flex-shrink:0;max-width:100%}header .header-actions>a,header .header-actions>button{white-space:nowrap;margin:0}@media(max-width:650px){header .header-actions{margin-left:auto;gap:8px}}';
     document.head.append(actionStyles);
   } else {
     siteHeader.append(themeButton);
@@ -48,7 +51,9 @@ if (siteHeader) {
 }
 themeButton.addEventListener('click', () => {
   chosenTheme = themeRoot.dataset.theme === 'dark' ? 'light' : 'dark';
-  try { localStorage.setItem(themeStorageKey, chosenTheme); } catch {}
+  try {
+    localStorage.setItem(themeStorageKey, chosenTheme);
+  } catch {}
   applyTheme(chosenTheme);
 });
 function syncSystemTheme(event) {
@@ -67,7 +72,11 @@ const navigation = document.querySelector('#navigation');
 
 for (const link of document.querySelectorAll('a[href]')) {
   const href = link.getAttribute('href');
-  if (['#collection', 'index.html#collection', '/#collection', '/index.html#collection'].includes(href)) {
+  if (
+    ['#collection', 'index.html#collection', '/#collection', '/index.html#collection'].includes(
+      href
+    )
+  ) {
     link.setAttribute('href', '/collection.html');
     if (navigation?.contains(link)) link.textContent = 'Clothing';
   }

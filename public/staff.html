@@ -1,28 +1,132 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="canonical" href="https://projectsuricate.studio/staff"><meta name="theme-color" content="#123b2c"><title>Staff | Project Suricate</title><meta name="description" content="Project Suricate staff page."><link rel="icon" href="/assets/logo.jpg"><link rel="stylesheet" href="/pages.css"><link rel="stylesheet" href="/header.css"><link rel="stylesheet" href="/socials.css"><script src="/header.js?v=stripe-test-20261109" defer></script>
-<style>
-.staff-page .staff-section { margin-top: 40px; }
-.staff-page .staff-section > h2 { margin: 0 0 20px; }
-.staff-page .staff-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
-.staff-page .staff-card { min-width: 0; padding: 20px; border: 1px solid #c8d1c4; border-radius: 8px; background: #eef0e5; }
-.staff-page .staff-photo { display: grid; place-items: center; aspect-ratio: 1; padding: 16px; border: 1px solid #c8d1c4; border-radius: 8px; background: #e4e8da; text-align: center; font-size: 14px; }
-.staff-page img.staff-photo { display: block; width: 100%; height: auto; padding: 0; object-fit: cover; }
-.staff-page .staff-name { margin: 20px 0 12px; font-size: 20px; line-height: 1.3; font-weight: 700; }
-.staff-page .staff-socials { display: flex; flex-wrap: wrap; gap: 8px 20px; }
-.staff-page .staff-socials a { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; }
-.staff-page .staff-socials img { display: block; width: 28px; height: 28px; object-fit: contain; }
-.staff-page .staff-socials a:hover { opacity: .75; }
-.staff-page .staff-socials a:focus-visible { outline: 3px solid #447e25; outline-offset: 4px; border-radius: 2px; }
-@media (max-width: 900px) { .staff-page .staff-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 600px) { .staff-page .staff-grid { grid-template-columns: minmax(0, 1fr); } }
-</style>
-</head><body><!-- INCLUDE all-page-template/announcement.html START -->
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <link rel="canonical" href="https://projectsuricate.studio/staff">
+    <meta name="theme-color" content="#123b2c">
+    <title>Staff | Project Suricate</title>
+    <meta name="description" content="Project Suricate staff page.">
+    <link rel="icon" href="/assets/logo.jpg">
+    <link rel="stylesheet" href="/pages.css">
+    <link rel="stylesheet" href="/header.css">
+    <link rel="stylesheet" href="/socials.css">
+    <script src="/header.js?v=stripe-test-20261109" defer></script>
+    <style>
+      .staff-page .staff-section {
+        margin-top: 40px;
+      }
+
+      .staff-page .staff-section > h2 {
+        margin: 0 0 20px;
+      }
+
+      .staff-page .staff-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 20px;
+      }
+
+      .staff-page .staff-card {
+        min-width: 0;
+        padding: 20px;
+        border: 1px solid #c8d1c4;
+        border-radius: 8px;
+        background: #eef0e5;
+      }
+
+      .staff-page .staff-photo {
+        display: grid;
+        place-items: center;
+        aspect-ratio: 1;
+        padding: 16px;
+        border: 1px solid #c8d1c4;
+        border-radius: 8px;
+        background: #e4e8da;
+        text-align: center;
+        font-size: 14px;
+      }
+
+      .staff-page img.staff-photo {
+        display: block;
+        width: 100%;
+        height: auto;
+        padding: 0;
+        object-fit: cover;
+      }
+
+      .staff-page .staff-name {
+        margin: 20px 0 12px;
+        font-size: 20px;
+        line-height: 1.3;
+        font-weight: 700;
+      }
+
+      .staff-page .staff-socials {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 20px;
+      }
+
+      .staff-page .staff-socials a {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 44px;
+        height: 44px;
+      }
+
+      .staff-page .staff-socials img {
+        display: block;
+        width: 28px;
+        height: 28px;
+        object-fit: contain;
+      }
+
+      .staff-page .staff-socials a:hover {
+        opacity: .75;
+      }
+
+      .staff-page .staff-socials a:focus-visible {
+        outline: 3px solid #447e25;
+        outline-offset: 4px;
+        border-radius: 2px;
+      }
+
+      @media (max-width: 900px) {
+        .staff-page .staff-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+
+      @media (max-width: 600px) {
+        .staff-page .staff-grid {
+          grid-template-columns: minmax(0, 1fr);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- INCLUDE all-page-template/announcement.html START -->
 <div class="announcement">SMALL LABEL. BIG PURPOSE. <span>50% of net profits pledged to wildlife conservation ↗</span></div>
-<!-- INCLUDE all-page-template/announcement.html END --><!-- INCLUDE all-page-template/header.html START -->
-<header><a href="/index.html" class="brand"><img src="/assets/logo.jpg" alt=""><span>PROJECT<br>SURICATE<span class="brand-dot">®</span></span></a><button class="menu-toggle" aria-expanded="false" aria-controls="navigation">Menu +</button><nav id="navigation" aria-label="Main navigation"><a href="/collection.html">Clothing</a><a href="/animals.html">Animals</a><a href="/staff.html" aria-current="page">Staff</a><a href="/updates.html">Updates</a></nav><a class="bag-button" href="/checkout.html" aria-label="Open Stripe sandbox test checkout, no real payments">Stripe test checkout</a></header>
-<!-- INCLUDE all-page-template/header.html END --><main class="staff-page">
-  <p class="eyebrow">PROJECT SURICATE</p>
-  <h1>The Wonderful Staff</h1>
-  <!-- STAFF PROFILES START -->
+<!-- INCLUDE all-page-template/announcement.html END -->
+    <!-- INCLUDE all-page-template/header.html START -->
+<header>
+  <a href="/index.html" class="brand"><img src="/assets/logo.jpg" alt=""><span>PROJECT<br>SURICATE<span class="brand-dot">®</span></span></a>
+  <button class="menu-toggle" aria-expanded="false" aria-controls="navigation">Menu +</button>
+  <nav id="navigation" aria-label="Main navigation">
+    <a href="/collection.html">Clothing</a>
+    <a href="/animals.html">Animals</a>
+    <a href="/staff.html" aria-current="page">Staff</a>
+    <a href="/updates.html">Updates</a>
+  </nav>
+  <a class="bag-button" href="/checkout.html" aria-label="Open Stripe sandbox test checkout, no real payments">Stripe test checkout</a>
+</header>
+<!-- INCLUDE all-page-template/header.html END -->
+    <main class="staff-page">
+      <p class="eyebrow">PROJECT SURICATE</p>
+      <h1>The Wonderful Staff</h1>
+      <!-- STAFF PROFILES START -->
   <section class="staff-section" aria-labelledby="co-founders-title">
     <h2 id="co-founders-title">Co-founders</h2>
     <div class="staff-grid">
@@ -106,6 +210,18 @@
     </div>
   </section>
   <!-- STAFF PROFILES END -->
-</main><!-- INCLUDE all-page-template/footer.html START -->
-<footer class="site-footer"><a class="footer-brand" href="/index.html">PROJECT SURICATE &#8599;</a><p>On the lookout. For wildlife.</p><a href="/index.html#transparency">Our commitment</a><div class="social-links" role="group" aria-label="Project Suricate socials" data-footer-socials><a href="https://discord.gg/YfTGFKpcUW" target="_blank" rel="noopener noreferrer" aria-label="Discord (opens in a new tab)" data-platform="discord"><img src="/assets/social-logos/discord.svg" alt="" width="28" height="28"></a><a href="https://www.instagram.com/projectsuricate/" target="_blank" rel="noopener noreferrer" aria-label="Instagram (opens in a new tab)" data-platform="instagram"><img src="/assets/social-logos/instagram.svg" alt="" width="28" height="28"></a><a href="https://www.tiktok.com/@projectsuricate" target="_blank" rel="noopener noreferrer" aria-label="TikTok (opens in a new tab)" data-platform="tiktok"><img src="/assets/social-logos/tiktok.svg" alt="" width="28" height="28"></a></div></footer>
-<!-- INCLUDE all-page-template/footer.html END --></body></html>
+    </main>
+    <!-- INCLUDE all-page-template/footer.html START -->
+<footer class="site-footer">
+  <a class="footer-brand" href="/index.html">PROJECT SURICATE &#8599;</a>
+  <p>On the lookout. For wildlife.</p>
+  <a href="/index.html#transparency">Our commitment</a>
+  <div class="social-links" role="group" aria-label="Project Suricate socials" data-footer-socials>
+    <a href="https://discord.gg/YfTGFKpcUW" target="_blank" rel="noopener noreferrer" aria-label="Discord (opens in a new tab)" data-platform="discord"><img src="/assets/social-logos/discord.svg" alt="" width="28" height="28"></a>
+    <a href="https://www.instagram.com/projectsuricate/" target="_blank" rel="noopener noreferrer" aria-label="Instagram (opens in a new tab)" data-platform="instagram"><img src="/assets/social-logos/instagram.svg" alt="" width="28" height="28"></a>
+    <a href="https://www.tiktok.com/@projectsuricate" target="_blank" rel="noopener noreferrer" aria-label="TikTok (opens in a new tab)" data-platform="tiktok"><img src="/assets/social-logos/tiktok.svg" alt="" width="28" height="28"></a>
+  </div>
+</footer>
+<!-- INCLUDE all-page-template/footer.html END -->
+  </body>
+</html>
