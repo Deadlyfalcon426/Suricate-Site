@@ -72,6 +72,12 @@
           "name": "Kareem L",
           "photo": "/assets/staff/sales-3.jpeg",
           "socials": ["https://www.instagram.com/kareem.clicks"]
+        },
+        {
+          "id": "sales-4",
+          "name": "Anirudh Nandamuri",
+          "photo": "/assets/staff/sales-4.jpg",
+          "socials": ["https://www.instagram.com/squirteal/"]
         }
       ]
     },
@@ -102,6 +108,12 @@
             "https://github.com/Deadlyfalcon426",
             "https://www.linkedin.com/in/ahsan-mohammed-b755373a2/"
           ]
+        },
+        {
+          "id": "developer-2",
+          "name": "Anirudh Nandamuri",
+          "photo": "/assets/staff/developer-2.jpg",
+          "socials": ["https://www.instagram.com/squirteal/"]
         }
       ]
     }

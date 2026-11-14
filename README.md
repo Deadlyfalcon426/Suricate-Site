@@ -109,6 +109,8 @@ For every staff-related task, follow this procedure. The source of profile conte
 6. When public staff content changes, update the staff entry's `updated` date in `scripts/seo-pages.json` to the content modification date, then run the build to update `public/sitemap.xml`. An internal refactor that preserves public content does not require a date change.
 7. Review the diff: expect staff data, requested photos, generated profile markup, and applicable sitemap changes. Verify the shared announcement, navigation, footer, and footer socials against `public/all-page-template/`; the build enforces layout markers and structure, and visual checks remain separate. Keep the shared Staff navigation link on every maintained page. Preview desktop, tablet, and mobile grids, keyboard focus, the shared mobile menu, and profiles with JavaScript disabled.
 
+**People in multiple roles:** Keep a separate member object and a separate photo file for each role, including when the supplied photo is identical. Copy the supplied photo to each role's stable member-ID filename and point each profile to its own file; do not share a photo path across roles. This convention applies to future staff additions and photo updates. For example, Anirudh Nandamuri uses `sales-4.jpg` for Sales and `developer-2.jpg` for Developer, matching the separate role photos already used for Ahsan, Kyle, and Kareem. When replacing a person's photo across their roles, update each corresponding file.
+
 Copyable member object (replace the example ID with a unique stable ID when adding a member):
 
 ```json
