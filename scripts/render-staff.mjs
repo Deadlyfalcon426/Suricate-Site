@@ -70,7 +70,9 @@ function renderSocial(url, name, slot) {
     ['instagram', 'Instagram', ['instagram.com']],
     ['linkedin', 'LinkedIn', ['linkedin.com']],
     ['discord', 'Discord', ['discord.com', 'discord.gg']],
-    ['tiktok', 'TikTok', ['tiktok.com']]
+    ['tiktok', 'TikTok', ['tiktok.com']],
+    ['youtube', 'YouTube', ['youtube.com', 'youtu.be']],
+    ['tumblr', 'Tumblr', ['tumblr.com']]
   ];
   const platform = platforms.find(([, , domains]) =>
     domains.some(domain => hostname === domain || hostname.endsWith('.' + domain))

@@ -95,6 +95,12 @@ test('staff build and validation preserve the page on errors', async t => {
       ['https://discord.gg/invite', 'discord'],
       ['https://discord.com/users/123', 'discord'],
       ['https://www.tiktok.com/@artist', 'tiktok'],
+      ['https://www.youtube.com/@artist', 'youtube'],
+      ['https://youtu.be/video', 'youtube'],
+      ['https://artist.tumblr.com/', 'tumblr'],
+      ['https://www.tumblr.com/artist', 'tumblr'],
+      ['https://tumblr.com.example.org/person', null],
+      ['https://youtube.com.example.org/person', null],
       ['https://github.com.example.org/person', null]
     ]) {
       const data = structuredClone(source);
@@ -110,7 +116,7 @@ test('staff build and validation preserve the page on errors', async t => {
       );
       assert(
         firstCard.includes(
-          `aria-label="Test Member${icon ? ' on ' + { github: 'GitHub', instagram: 'Instagram', linkedin: 'LinkedIn', discord: 'Discord', tiktok: 'TikTok' }[icon] : ': Social 1'}"`
+          `aria-label="Test Member${icon ? ' on ' + { github: 'GitHub', instagram: 'Instagram', linkedin: 'LinkedIn', discord: 'Discord', tiktok: 'TikTok', youtube: 'YouTube', tumblr: 'Tumblr' }[icon] : ': Social 1'}"`
         )
       );
     }

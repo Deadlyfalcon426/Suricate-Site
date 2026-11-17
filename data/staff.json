@@ -33,6 +33,15 @@
             "https://www.instagram.com/quami.ky/",
             "https://www.instagram.com/quamiky.art/"
           ]
+        },
+        {
+          "id": "artists-3",
+          "name": "Sharvascini Rengasami",
+          "photo": "/assets/staff/artists-3.jpg",
+          "socials": [
+            "https://www.youtube.com/@ripecorpsejuice",
+            "https://ripecorpsejuice.tumblr.com/"
+          ]
         }
       ]
     },
