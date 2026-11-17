@@ -46,7 +46,7 @@ test('staff build and validation preserve the page on errors', async t => {
   await writeFile(dataPath, JSON.stringify(source));
   const baseline = await renderStaff(options);
   await writeFile(pagePath, baseline);
-  const build = () => run(process.execPath, ['scripts/build-seo.mjs'], { cwd: fixture });
+  const build = () => run(process.execPath, ['scripts/build.mjs'], { cwd: fixture });
   const reset = async () => {
     await writeFile(dataPath, JSON.stringify(source));
     await writeFile(pagePath, baseline);

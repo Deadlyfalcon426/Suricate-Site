@@ -17,7 +17,7 @@ test('production SEO uses the custom domain and updates can contain articles', a
   for (const directory of ['public', 'scripts', 'data']) {
     await cp(join(root, directory), join(fixture, directory), { recursive: true });
   }
-  const build = () => run(process.execPath, ['scripts/build-seo.mjs'], { cwd: fixture });
+  const build = () => run(process.execPath, ['scripts/build.mjs'], { cwd: fixture });
   await build(); // The current empty state remains valid.
   const updatesPath = join(fixture, 'public/updates.html');
   const updates = await readFile(updatesPath, 'utf8');
@@ -80,7 +80,7 @@ test('one template edit reaches every page; invalid includes preserve all output
         readFile(join(fixture, 'public', path), 'utf8')
       )
     );
-  const build = () => run(process.execPath, ['scripts/build-seo.mjs'], { cwd: fixture });
+  const build = () => run(process.execPath, ['scripts/build.mjs'], { cwd: fixture });
   const announcementPath = join(fixture, 'public/all-page-template/announcement.html');
   const announcement = await readFile(announcementPath, 'utf8');
   await writeFile(
