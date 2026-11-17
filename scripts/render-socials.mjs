@@ -48,6 +48,6 @@ export async function renderSocials(links, {
     }
   }
   return links.map(({ platform, url, title }) =>
-    `<a class="social-link" data-platform="${platform}" href="${escapeHtml(url)}"${newTab ? ' target="_blank" rel="noopener noreferrer"' : ''} aria-label="${escapeHtml(title)}"><img src="/assets/social-logos/${platform}.svg" alt="" width="28" height="28"></a>`
+    `<a class="social-link" data-platform="${platform}" href="${escapeHtml(url)}"${newTab ? ' target="_blank" rel="noopener noreferrer"' : ''}><img src="/assets/social-logos/${platform}.svg" alt="${escapeHtml(title)}" width="28" height="28"></a>`
   ).join('\n');
 }

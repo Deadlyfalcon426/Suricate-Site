@@ -67,6 +67,8 @@ test('staff build and validation preserve the page on errors', async t => {
     const profiles = baseline.split(STAFF_START)[1].split(STAFF_END)[0];
     assert(!profiles.includes('href="/index.html"'));
     assert(!profiles.includes('target='));
+    assert(!profiles.includes('aria-label='));
+    assert(profiles.includes('<img src="/assets/social-logos/github.svg" alt="Supplied accessible label" width="28" height="28">'));
     assert.equal(
       [...profiles.matchAll(/<a /g)].length,
       members.flatMap(member => member.socials).length
@@ -94,6 +96,7 @@ test('staff build and validation preserve the page on errors', async t => {
     const member = data.sections[0].members[0];
     member.name = `A & B <C> "D" 'E'`;
     member.socials = [link('https://example.com/?a=1&b=2')];
+    member.socials[0].title = `A & B <C> "D" 'E'`;
     member.photo = '/assets/staff/co-founders-1.png';
     // A valid 1×1 PNG fixture, kept only in the isolated test directory.
     await writeFile(
@@ -112,6 +115,7 @@ test('staff build and validation preserve the page on errors', async t => {
     );
     assert.match(html, /People &amp; &lt;friends&gt;/);
     assert.match(html, /href="https:\/\/example.com\/\?a=1&amp;b=2"/);
+    assert(html.includes('<img src="/assets/social-logos/github.svg" alt="A &amp; B &lt;C&gt; &quot;D&quot; &#39;E&#39;" width="28" height="28">'));
     assert.equal(html.split(STAFF_START)[0], baseline.split(STAFF_START)[0]);
     assert.equal(html.split(STAFF_END)[1], baseline.split(STAFF_END)[1]);
     await reset();

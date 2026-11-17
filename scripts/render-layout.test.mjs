@@ -118,7 +118,13 @@ test('one template edit reaches every page; invalid includes preserve all output
       path
     );
     assert(!html.includes('https://discord.gg/YfTGFKpcUW'), path);
-    assert(html.includes('aria-label="Supplied organization label"'), path);
+    const organizationLinks = [...html.matchAll(/<a class="social-link"[^>]*href="https:\/\/discord.gg\/shared-template-test"[^>]*>[\s\S]*?<\/a>/g)];
+    assert.equal(organizationLinks.length, path === 'index.html' ? 2 : 1, path);
+    for (const [anchor] of organizationLinks) {
+      assert(anchor.includes('alt="Supplied organization label"'), path);
+      assert(!anchor.includes('aria-label='), path);
+      assert(anchor.includes('target="_blank" rel="noopener noreferrer"'), path);
+    }
     const header = html.match(/<header>[\s\S]*?<\/header>/)[0];
     const hasCurrentLink = templates.header.includes(`href="/${path}"`);
     if (hasCurrentLink) {

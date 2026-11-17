@@ -19,8 +19,10 @@ test('all supported icons, supplied labels, repeated platforms, and ordering in 
     for (const [index, { platform }] of links.entries()) {
       const anchor = markup.split('\n')[index];
       assert(anchor.includes(`href="https://example.org/${index}"`));
-      assert(anchor.includes(`aria-label="Custom label ${index}"`));
-      assert(anchor.includes(`<img src="/assets/social-logos/${platform}.svg" alt="" width="28" height="28">`));
+      assert(anchor.includes('class="social-link"'));
+      assert(!anchor.includes('aria-label='));
+      assert(!anchor.includes(' title='));
+      assert(anchor.includes(`<img src="/assets/social-logos/${platform}.svg" alt="Custom label ${index}" width="28" height="28">`));
       assert.equal(anchor.includes('target="_blank" rel="noopener noreferrer"'), newTab);
       assert.equal(anchor.includes('target='), newTab);
     }
@@ -33,7 +35,8 @@ test('escapes URLs and supplied labels without deriving them from hostnames', as
     url: `https://example.org/?a=1&b="<x>'`, title: `A & B <C> "D" 'E'`
   }]);
   assert(markup.includes('href="https://example.org/?a=1&amp;b=&quot;&lt;x&gt;&#39;"'));
-  assert(markup.includes('aria-label="A &amp; B &lt;C&gt; &quot;D&quot; &#39;E&#39;"'));
+  assert(markup.includes('alt="A &amp; B &lt;C&gt; &quot;D&quot; &#39;E&#39;"'));
+  assert(!markup.includes('aria-label='));
   assert(markup.includes('data-platform="github"'));
 });
 
