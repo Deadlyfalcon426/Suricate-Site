@@ -1,14 +1,19 @@
 import assert from 'node:assert/strict';
 import { readFile, readdir } from 'node:fs/promises';
+import { renderSocials } from './render-socials.mjs';
 
 export const layoutParts = ['announcement', 'header', 'footer'];
 export const layoutStart = part => `<!-- INCLUDE all-page-template/${part}.html START -->`;
 export const layoutEnd = part => `<!-- INCLUDE all-page-template/${part}.html END -->`;
 
 export async function loadLayoutTemplates(
-  directory = new URL('../public/all-page-template/', import.meta.url)
+  directory = new URL('../public/all-page-template/', import.meta.url),
+  {
+    dataPath = new URL('../data/socials.json', import.meta.url),
+    publicPath
+  } = {}
 ) {
-  return Object.fromEntries(
+  const templates = Object.fromEntries(
     await Promise.all(
       layoutParts.map(async part => {
         const html = (await readFile(new URL(`${part}.html`, directory), 'utf8')).trim();
@@ -21,6 +26,18 @@ export async function loadLayoutTemplates(
       })
     )
   );
+  const placeholder = '<!-- ORGANIZATION SOCIALS -->';
+  assert(templates.footer.split(placeholder).length === 2,
+    'Shared layout: footer needs exactly one organization socials placeholder.');
+  let links;
+  try {
+    links = JSON.parse(await readFile(dataPath, 'utf8'));
+  } catch (error) {
+    throw new Error('Social links: cannot read valid JSON from organization data: ' + error.message);
+  }
+  const markup = await renderSocials(links, { publicPath, newTab: true, label: 'organization socials' });
+  templates.footer = templates.footer.replace(placeholder, () => markup.replace(/\n/g, '\n    '));
+  return templates;
 }
 
 export async function findHtmlPages(directory, prefix = '') {

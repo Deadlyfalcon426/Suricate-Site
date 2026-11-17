@@ -10,6 +10,7 @@ import { renderStaff, STAFF_START, STAFF_END } from './render-staff.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const run = promisify(execFile);
+const link = url => ({ platform: 'github', url, title: 'Supplied accessible label' });
 
 test('staff build and validation preserve the page on errors', async t => {
   const fixture = await mkdtemp(join(tmpdir(), 'suricate-staff-'));
@@ -35,7 +36,7 @@ test('staff build and validation preserve the page on errors', async t => {
           {
             id: 'other-member',
             name: 'Other Member',
-            socials: ['https://example.org/profile'],
+            socials: [link('https://example.org/profile')],
             photo: null
           }
         ]
@@ -87,48 +88,12 @@ test('staff build and validation preserve the page on errors', async t => {
     );
   });
 
-  await t.test('platform hostnames select icons without mistaking lookalike domains', async () => {
-    for (const [url, icon] of [
-      ['https://www.instagram.com/artist', 'instagram'],
-      ['https://github.com/developer', 'github'],
-      ['https://www.linkedin.com/in/person', 'linkedin'],
-      ['https://discord.gg/invite', 'discord'],
-      ['https://discord.com/users/123', 'discord'],
-      ['https://www.tiktok.com/@artist', 'tiktok'],
-      ['https://www.youtube.com/@artist', 'youtube'],
-      ['https://youtu.be/video', 'youtube'],
-      ['https://artist.tumblr.com/', 'tumblr'],
-      ['https://www.tumblr.com/artist', 'tumblr'],
-      ['https://tumblr.com.example.org/person', null],
-      ['https://youtube.com.example.org/person', null],
-      ['https://github.com.example.org/person', null]
-    ]) {
-      const data = structuredClone(source);
-      data.sections[0].members[0].socials = [url];
-      await writeFile(dataPath, JSON.stringify(data));
-      const html = await renderStaff(options);
-      const firstCard = html.split('class="staff-socials">')[1].split('</div>')[0];
-      assert(firstCard.includes(`href="${url}"`));
-      assert(
-        firstCard.includes(
-          `src="${icon ? '/assets/social-logos/' + icon + '.svg' : '/assets/logo.jpg'}"`
-        )
-      );
-      assert(
-        firstCard.includes(
-          `aria-label="Test Member${icon ? ' on ' + { github: 'GitHub', instagram: 'Instagram', linkedin: 'LinkedIn', discord: 'Discord', tiktok: 'TikTok', youtube: 'YouTube', tumblr: 'Tumblr' }[icon] : ': Social 1'}"`
-        )
-      );
-    }
-    await reset();
-  });
-
   await t.test('real photo, escaped data, and unchanged surrounding HTML', async () => {
     const data = structuredClone(source);
     data.sections[0].title = 'People & <friends>';
     const member = data.sections[0].members[0];
     member.name = `A & B <C> "D" 'E'`;
-    member.socials = ['https://example.com/?a=1&b=2'];
+    member.socials = [link('https://example.com/?a=1&b=2')];
     member.photo = '/assets/staff/co-founders-1.png';
     // A valid 1×1 PNG fixture, kept only in the isolated test directory.
     await writeFile(
@@ -183,7 +148,7 @@ test('staff build and validation preserve the page on errors', async t => {
         'https://example.com/four'
       ]
     ]) {
-      data.sections[0].members[0].socials = urls;
+      data.sections[0].members[0].socials = urls.map(link);
       await writeFile(dataPath, JSON.stringify(data));
       const rendered = await renderStaff(options);
       const card = rendered.split('<article class="staff-card"')[1].split('</article>')[0];
@@ -202,6 +167,26 @@ test('staff build and validation preserve the page on errors', async t => {
 
   const invalidCases = [
     [
+      'legacy URL string',
+      data => { data.sections[0].members[0].socials = ['https://github.com/person']; },
+      /must be an object/
+    ],
+    [
+      'unsupported social platform',
+      data => { data.sections[0].members[0].socials = [{ ...link('https://example.org'), platform: 'unknown' }]; },
+      /supported platform/
+    ],
+    [
+      'missing social title',
+      data => { data.sections[0].members[0].socials = [{ platform: 'github', url: 'https://example.org' }]; },
+      /must be an object/
+    ],
+    [
+      'empty social title',
+      data => { data.sections[0].members[0].socials = [{ ...link('https://example.org'), title: ' ' }]; },
+      /nonempty string/
+    ],
+    [
       'missing name',
       data => {
         delete data.sections[0].members[0].name;
@@ -218,16 +203,16 @@ test('staff build and validation preserve the page on errors', async t => {
     [
       'invalid social URL',
       data => {
-        data.sections[0].members[0].socials = ['javascript:alert(1)'];
+        data.sections[0].members[0].socials = [link('javascript:alert(1)')];
       },
-      /socials\[0\] must be an HTTPS URL/
+      /socials\[0\]\.url must be an HTTPS URL/
     ],
     [
       'HTTP social URL',
       data => {
-        data.sections[0].members[0].socials = ['http://example.com'];
+        data.sections[0].members[0].socials = [link('http://example.com')];
       },
-      /socials\[0\] must be an HTTPS URL/
+      /socials\[0\]\.url must be an HTTPS URL/
     ],
     [
       'missing socials',
@@ -246,9 +231,9 @@ test('staff build and validation preserve the page on errors', async t => {
     [
       'placeholder URL',
       data => {
-        data.sections[0].members[0].socials = ['/index.html'];
+        data.sections[0].members[0].socials = [link('/index.html')];
       },
-      /socials\[0\] must be an HTTPS URL/
+      /socials\[0\]\.url must be an HTTPS URL/
     ],
     [
       'duplicate member ID across sections',
@@ -315,6 +300,18 @@ test('staff build and validation preserve the page on errors', async t => {
     await assert.rejects(build(), /cannot read valid JSON/);
     assert.equal(await readFile(pagePath, 'utf8'), baseline);
     await reset();
+  });
+  await t.test('missing staff icon preserves every generated output', async () => {
+    const files = ['index.html', 'animals.html', 'collection.html', 'updates.html',
+      'staff.html', 'checkout.html', '404.html', 'sitemap.xml', 'robots.txt'];
+    const outputs = () => Promise.all(files.map(file => readFile(join(fixture, 'public', file), 'utf8')));
+    const before = await outputs();
+    const iconPath = join(fixture, 'public/assets/social-logos/github.svg');
+    const icon = await readFile(iconPath);
+    await rm(iconPath);
+    await assert.rejects(build(), /missing SVG asset for github/);
+    assert.deepEqual(await outputs(), before);
+    await writeFile(iconPath, icon);
   });
   for (const [name, html] of [
     ['missing', baseline.replace(STAFF_START, '')],

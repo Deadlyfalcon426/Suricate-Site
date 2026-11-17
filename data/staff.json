@@ -9,8 +9,16 @@
           "name": "Kyle Y",
           "photo": "/assets/staff/co-founders-1.jpg",
           "socials": [
-            "https://www.instagram.com/quami.ky/",
-            "https://www.instagram.com/quamiky.art/"
+            {
+              "platform": "instagram",
+              "url": "https://www.instagram.com/quami.ky/",
+              "title": "Kyle Y on Instagram"
+            },
+            {
+              "platform": "instagram",
+              "url": "https://www.instagram.com/quamiky.art/",
+              "title": "Kyle Y on Instagram"
+            }
           ]
         }
       ]
@@ -23,15 +31,29 @@
           "id": "artists-1",
           "name": "Anagha Rangaswami",
           "photo": "/assets/staff/artists-1.jpeg",
-          "socials": ["https://www.instagram.com/__anagha.art"]
+          "socials": [
+            {
+              "platform": "instagram",
+              "url": "https://www.instagram.com/__anagha.art",
+              "title": "Anagha Rangaswami on Instagram"
+            }
+          ]
         },
         {
           "id": "artists-2",
           "name": "Kyle Y",
           "photo": "/assets/staff/artists-2.jpg",
           "socials": [
-            "https://www.instagram.com/quami.ky/",
-            "https://www.instagram.com/quamiky.art/"
+            {
+              "platform": "instagram",
+              "url": "https://www.instagram.com/quami.ky/",
+              "title": "Kyle Y on Instagram"
+            },
+            {
+              "platform": "instagram",
+              "url": "https://www.instagram.com/quamiky.art/",
+              "title": "Kyle Y on Instagram"
+            }
           ]
         },
         {
@@ -39,8 +61,16 @@
           "name": "Sharvascini Rengasami",
           "photo": "/assets/staff/artists-3.jpg",
           "socials": [
-            "https://www.youtube.com/@ripecorpsejuice",
-            "https://ripecorpsejuice.tumblr.com/"
+            {
+              "platform": "youtube",
+              "url": "https://www.youtube.com/@ripecorpsejuice",
+              "title": "Sharvascini Rengasami on YouTube"
+            },
+            {
+              "platform": "tumblr",
+              "url": "https://ripecorpsejuice.tumblr.com/",
+              "title": "Sharvascini Rengasami on Tumblr"
+            }
           ]
         }
       ]
@@ -53,7 +83,13 @@
           "id": "logistics-1",
           "name": "Kareem L",
           "photo": "/assets/staff/logistics-1.jpeg",
-          "socials": ["https://www.instagram.com/kareem.clicks"]
+          "socials": [
+            {
+              "platform": "instagram",
+              "url": "https://www.instagram.com/kareem.clicks",
+              "title": "Kareem L on Instagram"
+            }
+          ]
         }
       ]
     },
@@ -72,21 +108,41 @@
           "name": "Suvas T",
           "photo": "/assets/staff/sales-2.jpg",
           "socials": [
-            "https://www.instagram.com/suvas492/",
-            "https://www.tiktok.com/@suvas.tirumuru"
+            {
+              "platform": "instagram",
+              "url": "https://www.instagram.com/suvas492/",
+              "title": "Suvas T on Instagram"
+            },
+            {
+              "platform": "tiktok",
+              "url": "https://www.tiktok.com/@suvas.tirumuru",
+              "title": "Suvas T on TikTok"
+            }
           ]
         },
         {
           "id": "sales-3",
           "name": "Kareem L",
           "photo": "/assets/staff/sales-3.jpeg",
-          "socials": ["https://www.instagram.com/kareem.clicks"]
+          "socials": [
+            {
+              "platform": "instagram",
+              "url": "https://www.instagram.com/kareem.clicks",
+              "title": "Kareem L on Instagram"
+            }
+          ]
         },
         {
           "id": "sales-4",
           "name": "Anirudh Nandamuri",
           "photo": "/assets/staff/sales-4.jpg",
-          "socials": ["https://www.instagram.com/squirteal/"]
+          "socials": [
+            {
+              "platform": "instagram",
+              "url": "https://www.instagram.com/squirteal/",
+              "title": "Anirudh Nandamuri on Instagram"
+            }
+          ]
         }
       ]
     },
@@ -99,8 +155,16 @@
           "name": "Ahsan Mohammed",
           "photo": "/assets/staff/accountant-1.png",
           "socials": [
-            "https://github.com/Deadlyfalcon426",
-            "https://www.linkedin.com/in/ahsan-mohammed-b755373a2/"
+            {
+              "platform": "github",
+              "url": "https://github.com/Deadlyfalcon426",
+              "title": "Ahsan Mohammed on GitHub"
+            },
+            {
+              "platform": "linkedin",
+              "url": "https://www.linkedin.com/in/ahsan-mohammed-b755373a2/",
+              "title": "Ahsan Mohammed on LinkedIn"
+            }
           ]
         }
       ]
@@ -114,15 +178,29 @@
           "name": "Ahsan Mohammed",
           "photo": "/assets/staff/developer-1.png",
           "socials": [
-            "https://github.com/Deadlyfalcon426",
-            "https://www.linkedin.com/in/ahsan-mohammed-b755373a2/"
+            {
+              "platform": "github",
+              "url": "https://github.com/Deadlyfalcon426",
+              "title": "Ahsan Mohammed on GitHub"
+            },
+            {
+              "platform": "linkedin",
+              "url": "https://www.linkedin.com/in/ahsan-mohammed-b755373a2/",
+              "title": "Ahsan Mohammed on LinkedIn"
+            }
           ]
         },
         {
           "id": "developer-2",
           "name": "Anirudh Nandamuri",
           "photo": "/assets/staff/developer-2.jpg",
-          "socials": ["https://www.instagram.com/squirteal/"]
+          "socials": [
+            {
+              "platform": "instagram",
+              "url": "https://www.instagram.com/squirteal/",
+              "title": "Anirudh Nandamuri on Instagram"
+            }
+          ]
         }
       ]
     }

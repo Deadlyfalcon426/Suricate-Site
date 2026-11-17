@@ -2,26 +2,14 @@ import { readFile, realpath, stat } from 'node:fs/promises';
 import { isAbsolute, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { escapeHtml, renderSocials } from './render-socials.mjs';
+
 export const STAFF_START = '<!-- STAFF PROFILES START -->';
 export const STAFF_END = '<!-- STAFF PROFILES END -->';
 const root = fileURLToPath(new URL('../', import.meta.url));
 
 function requireValue(condition, message) {
   if (!condition) throw new Error('Staff: ' + message);
-}
-
-function escapeHtml(value) {
-  return value.replace(
-    /[&<>"']/g,
-    character =>
-      ({
-        '&': '&amp;',
-        '<': '&lt;',
-        '>': '&gt;',
-        '"': '&quot;',
-        "'": '&#39;'
-      })[character]
-  );
 }
 
 function text(value, label) {
@@ -40,46 +28,9 @@ function id(value, seen, label) {
   seen.add(value);
 }
 
-function social(value, label) {
-  let url;
-  try {
-    url = new URL(value);
-  } catch {
-    /* Report the field below. */
-  }
-  requireValue(
-    typeof value === 'string' &&
-      value === value.trim() &&
-      /^https:\/\//i.test(value) &&
-      url?.protocol === 'https:' &&
-      Boolean(url.hostname) &&
-      !/[\u0000-\u0020\u007f]/.test(value),
-    label + ' must be an HTTPS URL.'
-  );
-}
-
 function within(directory, file) {
   const path = relative(directory, file);
   return path !== '' && path !== '..' && !path.startsWith('..' + sep) && !isAbsolute(path);
-}
-
-function renderSocial(url, name, slot) {
-  const hostname = new URL(url).hostname.toLowerCase();
-  const platforms = [
-    ['github', 'GitHub', ['github.com']],
-    ['instagram', 'Instagram', ['instagram.com']],
-    ['linkedin', 'LinkedIn', ['linkedin.com']],
-    ['discord', 'Discord', ['discord.com', 'discord.gg']],
-    ['tiktok', 'TikTok', ['tiktok.com']],
-    ['youtube', 'YouTube', ['youtube.com', 'youtu.be']],
-    ['tumblr', 'Tumblr', ['tumblr.com']]
-  ];
-  const platform = platforms.find(([, , domains]) =>
-    domains.some(domain => hostname === domain || hostname.endsWith('.' + domain))
-  );
-  const icon = platform ? `/assets/social-logos/${platform[0]}.svg` : '/assets/logo.jpg';
-  const label = platform ? `${name} on ${platform[1]}` : `${name}: Social ${slot}`;
-  return `<a href="${escapeHtml(url)}" aria-label="${escapeHtml(label)}"><img src="${icon}" alt="" width="28" height="28"></a>`;
 }
 
 // Prepare the entire page without writing; the build writes only after validation succeeds.
@@ -104,6 +55,7 @@ export async function renderStaff({
     throw new Error('Staff: cannot read valid JSON from ' + dataPath + ': ' + error.message);
   }
   requireValue(data && Array.isArray(data.sections), 'sections must be an ordered array.');
+  const socialMarkup = new Map();
   const sectionIds = new Set();
   const memberIds = new Set();
   for (const [sectionIndex, section] of data.sections.entries()) {
@@ -118,7 +70,7 @@ export async function renderStaff({
       id(member.id, memberIds, 'member ID');
       text(member.name, field + '.name');
       requireValue(Array.isArray(member.socials), field + '.socials must be an array.');
-      member.socials.forEach((url, index) => social(url, field + '.socials[' + index + ']'));
+      socialMarkup.set(member.id, await renderSocials(member.socials, { publicPath, label: field + '.socials' }));
       if (member.photo === null) continue;
       requireValue(
         typeof member.photo === 'string' &&
@@ -160,7 +112,7 @@ ${section.members
           member.socials.length
             ? `
         <div class="staff-socials">
-          ${member.socials.map((url, index) => renderSocial(url, member.name, index + 1)).join('\n          ')}
+          ${socialMarkup.get(member.id).replace(/\n/g, '\n          ')}
         </div>`
             : ''
         }

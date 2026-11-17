@@ -87,15 +87,11 @@ test('one template edit reaches every page; invalid includes preserve all output
     announcementPath,
     announcement.replace('SMALL LABEL. BIG PURPOSE.', 'ONE SHARED ANNOUNCEMENT.')
   );
-  const footerPath = join(fixture, 'public/all-page-template/footer.html');
-  const footerTemplate = await readFile(footerPath, 'utf8');
-  await writeFile(
-    footerPath,
-    footerTemplate.replace(
-      'https://discord.gg/YfTGFKpcUW',
-      'https://discord.gg/shared-template-test'
-    )
-  );
+  const socialsPath = join(fixture, 'data/socials.json');
+  const socials = JSON.parse(await readFile(socialsPath, 'utf8'));
+  socials[0].url = 'https://discord.gg/shared-template-test';
+  socials[0].title = 'Supplied organization label';
+  await writeFile(socialsPath, JSON.stringify(socials));
   await build();
   assert.equal(
     await readFile(announcementPath, 'utf8'),
@@ -122,6 +118,7 @@ test('one template edit reaches every page; invalid includes preserve all output
       path
     );
     assert(!html.includes('https://discord.gg/YfTGFKpcUW'), path);
+    assert(html.includes('aria-label="Supplied organization label"'), path);
     const header = html.match(/<header>[\s\S]*?<\/header>/)[0];
     const hasCurrentLink = templates.header.includes(`href="/${path}"`);
     if (hasCurrentLink) {
@@ -142,6 +139,22 @@ test('one template edit reaches every page; invalid includes preserve all output
   const generated = await outputs();
   await build();
   assert.deepEqual(await outputs(), generated, 'rebuilding is deterministic');
+
+  for (const invalidData of ['{', '{}', JSON.stringify(['https://example.org']),
+    JSON.stringify([{ ...socials[0], platform: 'unknown' }]),
+    JSON.stringify([{ ...socials[0], title: '' }]),
+    JSON.stringify([{ ...socials[0], url: 'http://example.org' }])]) {
+    await writeFile(socialsPath, invalidData);
+    await assert.rejects(build(), /Social links:/);
+    assert.deepEqual(await outputs(), generated, 'invalid organization data writes no output');
+  }
+  await writeFile(socialsPath, JSON.stringify(socials));
+  const iconPath = join(fixture, 'public/assets/social-logos/discord.svg');
+  const icon = await readFile(iconPath);
+  await rm(iconPath);
+  await assert.rejects(build(), /missing SVG asset/);
+  assert.deepEqual(await outputs(), generated, 'missing organization icon writes no output');
+  await writeFile(iconPath, icon);
 
   const pagePath = join(fixture, 'public/404.html');
   const page = await readFile(pagePath, 'utf8');

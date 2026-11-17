@@ -51,11 +51,14 @@
   box-shadow: 0 4px 18px #123b2c12;
 }
 
-.social-links a {
+.social-link {
   display: grid;
   place-items: center;
   width: 44px;
   height: 44px;
+}
+
+.social-links a {
   border-radius: 10px;
 }
 
@@ -69,7 +72,7 @@
   outline-offset: 2px;
 }
 
-.social-links img {
+.social-link img {
   display: block;
   width: 28px;
   height: 28px;
