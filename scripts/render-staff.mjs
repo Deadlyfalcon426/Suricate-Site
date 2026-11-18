@@ -54,61 +54,54 @@ export async function renderStaff({
   } catch (error) {
     throw new Error('Staff: cannot read valid JSON from ' + dataPath + ': ' + error.message);
   }
-  requireValue(data && Array.isArray(data.sections), 'sections must be an ordered array.');
+  requireValue(data && Array.isArray(data.members), 'members must be an ordered array.');
   const socialMarkup = new Map();
-  const sectionIds = new Set();
   const memberIds = new Set();
-  for (const [sectionIndex, section] of data.sections.entries()) {
-    const label = 'sections[' + sectionIndex + ']';
-    requireValue(section && typeof section === 'object', label + ' must be an object.');
-    id(section.id, sectionIds, 'section ID');
-    text(section.title, label + '.title');
-    requireValue(Array.isArray(section.members), label + '.members must be an array.');
-    for (const [memberIndex, member] of section.members.entries()) {
-      const field = label + '.members[' + memberIndex + ']';
-      requireValue(member && typeof member === 'object', field + ' must be an object.');
-      id(member.id, memberIds, 'member ID');
-      text(member.name, field + '.name');
-      requireValue(Array.isArray(member.socials), field + '.socials must be an array.');
-      socialMarkup.set(member.id, await renderSocials(member.socials, { publicPath, label: field + '.socials' }));
-      if (member.photo === null) continue;
+  for (const [memberIndex, member] of data.members.entries()) {
+    const field = 'members[' + memberIndex + ']';
+    requireValue(member && typeof member === 'object', field + ' must be an object.');
+    id(member.id, memberIds, 'member ID');
+    text(member.name, field + '.name');
+    requireValue(Array.isArray(member.roles) && member.roles.length > 0, field + '.roles must be a nonempty array.');
+    for (const [roleIndex, role] of member.roles.entries()) {
+      text(role, field + '.roles[' + roleIndex + ']');
+    }
+    requireValue(Array.isArray(member.socials), field + '.socials must be an array.');
+    socialMarkup.set(member.id, await renderSocials(member.socials, { publicPath, label: field + '.socials' }));
+    if (member.photo === null) continue;
+    requireValue(
+      typeof member.photo === 'string' &&
+        /^\/assets\/staff\/(?:[a-zA-Z0-9_-]+\/)*[a-zA-Z0-9_-]+\.(?:jpe?g|png|webp|avif)$/i.test(
+          member.photo
+        ),
+      field + '.photo must be null or a JPG/JPEG/PNG/WebP/AVIF path inside /assets/staff/.'
+    );
+    try {
+      const directory = await realpath(resolve(publicPath, 'assets/staff'));
+      const file = await realpath(resolve(publicPath, '.' + member.photo));
       requireValue(
-        typeof member.photo === 'string' &&
-          /^\/assets\/staff\/(?:[a-zA-Z0-9_-]+\/)*[a-zA-Z0-9_-]+\.(?:jpe?g|png|webp|avif)$/i.test(
-            member.photo
-          ),
-        field + '.photo must be null or a JPG/JPEG/PNG/WebP/AVIF path inside /assets/staff/.'
+        within(directory, file) && (await stat(file)).isFile(),
+        field + '.photo must be a file confined to /assets/staff/.'
       );
-      try {
-        const directory = await realpath(resolve(publicPath, 'assets/staff'));
-        const file = await realpath(resolve(publicPath, '.' + member.photo));
-        requireValue(
-          within(directory, file) && (await stat(file)).isFile(),
-          field + '.photo must be a file confined to /assets/staff/.'
-        );
-      } catch (error) {
-        throw new Error(
-          'Staff: ' +
-            field +
-            '.photo (' +
-            member.photo +
-            ') is missing or outside the staff assets folder: ' +
-            error.message
-        );
-      }
+    } catch (error) {
+      throw new Error(
+        'Staff: ' +
+          field +
+          '.photo (' +
+          member.photo +
+          ') is missing or outside the staff assets folder: ' +
+          error.message
+      );
     }
   }
 
-  const sections = data.sections
-    .map(
-      section => `  <section class="staff-section" aria-labelledby="${escapeHtml(section.id)}-title">
-    <h2 id="${escapeHtml(section.id)}-title">${escapeHtml(section.title)}</h2>
-    <div class="staff-grid">
-${section.members
+  const profiles = `  <div class="staff-grid">
+${data.members
   .map(
     member => `      <article class="staff-card" aria-labelledby="${escapeHtml(member.id)}-name">
         ${member.photo === null ? '<div class="staff-photo">Photo coming soon</div>' : `<img class="staff-photo" src="${escapeHtml(member.photo)}" alt="Portrait of ${escapeHtml(member.name)}" width="600" height="600" loading="lazy">`}
-        <h3 class="staff-name" id="${escapeHtml(member.id)}-name">${escapeHtml(member.name)}</h3>${
+        <h2 class="staff-name" id="${escapeHtml(member.id)}-name">${escapeHtml(member.name)}</h2>
+        <h3 class="staff-roles">${escapeHtml(formatRoles(member.roles))}</h3>${
           member.socials.length
             ? `
         <div class="staff-socials">
@@ -119,17 +112,20 @@ ${section.members
       </article>`
   )
   .join('\n')}
-    </div>
-  </section>`
-    )
-    .join('\n');
+  </div>`;
   const newline = original.includes('\r\n') ? '\r\n' : '\n';
   return (
     original.slice(0, start) +
     newline +
-    sections.replace(/\n/g, newline) +
+    profiles.replace(/\n/g, newline) +
     newline +
     '  ' +
     original.slice(end)
   );
+}
+
+function formatRoles(roles) {
+  if (roles.length === 1) return roles[0];
+  if (roles.length === 2) return roles.join(' and ');
+  return roles.slice(0, -1).join(', ') + ', and ' + roles.at(-1);
 }

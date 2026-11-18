@@ -13,15 +13,8 @@
     <link rel="stylesheet" href="/socials.css">
     <script src="/header.js?v=stripe-test-20261109" defer></script>
     <style>
-      .staff-page .staff-section {
-        margin-top: 40px;
-      }
-
-      .staff-page .staff-section > h2 {
-        margin: 0 0 20px;
-      }
-
       .staff-page .staff-grid {
+        margin-top: 40px;
         display: grid;
         grid-template-columns: repeat(3, minmax(0, 1fr));
         gap: 20px;
@@ -56,10 +49,17 @@
       }
 
       .staff-page .staff-name {
-        margin: 20px 0 12px;
+        margin: 20px 0 6px;
         font-size: 20px;
         line-height: 1.3;
         font-weight: 700;
+      }
+
+      .staff-page .staff-roles {
+        margin: 0 0 12px;
+        font-size: 16px;
+        line-height: 1.5;
+        font-weight: 500;
       }
 
       .staff-page .staff-socials {
@@ -112,123 +112,73 @@
       <p class="eyebrow">PROJECT SURICATE</p>
       <h1>The Wonderful Staff</h1>
       <!-- STAFF PROFILES START -->
-  <section class="staff-section" aria-labelledby="co-founders-title">
-    <h2 id="co-founders-title">Co-founders</h2>
-    <div class="staff-grid">
-      <article class="staff-card" aria-labelledby="co-founders-1-name">
-        <img class="staff-photo" src="/assets/staff/co-founders-1.jpg" alt="Portrait of Kyle Y" width="600" height="600" loading="lazy">
-        <h3 class="staff-name" id="co-founders-1-name">Kyle Y</h3>
+  <div class="staff-grid">
+      <article class="staff-card" aria-labelledby="kyle-y-name">
+        <img class="staff-photo" src="/assets/staff/kyle-y.jpg" alt="Portrait of Kyle Y" width="600" height="600" loading="lazy">
+        <h2 class="staff-name" id="kyle-y-name">Kyle Y</h2>
+        <h3 class="staff-roles">Co-founder and Artist</h3>
         <div class="staff-socials">
           <a class="social-link" data-platform="instagram" href="https://www.instagram.com/quami.ky/"><img src="/assets/social-logos/instagram.svg" alt="Kyle Y on Instagram" width="28" height="28"></a>
           <a class="social-link" data-platform="instagram" href="https://www.instagram.com/quamiky.art/"><img src="/assets/social-logos/instagram.svg" alt="Kyle Y (Portfolio) on Instagram" width="28" height="28"></a>
         </div>
       </article>
-    </div>
-  </section>
-  <section class="staff-section" aria-labelledby="artists-title">
-    <h2 id="artists-title">Artists</h2>
-    <div class="staff-grid">
-      <article class="staff-card" aria-labelledby="artists-1-name">
-        <img class="staff-photo" src="/assets/staff/artists-1.jpeg" alt="Portrait of Anagha Rangaswami" width="600" height="600" loading="lazy">
-        <h3 class="staff-name" id="artists-1-name">Anagha Rangaswami</h3>
+      <article class="staff-card" aria-labelledby="anagha-rangaswami-name">
+        <img class="staff-photo" src="/assets/staff/anagha-rangaswami.jpeg" alt="Portrait of Anagha Rangaswami" width="600" height="600" loading="lazy">
+        <h2 class="staff-name" id="anagha-rangaswami-name">Anagha Rangaswami</h2>
+        <h3 class="staff-roles">Artist</h3>
         <div class="staff-socials">
           <a class="social-link" data-platform="instagram" href="https://www.instagram.com/__anagha.art"><img src="/assets/social-logos/instagram.svg" alt="Anagha Rangaswami (Portfolio) on Instagram" width="28" height="28"></a>
         </div>
       </article>
-      <article class="staff-card" aria-labelledby="artists-2-name">
-        <img class="staff-photo" src="/assets/staff/artists-2.jpg" alt="Portrait of Kyle Y" width="600" height="600" loading="lazy">
-        <h3 class="staff-name" id="artists-2-name">Kyle Y</h3>
-        <div class="staff-socials">
-          <a class="social-link" data-platform="instagram" href="https://www.instagram.com/quami.ky/"><img src="/assets/social-logos/instagram.svg" alt="Kyle Y on Instagram" width="28" height="28"></a>
-          <a class="social-link" data-platform="instagram" href="https://www.instagram.com/quamiky.art/"><img src="/assets/social-logos/instagram.svg" alt="Kyle Y (Portfolio) on Instagram" width="28" height="28"></a>
-        </div>
-      </article>
-      <article class="staff-card" aria-labelledby="artists-3-name">
-        <img class="staff-photo" src="/assets/staff/artists-3.jpg" alt="Portrait of Sharvascini Rengasami" width="600" height="600" loading="lazy">
-        <h3 class="staff-name" id="artists-3-name">Sharvascini Rengasami</h3>
+      <article class="staff-card" aria-labelledby="sharvascini-rengasami-name">
+        <img class="staff-photo" src="/assets/staff/no_pfp_available.jpg" alt="Portrait of Sharvascini Rengasami" width="600" height="600" loading="lazy">
+        <h2 class="staff-name" id="sharvascini-rengasami-name">Sharvascini Rengasami</h2>
+        <h3 class="staff-roles">Artist</h3>
         <div class="staff-socials">
           <a class="social-link" data-platform="youtube" href="https://www.youtube.com/@ripecorpsejuice"><img src="/assets/social-logos/youtube.svg" alt="Sharvascini Rengasami on YouTube" width="28" height="28"></a>
           <a class="social-link" data-platform="tumblr" href="https://ripecorpsejuice.tumblr.com/"><img src="/assets/social-logos/tumblr.svg" alt="Sharvascini Rengasami (Portfolio) on Tumblr" width="28" height="28"></a>
         </div>
       </article>
-    </div>
-  </section>
-  <section class="staff-section" aria-labelledby="logistics-title">
-    <h2 id="logistics-title">Logistics</h2>
-    <div class="staff-grid">
-      <article class="staff-card" aria-labelledby="logistics-1-name">
-        <img class="staff-photo" src="/assets/staff/logistics-1.jpeg" alt="Portrait of Kareem L" width="600" height="600" loading="lazy">
-        <h3 class="staff-name" id="logistics-1-name">Kareem L</h3>
+      <article class="staff-card" aria-labelledby="kareem-l-name">
+        <img class="staff-photo" src="/assets/staff/kareem-l.jpeg" alt="Portrait of Kareem L" width="600" height="600" loading="lazy">
+        <h2 class="staff-name" id="kareem-l-name">Kareem L</h2>
+        <h3 class="staff-roles">Logistics and Sales</h3>
         <div class="staff-socials">
           <a class="social-link" data-platform="instagram" href="https://www.instagram.com/kareem.clicks"><img src="/assets/social-logos/instagram.svg" alt="Kareem L (Portfolio) on Instagram" width="28" height="28"></a>
         </div>
       </article>
-    </div>
-  </section>
-  <section class="staff-section" aria-labelledby="sales-title">
-    <h2 id="sales-title">Sales</h2>
-    <div class="staff-grid">
-      <article class="staff-card" aria-labelledby="sales-1-name">
-        <img class="staff-photo" src="/assets/staff/sales-1.jpg" alt="Portrait of Rayyan Z" width="600" height="600" loading="lazy">
-        <h3 class="staff-name" id="sales-1-name">Rayyan Z</h3>
+      <article class="staff-card" aria-labelledby="rayyan-z-name">
+        <img class="staff-photo" src="/assets/staff/rayyan-z.jpg" alt="Portrait of Rayyan Z" width="600" height="600" loading="lazy">
+        <h2 class="staff-name" id="rayyan-z-name">Rayyan Z</h2>
+        <h3 class="staff-roles">Sales</h3>
       </article>
-      <article class="staff-card" aria-labelledby="sales-2-name">
-        <img class="staff-photo" src="/assets/staff/sales-2.jpg" alt="Portrait of Suvas T" width="600" height="600" loading="lazy">
-        <h3 class="staff-name" id="sales-2-name">Suvas T</h3>
+      <article class="staff-card" aria-labelledby="suvas-t-name">
+        <img class="staff-photo" src="/assets/staff/suvas-t.jpg" alt="Portrait of Suvas T" width="600" height="600" loading="lazy">
+        <h2 class="staff-name" id="suvas-t-name">Suvas T</h2>
+        <h3 class="staff-roles">Sales</h3>
         <div class="staff-socials">
           <a class="social-link" data-platform="instagram" href="https://www.instagram.com/suvas492/"><img src="/assets/social-logos/instagram.svg" alt="Suvas T on Instagram" width="28" height="28"></a>
           <a class="social-link" data-platform="tiktok" href="https://www.tiktok.com/@suvas.tirumuru"><img src="/assets/social-logos/tiktok.svg" alt="Suvas T on TikTok" width="28" height="28"></a>
         </div>
       </article>
-      <article class="staff-card" aria-labelledby="sales-3-name">
-        <img class="staff-photo" src="/assets/staff/sales-3.jpeg" alt="Portrait of Kareem L" width="600" height="600" loading="lazy">
-        <h3 class="staff-name" id="sales-3-name">Kareem L</h3>
-        <div class="staff-socials">
-          <a class="social-link" data-platform="instagram" href="https://www.instagram.com/kareem.clicks"><img src="/assets/social-logos/instagram.svg" alt="Kareem L (Portfolio) on Instagram" width="28" height="28"></a>
-        </div>
-      </article>
-      <article class="staff-card" aria-labelledby="sales-4-name">
-        <img class="staff-photo" src="/assets/staff/sales-4.jpg" alt="Portrait of Anirudh Nandamuri" width="600" height="600" loading="lazy">
-        <h3 class="staff-name" id="sales-4-name">Anirudh Nandamuri</h3>
+      <article class="staff-card" aria-labelledby="anirudh-nandamuri-name">
+        <img class="staff-photo" src="/assets/staff/anirudh-nandamuri.jpg" alt="Portrait of Anirudh Nandamuri" width="600" height="600" loading="lazy">
+        <h2 class="staff-name" id="anirudh-nandamuri-name">Anirudh Nandamuri</h2>
+        <h3 class="staff-roles">Sales and Developer</h3>
         <div class="staff-socials">
           <a class="social-link" data-platform="instagram" href="https://www.instagram.com/squirteal/"><img src="/assets/social-logos/instagram.svg" alt="Anirudh Nandamuri on Instagram" width="28" height="28"></a>
         </div>
       </article>
-    </div>
-  </section>
-  <section class="staff-section" aria-labelledby="accountant-title">
-    <h2 id="accountant-title">Accountant</h2>
-    <div class="staff-grid">
-      <article class="staff-card" aria-labelledby="accountant-1-name">
-        <img class="staff-photo" src="/assets/staff/accountant-1.png" alt="Portrait of Ahsan Mohammed" width="600" height="600" loading="lazy">
-        <h3 class="staff-name" id="accountant-1-name">Ahsan Mohammed</h3>
+      <article class="staff-card" aria-labelledby="ahsan-mohammed-name">
+        <img class="staff-photo" src="/assets/staff/ahsan-mohammed.png" alt="Portrait of Ahsan Mohammed" width="600" height="600" loading="lazy">
+        <h2 class="staff-name" id="ahsan-mohammed-name">Ahsan Mohammed</h2>
+        <h3 class="staff-roles">Accountant and Developer</h3>
         <div class="staff-socials">
           <a class="social-link" data-platform="github" href="https://github.com/Deadlyfalcon426"><img src="/assets/social-logos/github.svg" alt="Ahsan Mohammed (Portfolio) on GitHub" width="28" height="28"></a>
           <a class="social-link" data-platform="linkedin" href="https://www.linkedin.com/in/ahsan-mohammed-b755373a2/"><img src="/assets/social-logos/linkedin.svg" alt="Ahsan Mohammed on LinkedIn" width="28" height="28"></a>
         </div>
       </article>
-    </div>
-  </section>
-  <section class="staff-section" aria-labelledby="developer-title">
-    <h2 id="developer-title">Developer</h2>
-    <div class="staff-grid">
-      <article class="staff-card" aria-labelledby="developer-1-name">
-        <img class="staff-photo" src="/assets/staff/developer-1.png" alt="Portrait of Ahsan Mohammed" width="600" height="600" loading="lazy">
-        <h3 class="staff-name" id="developer-1-name">Ahsan Mohammed</h3>
-        <div class="staff-socials">
-          <a class="social-link" data-platform="github" href="https://github.com/Deadlyfalcon426"><img src="/assets/social-logos/github.svg" alt="Ahsan Mohammed on GitHub" width="28" height="28"></a>
-          <a class="social-link" data-platform="linkedin" href="https://www.linkedin.com/in/ahsan-mohammed-b755373a2/"><img src="/assets/social-logos/linkedin.svg" alt="Ahsan Mohammed on LinkedIn" width="28" height="28"></a>
-        </div>
-      </article>
-      <article class="staff-card" aria-labelledby="developer-2-name">
-        <img class="staff-photo" src="/assets/staff/developer-2.jpg" alt="Portrait of Anirudh Nandamuri" width="600" height="600" loading="lazy">
-        <h3 class="staff-name" id="developer-2-name">Anirudh Nandamuri</h3>
-        <div class="staff-socials">
-          <a class="social-link" data-platform="instagram" href="https://www.instagram.com/squirteal/"><img src="/assets/social-logos/instagram.svg" alt="Anirudh Nandamuri on Instagram" width="28" height="28"></a>
-        </div>
-      </article>
-    </div>
-  </section>
+  </div>
   <!-- STAFF PROFILES END -->
     </main>
     <!-- INCLUDE all-page-template/footer.html START -->

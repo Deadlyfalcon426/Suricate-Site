@@ -1,206 +1,140 @@
 {
-  "sections": [
+  "members": [
     {
-      "id": "co-founders",
-      "title": "Co-founders",
-      "members": [
+      "id": "kyle-y",
+      "name": "Kyle Y",
+      "roles": [
+        "Co-founder",
+        "Artist"
+      ],
+      "photo": "/assets/staff/kyle-y.jpg",
+      "socials": [
         {
-          "id": "co-founders-1",
-          "name": "Kyle Y",
-          "photo": "/assets/staff/co-founders-1.jpg",
-          "socials": [
-            {
-              "platform": "instagram",
-              "url": "https://www.instagram.com/quami.ky/",
-              "title": "Kyle Y on Instagram"
-            },
-            {
-              "platform": "instagram",
-              "url": "https://www.instagram.com/quamiky.art/",
-              "title": "Kyle Y (Portfolio) on Instagram"
-            }
-          ]
+          "platform": "instagram",
+          "url": "https://www.instagram.com/quami.ky/",
+          "title": "Kyle Y on Instagram"
+        },
+        {
+          "platform": "instagram",
+          "url": "https://www.instagram.com/quamiky.art/",
+          "title": "Kyle Y (Portfolio) on Instagram"
         }
       ]
     },
     {
-      "id": "artists",
-      "title": "Artists",
-      "members": [
+      "id": "anagha-rangaswami",
+      "name": "Anagha Rangaswami",
+      "roles": [
+        "Artist"
+      ],
+      "photo": "/assets/staff/anagha-rangaswami.jpeg",
+      "socials": [
         {
-          "id": "artists-1",
-          "name": "Anagha Rangaswami",
-          "photo": "/assets/staff/artists-1.jpeg",
-          "socials": [
-            {
-              "platform": "instagram",
-              "url": "https://www.instagram.com/__anagha.art",
-              "title": "Anagha Rangaswami (Portfolio) on Instagram"
-            }
-          ]
-        },
-        {
-          "id": "artists-2",
-          "name": "Kyle Y",
-          "photo": "/assets/staff/artists-2.jpg",
-          "socials": [
-            {
-              "platform": "instagram",
-              "url": "https://www.instagram.com/quami.ky/",
-              "title": "Kyle Y on Instagram"
-            },
-            {
-              "platform": "instagram",
-              "url": "https://www.instagram.com/quamiky.art/",
-              "title": "Kyle Y (Portfolio) on Instagram"
-            }
-          ]
-        },
-        {
-          "id": "artists-3",
-          "name": "Sharvascini Rengasami",
-          "photo": "/assets/staff/artists-3.jpg",
-          "socials": [
-            {
-              "platform": "youtube",
-              "url": "https://www.youtube.com/@ripecorpsejuice",
-              "title": "Sharvascini Rengasami on YouTube"
-            },
-            {
-              "platform": "tumblr",
-              "url": "https://ripecorpsejuice.tumblr.com/",
-              "title": "Sharvascini Rengasami (Portfolio) on Tumblr"
-            }
-          ]
+          "platform": "instagram",
+          "url": "https://www.instagram.com/__anagha.art",
+          "title": "Anagha Rangaswami (Portfolio) on Instagram"
         }
       ]
     },
     {
-      "id": "logistics",
-      "title": "Logistics",
-      "members": [
+      "id": "sharvascini-rengasami",
+      "name": "Sharvascini Rengasami",
+      "roles": [
+        "Artist"
+      ],
+      "photo": "/assets/staff/no_pfp_available.jpg",
+      "socials": [
         {
-          "id": "logistics-1",
-          "name": "Kareem L",
-          "photo": "/assets/staff/logistics-1.jpeg",
-          "socials": [
-            {
-              "platform": "instagram",
-              "url": "https://www.instagram.com/kareem.clicks",
-              "title": "Kareem L (Portfolio) on Instagram"
-            }
-          ]
+          "platform": "youtube",
+          "url": "https://www.youtube.com/@ripecorpsejuice",
+          "title": "Sharvascini Rengasami on YouTube"
+        },
+        {
+          "platform": "tumblr",
+          "url": "https://ripecorpsejuice.tumblr.com/",
+          "title": "Sharvascini Rengasami (Portfolio) on Tumblr"
         }
       ]
     },
     {
-      "id": "sales",
-      "title": "Sales",
-      "members": [
+      "id": "kareem-l",
+      "name": "Kareem L",
+      "roles": [
+        "Logistics",
+        "Sales"
+      ],
+      "photo": "/assets/staff/kareem-l.jpeg",
+      "socials": [
         {
-          "id": "sales-1",
-          "name": "Rayyan Z",
-          "photo": "/assets/staff/sales-1.jpg",
-          "socials": []
-        },
-        {
-          "id": "sales-2",
-          "name": "Suvas T",
-          "photo": "/assets/staff/sales-2.jpg",
-          "socials": [
-            {
-              "platform": "instagram",
-              "url": "https://www.instagram.com/suvas492/",
-              "title": "Suvas T on Instagram"
-            },
-            {
-              "platform": "tiktok",
-              "url": "https://www.tiktok.com/@suvas.tirumuru",
-              "title": "Suvas T on TikTok"
-            }
-          ]
-        },
-        {
-          "id": "sales-3",
-          "name": "Kareem L",
-          "photo": "/assets/staff/sales-3.jpeg",
-          "socials": [
-            {
-              "platform": "instagram",
-              "url": "https://www.instagram.com/kareem.clicks",
-              "title": "Kareem L (Portfolio) on Instagram"
-            }
-          ]
-        },
-        {
-          "id": "sales-4",
-          "name": "Anirudh Nandamuri",
-          "photo": "/assets/staff/sales-4.jpg",
-          "socials": [
-            {
-              "platform": "instagram",
-              "url": "https://www.instagram.com/squirteal/",
-              "title": "Anirudh Nandamuri on Instagram"
-            }
-          ]
+          "platform": "instagram",
+          "url": "https://www.instagram.com/kareem.clicks",
+          "title": "Kareem L (Portfolio) on Instagram"
         }
       ]
     },
     {
-      "id": "accountant",
-      "title": "Accountant",
-      "members": [
+      "id": "rayyan-z",
+      "name": "Rayyan Z",
+      "roles": [
+        "Sales"
+      ],
+      "photo": "/assets/staff/rayyan-z.jpg",
+      "socials": []
+    },
+    {
+      "id": "suvas-t",
+      "name": "Suvas T",
+      "roles": [
+        "Sales"
+      ],
+      "photo": "/assets/staff/suvas-t.jpg",
+      "socials": [
         {
-          "id": "accountant-1",
-          "name": "Ahsan Mohammed",
-          "photo": "/assets/staff/accountant-1.png",
-          "socials": [
-            {
-              "platform": "github",
-              "url": "https://github.com/Deadlyfalcon426",
-              "title": "Ahsan Mohammed (Portfolio) on GitHub"
-            },
-            {
-              "platform": "linkedin",
-              "url": "https://www.linkedin.com/in/ahsan-mohammed-b755373a2/",
-              "title": "Ahsan Mohammed on LinkedIn"
-            }
-          ]
+          "platform": "instagram",
+          "url": "https://www.instagram.com/suvas492/",
+          "title": "Suvas T on Instagram"
+        },
+        {
+          "platform": "tiktok",
+          "url": "https://www.tiktok.com/@suvas.tirumuru",
+          "title": "Suvas T on TikTok"
         }
       ]
     },
     {
-      "id": "developer",
-      "title": "Developer",
-      "members": [
+      "id": "anirudh-nandamuri",
+      "name": "Anirudh Nandamuri",
+      "roles": [
+        "Sales",
+        "Developer"
+      ],
+      "photo": "/assets/staff/anirudh-nandamuri.jpg",
+      "socials": [
         {
-          "id": "developer-1",
-          "name": "Ahsan Mohammed",
-          "photo": "/assets/staff/developer-1.png",
-          "socials": [
-            {
-              "platform": "github",
-              "url": "https://github.com/Deadlyfalcon426",
-              "title": "Ahsan Mohammed on GitHub"
-            },
-            {
-              "platform": "linkedin",
-              "url": "https://www.linkedin.com/in/ahsan-mohammed-b755373a2/",
-              "title": "Ahsan Mohammed on LinkedIn"
-            }
-          ]
+          "platform": "instagram",
+          "url": "https://www.instagram.com/squirteal/",
+          "title": "Anirudh Nandamuri on Instagram"
+        }
+      ]
+    },
+    {
+      "id": "ahsan-mohammed",
+      "name": "Ahsan Mohammed",
+      "roles": [
+        "Accountant",
+        "Developer"
+      ],
+      "photo": "/assets/staff/ahsan-mohammed.png",
+      "socials": [
+        {
+          "platform": "github",
+          "url": "https://github.com/Deadlyfalcon426",
+          "title": "Ahsan Mohammed (Portfolio) on GitHub"
         },
         {
-          "id": "developer-2",
-          "name": "Anirudh Nandamuri",
-          "photo": "/assets/staff/developer-2.jpg",
-          "socials": [
-            {
-              "platform": "instagram",
-              "url": "https://www.instagram.com/squirteal/",
-              "title": "Anirudh Nandamuri on Instagram"
-            }
-          ]
+          "platform": "linkedin",
+          "url": "https://www.linkedin.com/in/ahsan-mohammed-b755373a2/",
+          "title": "Ahsan Mohammed on LinkedIn"
         }
       ]
     }
