@@ -86,15 +86,6 @@
       ]
     },
     {
-      "id": "rayyan-z",
-      "name": "Rayyan Z",
-      "roles": [
-        "Sales"
-      ],
-      "photo": "/assets/staff/rayyan-z.jpg",
-      "socials": []
-    },
-    {
       "id": "suvas-t",
       "name": "Suvas T",
       "roles": [
@@ -113,6 +104,30 @@
           "title": "Suvas T on TikTok"
         }
       ]
+    },
+    {
+      "id": "manvith-malali",
+      "name": "Manvith Malali",
+      "roles": [
+        "Lead Photographer"
+      ],
+      "photo": "/assets/staff/no_pfp_available.jpg",
+      "socials": [
+        {
+          "platform": "instagram",
+          "url": "https://www.instagram.com/momentswithmanvith/",
+          "title": "Manvith Malali on Instagram"
+        }
+      ]
+    },
+    {
+      "id": "rayyan-z",
+      "name": "Rayyan Z",
+      "roles": [
+        "Sales"
+      ],
+      "photo": "/assets/staff/rayyan-z.jpg",
+      "socials": []
     },
     {
       "id": "anirudh-nandamuri",
