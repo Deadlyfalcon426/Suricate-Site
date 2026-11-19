@@ -5,7 +5,7 @@
       "name": "Kyle Y",
       "roles": [
         "Co-founder",
-        "Artist"
+        "Lead Artist"
       ],
       "photo": "/assets/staff/kyle-y.jpg",
       "socials": [
@@ -22,10 +22,22 @@
       ]
     },
     {
+      "id": "aamir-azmi",
+      "name": "Aamir Azmi",
+      "roles": [
+        "Co-founder",
+        "Developer"
+      ],
+      "photo": "/assets/staff/no_pfp_available.jpg",
+      "socials": []
+    },
+    {
       "id": "anagha-rangaswami",
       "name": "Anagha Rangaswami",
       "roles": [
-        "Artist"
+        "Artist",
+        "Socials Lead",
+        "Photographer"
       ],
       "photo": "/assets/staff/anagha-rangaswami.jpeg",
       "socials": [
@@ -61,7 +73,8 @@
       "name": "Kareem L",
       "roles": [
         "Logistics",
-        "Sales"
+        "Sales",
+        "Photographer"
       ],
       "photo": "/assets/staff/kareem-l.jpeg",
       "socials": [
@@ -85,7 +98,7 @@
       "id": "suvas-t",
       "name": "Suvas T",
       "roles": [
-        "Sales"
+        "Sales Lead"
       ],
       "photo": "/assets/staff/suvas-t.jpg",
       "socials": [
@@ -122,7 +135,7 @@
       "name": "Ahsan Mohammed",
       "roles": [
         "Accountant",
-        "Developer"
+        "Lead Developer"
       ],
       "photo": "/assets/staff/ahsan-mohammed.png",
       "socials": [
