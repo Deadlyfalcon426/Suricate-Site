@@ -1,0 +1,213 @@
+[
+  {
+    "path": "index.html",
+    "key": "home",
+    "url": "/",
+    "sitemap": true,
+    "canonical": true,
+    "updated": "2026-11-17",
+    "title": "Project Suricate | Wildlife-Inspired Graphic Tees & Hoodies",
+    "meta": {
+      "viewport": "width=device-width, initial-scale=1",
+      "theme-color": "#123b2c",
+      "description": "Discover Project Suricate's wildlife conservation mission and our pledge to donate 50% of net profits. Visit our separate clothing page for collection news.",
+      "og:type": "website",
+      "og:site_name": "Project Suricate",
+      "og:title": {
+        "pageTitle": true
+      },
+      "og:description": "Wildlife-inspired clothing coming soon, with a pledge to donate 50% of net profits to conservation.",
+      "og:url": "/",
+      "og:image": "/assets/logo.jpg",
+      "og:image:alt": "Project Suricate green meerkat lookout logo",
+      "twitter:card": "summary",
+      "twitter:title": {
+        "pageTitle": true
+      },
+      "twitter:description": "Wildlife-inspired clothing coming soon, with a pledge to donate 50% of net profits to conservation.",
+      "twitter:image": "/assets/logo.jpg"
+    },
+    "styles": [
+      "style.css",
+      "/header.css",
+      "/socials.css"
+    ],
+    "scripts": [
+      {
+        "src": "/socials.js",
+        "location": "head"
+      },
+      {
+        "src": "header.js?v=clothing-20261109",
+        "location": "body"
+      }
+    ],
+    "icon": "assets/logo.jpg",
+    "verifications": [
+      "bCFWmUChzLqMeaS2URQ4YZWfXSy2wWzRYod60xF5UDg",
+      "sUoazHcb2RANHFBhECfIiILMRfLrKR8gE9N7tC9jvtY"
+    ]
+  },
+  {
+    "path": "animals.html",
+    "key": "animals",
+    "url": "/animals",
+    "sitemap": true,
+    "canonical": true,
+    "updated": "2026-11-17",
+    "title": "Meet the 20 Animals | Project Suricate",
+    "meta": {
+      "viewport": "width=device-width,initial-scale=1",
+      "description": "Meet the 20 animals inspiring our designs, from Siberian tigers and axolotls to Mission Blue butterflies and whooping cranes."
+    },
+    "styles": [
+      "/pages.css",
+      "/header.css",
+      "/socials.css"
+    ],
+    "scripts": [
+      {
+        "src": "header.js",
+        "location": "head"
+      }
+    ],
+    "icon": "/assets/logo.jpg"
+  },
+  {
+    "path": "collection.html",
+    "key": "collection",
+    "url": "/collection",
+    "sitemap": true,
+    "canonical": true,
+    "updated": "2026-11-17",
+    "title": "Clothing — Coming Soon | Project Suricate",
+    "meta": {
+      "viewport": "width=device-width,initial-scale=1",
+      "theme-color": "#123b2c",
+      "description": "Project Suricate's wildlife-inspired clothing collection is coming soon. Follow project updates while we prepare the collection.",
+      "og:type": "website",
+      "og:title": {
+        "pageTitle": true
+      },
+      "og:description": "Wildlife-inspired tees and hoodies. Coming soon.",
+      "og:url": "/collection",
+      "og:image": "/assets/logo.jpg"
+    },
+    "styles": [
+      "/pages.css",
+      "/header.css",
+      "/socials.css"
+    ],
+    "scripts": [
+      {
+        "src": "/header.js?v=clothing-20261109",
+        "location": "head"
+      }
+    ],
+    "icon": "/assets/logo.jpg"
+  },
+  {
+    "path": "checkout.html",
+    "key": "checkout",
+    "url": "/checkout",
+    "sitemap": false,
+    "canonical": false,
+    "updated": "2026-11-17",
+    "title": "Stripe Test Checkout | Project Suricate",
+    "meta": {
+      "viewport": "width=device-width,initial-scale=1",
+      "robots": "noindex,follow",
+      "theme-color": "#123b2c",
+      "description": "Project Suricate sandbox checkout demonstration. No real payments, clothing orders, or shipments."
+    },
+    "styles": [
+      "/pages.css",
+      "/header.css",
+      "/socials.css"
+    ],
+    "scripts": [
+      {
+        "src": "/header.js?v=stripe-test-20261109",
+        "location": "head"
+      }
+    ],
+    "icon": "/assets/logo.jpg"
+  },
+  {
+    "path": "staff.html",
+    "key": "staff",
+    "url": "/staff",
+    "sitemap": true,
+    "canonical": true,
+    "updated": "2026-11-18",
+    "title": "Staff | Project Suricate",
+    "meta": {
+      "viewport": "width=device-width,initial-scale=1",
+      "theme-color": "#123b2c",
+      "description": "Project Suricate staff page."
+    },
+    "styles": [
+      "/pages.css",
+      "/header.css",
+      "/socials.css",
+      "/staff.css"
+    ],
+    "scripts": [
+      {
+        "src": "/header.js?v=stripe-test-20261109",
+        "location": "head"
+      }
+    ],
+    "icon": "/assets/logo.jpg"
+  },
+  {
+    "path": "updates.html",
+    "key": "updates",
+    "url": "/updates",
+    "sitemap": true,
+    "canonical": true,
+    "updated": "2026-11-17",
+    "title": "Project Updates | Project Suricate",
+    "meta": {
+      "viewport": "width=device-width,initial-scale=1",
+      "description": "The home for future Project Suricate updates. No updates have been published here yet."
+    },
+    "styles": [
+      "/pages.css",
+      "/header.css",
+      "/socials.css"
+    ],
+    "scripts": [
+      {
+        "src": "header.js",
+        "location": "head"
+      }
+    ],
+    "icon": "/assets/logo.jpg"
+  },
+  {
+    "path": "404.html",
+    "key": "not-found",
+    "url": "/404",
+    "sitemap": false,
+    "canonical": false,
+    "updated": "2026-11-17",
+    "title": "404 ? Page not found | Project Suricate",
+    "meta": {
+      "viewport": "width=device-width, initial-scale=1",
+      "robots": "noindex"
+    },
+    "styles": [
+      "/pages.css",
+      "/header.css",
+      "/socials.css"
+    ],
+    "scripts": [
+      {
+        "src": "/header.js",
+        "location": "head"
+      }
+    ],
+    "icon": "/assets/logo.jpg"
+  }
+]

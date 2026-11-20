@@ -1,65 +1,157 @@
-import { readFile, writeFile } from 'node:fs/promises';
+import { cp, lstat, mkdtemp, readFile, readdir, realpath, rename, rm, writeFile } from 'node:fs/promises';
+import { isAbsolute, join, relative, resolve, sep } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import assert from 'node:assert/strict';
 import { renderStaff } from './render-staff.mjs';
-import { findHtmlPages, loadLayoutTemplates, renderLayout } from './render-layout.mjs';
+import { loadLayoutTemplates } from './render-layout.mjs';
+import { date, markdown, records, requiredText } from './render-content.mjs';
+import { escapeHtml as e } from './render-socials.mjs';
+import { document } from '../src/templates/document.mjs';
+import { layout } from '../src/templates/layout.mjs';
+import { validateSite } from './validate-site.mjs';
+import { render as home } from '../src/templates/pages/home.mjs';
+import { render as animals } from '../src/templates/pages/animals.mjs';
+import { render as collection } from '../src/templates/pages/collection.mjs';
+import { render as checkout } from '../src/templates/pages/checkout.mjs';
+import { render as staff } from '../src/templates/pages/staff.mjs';
+import { render as updates } from '../src/templates/pages/updates.mjs';
+import { render as notFound } from '../src/templates/pages/not-found.mjs';
 
-const base = 'https://projectsuricate.studio';
-const publicDirectory = new URL('../public/', import.meta.url);
-const pages = JSON.parse(await readFile(new URL('./seo-pages.json', import.meta.url), 'utf8'));
-const templates = await loadLayoutTemplates();
-const renderedPages = new Map();
-for (const path of await findHtmlPages(publicDirectory)) {
-  renderedPages.set(
-    path,
-    renderLayout(await readFile(new URL(path, publicDirectory), 'utf8'), path, templates)
-  );
+const registry = Object.freeze({
+  home: { path: 'index.html', render: home },
+  animals: { path: 'animals.html', render: animals },
+  collection: { path: 'collection.html', render: collection },
+  checkout: { path: 'checkout.html', render: checkout },
+  staff: { path: 'staff.html', render: staff },
+  updates: { path: 'updates.html', render: updates },
+  'not-found': { path: '404.html', render: notFound }
+});
+export function confined(root, target) {
+  const rel = relative(root, target);
+  assert(rel && !isAbsolute(rel) && rel !== '..' && !rel.startsWith('..' + sep), 'Unsafe workspace path: ' + target);
+  return target;
+}
+async function exists(path) {
+  try { return await lstat(path); } catch (error) { if (error.code === 'ENOENT') return null; throw error; }
+}
+// Never follow symlinks or junctions out of maintained source trees.
+async function sourceTree(path) {
+  const info = await lstat(path);
+  assert(!info.isSymbolicLink(), 'Symlinked source: ' + path);
+  if (info.isDirectory()) for (const entry of (await readdir(path)).sort()) await sourceTree(join(path, entry));
+  else assert(info.isFile(), 'Source must be a regular file: ' + path);
+}
+async function json(path) {
+  try { return JSON.parse(await readFile(path, 'utf8')); }
+  catch (error) { throw new Error('Cannot read valid JSON from ' + path + ': ' + error.message); }
+}
+function localResource(value) {
+  assert(typeof value === 'string' && /^\/?(?:[\w-]+\/)*[\w.-]+(?:\?[\w=-]+)?$/.test(value) &&
+    !value.split('/').includes('..'), 'Unsafe resource path');
+}
+function validateManifest(pages, site) {
+  const origin = new URL(site.origin);
+  assert(origin.protocol === 'https:' && origin.origin === site.origin, 'Site origin must be an HTTPS origin without a trailing slash');
+  requiredText(site.name, 'Site name');
+  assert(Array.isArray(pages) && pages.length === Object.keys(registry).length, 'Manifest must contain all seven pages');
+  const seen = new Set();
+  for (const page of pages) {
+    assert(Object.hasOwn(registry, page.key) && registry[page.key].path === page.path, 'Unknown or unsafe page path');
+    assert(!seen.has(page.key), 'Duplicate page'); seen.add(page.key);
+    assert(page.url === (page.key === 'home' ? '/' : '/' + page.path.replace('.html', '')), 'Invalid canonical path');
+    assert(typeof page.sitemap === 'boolean' && typeof page.canonical === 'boolean', 'Page flags must be boolean');
+    if (['checkout', 'not-found'].includes(page.key)) {
+      assert(!page.sitemap && !page.canonical && page.meta.robots?.includes('noindex'), 'Checkout and 404 must remain noindex and excluded from sitemap');
+    }
+    date(page.updated); requiredText(page.title, 'Page title');
+    assert(page.meta && typeof page.meta === 'object' && !Array.isArray(page.meta), 'Page metadata must be an object');
+    for (const [name, value] of Object.entries(page.meta)) {
+      assert(/^[a-z][a-z0-9_:-]*$/.test(name), 'Invalid metadata name');
+      if (['og:title', 'twitter:title'].includes(name)) assert(value?.pageTitle === true, 'Social title must reference page title');
+      else requiredText(value, 'Metadata ' + name);
+      if (['og:url', 'og:image', 'twitter:image'].includes(name)) assert(/^\/(?!\/)[\w/.-]*$/.test(value) && !value.includes('..'), 'Metadata URL must be origin-relative');
+    }
+    assert(Array.isArray(page.styles) && Array.isArray(page.scripts), 'Styles and scripts must be arrays');
+    page.styles.forEach(localResource); localResource(page.icon);
+    for (const script of page.scripts) {
+      localResource(script.src);
+      assert(['head', 'body'].includes(script.location), 'Invalid script location');
+    }
+    if (page.verifications) {
+      assert(Array.isArray(page.verifications), 'Verifications must be an array');
+      page.verifications.forEach(value => requiredText(value, 'Verification'));
+    }
+  }
 }
 
-assert(Array.isArray(pages) && pages.length > 0);
-const seen = new Set();
-for (const page of pages) {
-  assert(/^[a-zA-Z0-9_/-]+\.html$/.test(page.path) && !page.path.includes('..'));
-  assert(/^\/(?:[a-zA-Z0-9_/-]*)$/.test(page.url));
-  assert(!seen.has(page.url));
-  seen.add(page.url);
-  assert(/^\d{4}-\d{2}-\d{2}$/.test(page.updated));
-  assert(new Date(page.updated + 'T00:00:00Z').toISOString().slice(0, 10) === page.updated);
+export async function build(root = fileURLToPath(new URL('../', import.meta.url))) {
+  root = await realpath(root);
+  const output = confined(root, join(root, 'public'));
+  const checkOutput = async () => {
+    const info = await exists(output);
+    assert(!info || (info.isDirectory() && !info.isSymbolicLink()), 'Output must be a real directory, never a symlink');
+  };
+  await checkOutput();
+  for (const tree of ['data', 'content', 'src']) await sourceTree(join(root, tree));
+  const site = await json(join(root, 'data/site.json'));
+  const pages = await json(join(root, 'data/pages.json'));
+  validateManifest(pages, site);
+  const staticPath = confined(root, join(root, 'src/static'));
+  const templates = await loadLayoutTemplates(pathToFileURL(join(root, 'src/templates/layout') + sep), {
+    dataPath: join(root, 'data/socials.json'), publicPath: staticPath
+  });
+  const animalData = await json(join(root, 'data/animals.json'));
+  const faqs = await json(join(root, 'data/faqs.json'));
+  const profiles = await renderStaff({ dataPath: join(root, 'data/staff.json'), publicPath: staticPath });
+  const updateData = await json(join(root, 'content/updates.json'));
+  records(updateData, 'Updates');
+  const renderedUpdates = [];
+  for (const update of updateData) {
+    assert(typeof update.bodyFile === 'string' && /^updates\/(?:[a-z0-9-]+\/)*[a-z0-9-]+\.md$/.test(update.bodyFile), 'Unsafe update body path');
+    renderedUpdates.push({ ...update, body: await readFile(join(root, 'content', update.bodyFile), 'utf8') });
+  }
+  const rendered = new Map();
+  for (const page of pages) {
+    const copy = await json(join(root, 'data/pages', page.key + '.json'));
+    assert(copy && typeof copy === 'object' && !Array.isArray(copy), 'Page copy must be an object');
+    Object.entries(copy).forEach(([key, value]) => requiredText(value, 'Page copy ' + key));
+    const prose = {};
+    const proseDir = join(root, 'content', page.key);
+    if (await exists(proseDir)) for (const file of (await readdir(proseDir)).sort()) {
+      assert(/^[a-z0-9-]+\.md$/.test(file), 'Unexpected prose file');
+      prose[file.slice(0, -3)] = await readFile(join(proseDir, file), 'utf8');
+      markdown(prose[file.slice(0, -3)]);
+    }
+    const main = registry[page.key].render({ copy, prose, animals: animalData, faqs, profiles, updates: renderedUpdates });
+    rendered.set(page.path, document({ site, page, body: layout(main, page, templates) }));
+  }
+  // Only these fresh, confined directories are disposable.
+  const staging = confined(root, await mkdtemp(join(root, '.suricate-build-')));
+  const stagedSite = confined(staging, join(staging, 'site'));
+  const previous = confined(staging, join(staging, 'previous'));
+  try {
 
-  const html = renderedPages.get(page.path);
-  assert(html.includes('href="' + base + page.url + '"'));
+    await cp(staticPath, stagedSite, { recursive: true, errorOnExist: true, force: false, filter: path => !relative(staticPath, path).split(sep).some(part => part.startsWith('.')) });
+    for (const [path, html] of rendered) {
+      assert(!(await exists(join(stagedSite, path))), 'Static asset collides with generated page');
+      await writeFile(join(stagedSite, path), html, 'utf8');
+    }
+    await writeFile(join(stagedSite, 'sitemap.xml'), '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
+      pages.filter(page => page.sitemap).map(page => `  <url><loc>${e(site.origin + page.url)}</loc><lastmod>${page.updated}</lastmod></url>`).join('\n') + '\n</urlset>\n');
+    await writeFile(join(stagedSite, 'robots.txt'), 'User-agent: *\nAllow: /\n\nSitemap: ' + site.origin + '/sitemap.xml\n');
+    await validateSite(stagedSite, pages);
+    await checkOutput();
+    if (await exists(output)) await rename(output, previous);
+    try { await rename(stagedSite, output); }
+    catch (error) {
+      if (await exists(previous)) await rename(previous, output);
+      throw error;
+    }
+    await rm(previous, { recursive: true, force: true });
+  } finally {
+    // Retain the backup for recovery if restoring the previous output failed.
+    if (!(await exists(previous))) await rm(staging, { recursive: true, force: true });
+  }
+  console.log(`Generated ${pages.length} pages, static assets, sitemap.xml and robots.txt.`);
 }
-
-// Validate the maintained pages before writing either generated crawl file.
-const homepage = renderedPages.get('index.html');
-assert(homepage.includes('bCFWmUChzLqMeaS2URQ4YZWfXSy2wWzRYod60xF5UDg'));
-assert(homepage.includes('id="explore-project"'));
-assert(homepage.includes('<a href="/updates.html">Updates</a>'));
-assert(!homepage.includes('/updates/2026-11-05-project-status'));
-const animals = renderedPages.get('animals.html');
-assert((animals.match(/class="card"/g) || []).length === 20);
-const staff = renderLayout(await renderStaff(), 'staff.html', templates);
-assert(staff.includes('<title>Staff | Project Suricate</title>'));
-renderedPages.set('staff.html', staff);
-
-const xml =
-  '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
-  pages
-    .map(
-      page =>
-        '  <url><loc>' + base + page.url + '</loc><lastmod>' + page.updated + '</lastmod></url>'
-    )
-    .join('\n') +
-  '\n</urlset>\n';
-for (const [path, html] of renderedPages) await writeFile(new URL(path, publicDirectory), html);
-await writeFile(new URL('sitemap.xml', publicDirectory), xml);
-await writeFile(
-  new URL('robots.txt', publicDirectory),
-  'User-agent: *\nAllow: /\n\nSitemap: ' + base + '/sitemap.xml\n'
-);
-console.log(
-  'Validated ' +
-    pages.length +
-    ' indexable pages, staff data, and 20 animal cards; generated shared layout for ' +
-    renderedPages.size +
-    ' pages, staff profiles, sitemap.xml and robots.txt.'
-);
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) await build();

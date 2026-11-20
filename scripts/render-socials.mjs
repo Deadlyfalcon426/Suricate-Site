@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 export const supportedPlatforms = Object.freeze([
   'discord', 'github', 'instagram', 'linkedin', 'tiktok', 'tumblr', 'youtube'
 ]);
-const publicDirectory = fileURLToPath(new URL('../public/', import.meta.url));
+const publicDirectory = fileURLToPath(new URL('../src/static/', import.meta.url));
 
 export function escapeHtml(value) {
   return value.replace(/[&<>"']/g, character => ({

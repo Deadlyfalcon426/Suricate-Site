@@ -1,0 +1,27 @@
+{
+  "origin": "https://projectsuricate.studio",
+  "name": "Project Suricate",
+  "structuredData": {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": "{origin}/#organization",
+        "name": "Project Suricate",
+        "url": "{origin}/",
+        "logo": "{origin}/assets/logo.jpg",
+        "description": "A wildlife-inspired apparel label developing graphic tees and hoodies, with a pledge to donate 50% of net profits to conservation."
+      },
+      {
+        "@type": "WebSite",
+        "@id": "{origin}/#website",
+        "url": "{origin}/",
+        "name": "Project Suricate",
+        "inLanguage": "en",
+        "publisher": {
+          "@id": "{origin}/#organization"
+        }
+      }
+    ]
+  }
+}

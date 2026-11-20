@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
-import { readFile, readdir } from 'node:fs/promises';
+import { readFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
 import { renderSocials } from './render-socials.mjs';
 
 export const layoutParts = ['announcement', 'header', 'footer'];
@@ -7,7 +8,7 @@ export const layoutStart = part => `<!-- INCLUDE all-page-template/${part}.html 
 export const layoutEnd = part => `<!-- INCLUDE all-page-template/${part}.html END -->`;
 
 export async function loadLayoutTemplates(
-  directory = new URL('../public/all-page-template/', import.meta.url),
+  directory = new URL('../src/templates/layout/', import.meta.url),
   {
     dataPath = new URL('../data/socials.json', import.meta.url),
     publicPath
@@ -16,8 +17,11 @@ export async function loadLayoutTemplates(
   const templates = Object.fromEntries(
     await Promise.all(
       layoutParts.map(async part => {
-        const html = (await readFile(new URL(`${part}.html`, directory), 'utf8')).trim();
-        assert(html.length > 0, `Shared layout: ${part}.html is empty.`);
+        const moduleUrl = new URL(`${part}.mjs`, directory);
+        const source = await readFile(moduleUrl, 'utf8');
+        moduleUrl.search = 'source=' + createHash('sha256').update(source).digest('hex');
+        const html = (await import(moduleUrl.href)).default.trim();
+        assert(html.length > 0, `Shared layout: ${part}.mjs is empty.`);
         assert(
           !html.includes('aria-current='),
           'Shared layout: current-page markers are generated, not template content.'
@@ -38,19 +42,6 @@ export async function loadLayoutTemplates(
   const markup = await renderSocials(links, { publicPath, newTab: true, label: 'organization socials' });
   templates.footer = templates.footer.replace(placeholder, () => markup.replace(/\n/g, '\n    '));
   return templates;
-}
-
-export async function findHtmlPages(directory, prefix = '') {
-  const pages = [];
-  for (const entry of await readdir(directory, { withFileTypes: true })) {
-    const path = prefix + entry.name;
-    // Shared HTML fragments are sources, not full pages to render.
-    if (path === 'all-page-template') continue;
-    if (entry.isDirectory())
-      pages.push(...(await findHtmlPages(new URL(entry.name + '/', directory), path + '/')));
-    else if (entry.isFile() && entry.name.endsWith('.html')) pages.push(path);
-  }
-  return pages.sort();
 }
 
 export function renderLayout(html, pagePath, templates) {

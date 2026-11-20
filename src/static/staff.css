@@ -1,0 +1,76 @@
+.staff-page .staff-grid {
+        margin-top: 40px;
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 20px;
+      }
+
+      .staff-page .staff-card {
+        min-width: 0;
+        padding: 20px;
+        border: 1px solid #c8d1c4;
+        border-radius: 8px;
+        background: #eef0e5;
+      }
+
+      .staff-page .staff-photo {
+        display: grid;
+        place-items: center;
+        aspect-ratio: 1;
+        padding: 16px;
+        border: 1px solid #c8d1c4;
+        border-radius: 8px;
+        background: #e4e8da;
+        text-align: center;
+        font-size: 14px;
+      }
+
+      .staff-page img.staff-photo {
+        display: block;
+        width: 100%;
+        height: auto;
+        padding: 0;
+        object-fit: cover;
+      }
+
+      .staff-page .staff-name {
+        margin: 20px 0 6px;
+        font-size: 20px;
+        line-height: 1.3;
+        font-weight: 700;
+      }
+
+      .staff-page .staff-roles {
+        margin: 0 0 12px;
+        font-size: 16px;
+        line-height: 1.5;
+        font-weight: 500;
+      }
+
+      .staff-page .staff-socials {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 20px;
+      }
+
+      .staff-page .staff-socials a:hover {
+        opacity: .75;
+      }
+
+      .staff-page .staff-socials a:focus-visible {
+        outline: 3px solid #447e25;
+        outline-offset: 4px;
+        border-radius: 2px;
+      }
+
+      @media (max-width: 900px) {
+        .staff-page .staff-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+
+      @media (max-width: 600px) {
+        .staff-page .staff-grid {
+          grid-template-columns: minmax(0, 1fr);
+        }
+      }

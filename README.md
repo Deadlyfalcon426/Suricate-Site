@@ -12,43 +12,29 @@ The website introduces the project, with a separate coming-soon clothing page. R
 - **Clothing (`public/collection.html`)**: a coming-soon notice for wildlife-inspired tees and hoodies. Product previews, collection filters, and favorites are not currently available.
 - **Test checkout (`public/checkout.html`)**: a link to Stripe's hosted sandbox checkout for a $1 USD test item. No real money is collected or merchandise shipped; this does not restore the previous multi-item clothing cart.
 - **Animals (`public/animals.html`)**: introductions to the 20 animals in the project plan. Some entries describe animal groups rather than individual species; the page does not provide a current conservation-status assessment.
-- **Updates (`public/updates.html`)**: an empty updates page displaying “No updates yet.” Updates can be added directly to this page; the build does not require it to stay empty.
+- **Updates (`public/updates.html`)**: an empty updates page displaying “No updates yet.” Add updates through `content/updates.json` and referenced Markdown bodies.
 - **Staff (`public/staff.html`)**: one card per person in a continuous grid, with names as headings and role subtitles generated from `data/staff.json`. Accessible from the shared Staff navigation link on every page at `/staff.html`. It uses normal public-page metadata and sitemap inclusion. Profiles are complete HTML and remain visible without JavaScript.
 - **Error page (`public/404.html`)**: a simple page with a homepage return link. It also serves as the custom missing-page template on Cloudflare Pages.
 
-Every page must use the shared announcement banner, navigation header, footer banner, and footer social bar described below, including checkout and error pages. The shared sources live in `public/all-page-template/` and are inserted into every page by the build.
+Every page must use the shared announcement banner, navigation header, footer banner, and footer social bar described below, including checkout and error pages. The shared sources live in `src/templates/layout/` and are assembled into every page by the build.
 
-The previous collection implementation is retained in `public/script.js` and `public/store-header.js` for possible reuse when clothing previews return. No current HTML page loads either script. They contain six SVG garment concepts, collection filters, browser-local favorites, and earlier navigation and cart-unavailable behavior. Their matching collection and favorites styles remain in `public/style.css`, and `public/socials.css` retains a favorites-notification positioning rule. These remaining styles and documentation references do not mean the scripts execute on the current site.
+The previous collection implementation is retained in `src/static/script.js` and `src/static/store-header.js` for possible reuse when clothing previews return. No current HTML page loads either script. They contain six SVG garment concepts, collection filters, browser-local favorites, and earlier navigation and cart-unavailable behavior. Their matching collection and favorites styles remain in `src/static/style.css`, and `src/static/socials.css` retains a favorites-notification positioning rule. These remaining styles and documentation references do not mean the scripts execute on the current site.
 
-The retained garment illustrations are concepts, not final artwork or product photography. Reusing the scripts requires restoring or adapting their expected page markup and reviewing their old navigation and checkout behavior. Current mobile navigation and theme switching use `public/header.js`; the homepage floating social bar uses `public/socials.js`. Fonts load from Google Fonts, with local font fallbacks.
+The retained garment illustrations are concepts, not final artwork or product photography. Reusing the scripts requires restoring or adapting their expected page markup and reviewing their old navigation and checkout behavior. Current mobile navigation and theme switching use `src/static/header.js`; the homepage floating social bar uses `src/static/socials.js`. Fonts load from Google Fonts, with local font fallbacks.
 
 ## Required layout for every page
 
-These are site-wide requirements for humans and AI assistants. Every HTML page in `public/`, including checkout and error pages, references the same three files:
+Every page, including checkout and 404, is assembled from the shared announcement, navigation header, footer banner, and footer socials. Edit `src/templates/layout/announcement.mjs`, `header.mjs`, and `footer.mjs` once; `src/templates/layout.mjs` assembles them. Never edit generated regions in `public/`. Preserve the generated include comments as diagnostic boundaries, and keep the organization-social placeholder inside the existing footer container.
 
-- `public/all-page-template/announcement.html`: first top banner, taken from the homepage.
-- `public/all-page-template/header.html`: second top banner with branding, navigation, mobile menu, and the sandbox checkout link.
-- `public/all-page-template/footer.html`: bottom banner with the tagline, commitment link, and an organization-socials placeholder in normal document flow. Organization links and accessible labels are maintained in `data/socials.json`.
+Use explicit `.html` filenames for internal links, with extensionless production canonical URLs. Keep page-specific notices inside `<main>`. Discord, Instagram, and TikTok stay in the footer in normal flow. The homepage alone retains floating socials and `socials.js` behavior; the build derives its accounts from the completed footer. Shared CSS and browser JavaScript live in `src/static/` and keep their existing public URLs.
 
-**Edit these shared files once, then run `node scripts/build.mjs`.** Never edit their generated copies in individual pages. The build refreshes all pages, including pages excluded from the sitemap, skips the template folder itself, and sets `aria-current="page"` on the matching header link. The templates use the homepage design; the checkout link retains its sandbox/no-real-payments label. Shared styles and mobile behavior stay in `public/header.css`, `public/header.js`, and `public/socials.css`.
+The explicit seven-page registry in `scripts/build.mjs` uses page renderers in `src/templates/pages/`. HTML structure and decorative markup belong in readable JavaScript template literals. JSON owns structured records and short copy; Markdown owns longer prose. Do not duplicate content as renderer fallbacks. Add pages deliberately through the registry and `data/pages.json`, rather than discovering HTML in output.
 
-Include paths below are relative to `public/`. Each page must have exactly one pair of include comments for each template, with the top two before `<main>` and the footer after `</main>`. For a new page, copy the surrounding layout from an existing maintained page, including these comments:
-
-```html
-<!-- INCLUDE all-page-template/announcement.html START -->
-<!-- INCLUDE all-page-template/announcement.html END -->
-<!-- INCLUDE all-page-template/header.html START -->
-<!-- INCLUDE all-page-template/header.html END -->
-<main><!-- Page-specific content --></main>
-<!-- INCLUDE all-page-template/footer.html START -->
-<!-- INCLUDE all-page-template/footer.html END -->
-```
-
-Run the build before previewing. Generated HTML stays checked in so banners and footer remain available without JavaScript or browser-side requests. Page-specific metadata and main content remain maintained directly in `public/`. Use explicit `.html` filenames for internal page links. Keep notices inside `<main>` and shared socials inside the footer. Preserve the homepage-only floating social bar and its `/socials.js` behavior; the build refreshes its accounts from the completed shared footer markup. Do not add floating socials to other pages.
-
-Supporting pages load `/pages.css`, `/header.css`, and `/socials.css`, then `/header.js` with `defer`. The homepage loads `style.css` followed by the same shared header and footer styles. Add indexable pages to `scripts/seo-pages.json`; keep checkout and error pages out of the sitemap. The build checks include markers, section counts and order, and footer socials and the homepage-only floating exception; separately check appearance, links, and mobile menu behavior after layout changes.
+Run `node scripts/build.mjs` after every source edit. The build checks layout order, counts, navigation `aria-current`, footer socials, IDs, local destinations, and asset references. Check appearance and mobile interactions separately.
 
 ## Local preview
+
+Use the pinned Node version in `.node-version` (Node 24), then run `npm ci` and `node scripts/build.mjs` from the repository root. A fresh checkout has no `public/` until it is built. Rebuild after source edits; there is no watch server. On Windows PowerShell with restricted script execution, use `npm.cmd ci`.
 
 ### VS Code Live Server
 
@@ -78,38 +64,37 @@ Internal page links use explicit `.html` filenames so navigation works with both
 
 | Path | Purpose |
 | --- | --- |
-| `public/` | Maintained page content, generated shared regions, and Cloudflare Pages publish directory |
-| `public/all-page-template/` | Single source for the announcement, header, and footer with socials |
-| `public/index.html`, `public/collection.html`, `public/animals.html`, `public/updates.html`, `public/checkout.html`, `public/404.html` | Website pages (staff page described below) |
-| `public/style.css`, `public/pages.css` | Homepage and supporting-page styling |
-| `public/header.css`, `public/header.js` | Shared header/banner styling and mobile navigation for every page |
-| `public/script.js`, `public/store-header.js` | Retained collection implementation for possible reuse; not loaded by current pages |
-| `public/socials.css`, `public/socials.js` | Social links and their display behavior |
-| `public/assets/` | Logo and social icons |
-| `public/assets/staff/` | Supplied staff photos, named using stable member IDs |
-| `data/staff.json` | Ordered people, roles, and profile details |
-| `data/socials.json` | Ordered organization social links and accessible labels for every footer and the homepage floating bar |
-| `public/robots.txt`, `public/sitemap.xml` | Crawl files generated by the SEO script |
-| `scripts/seo-pages.json` | Pages, canonical paths, and modification dates used by the SEO script |
-| `scripts/build.mjs` | Validates maintained pages and staff data; generates shared layout, staff profiles, and crawl files. Main build script |
-| `scripts/render-staff.mjs` | Dependency-free staff validation and HTML rendering |
-| `scripts/render-socials.mjs` | Shared social-link validation and rendering for staff, footer, and floating contexts |
-| `functions/` | Reserved for future server-side Cloudflare Pages Functions; no backend implemented yet |
-| `docs/archive/2026-11-05-project-status.html` | Older standalone status article; retained outside the published site |
+| `data/site.json` | Production origin, shared site metadata, homepage structured data (`{origin}` URL placeholders) |
+| `data/pages.json` | All seven page paths, titles, descriptions, optional SEO metadata, canonical flags, sitemap eligibility, and maintained dates |
+| `data/pages/*.json` | Short page copy |
+| `data/animals.json`, `data/faqs.json` | Ordered animal cards and Markdown FAQ answers |
+| `data/staff.json`, `data/socials.json` | Ordered staff profiles and organization social accounts |
+| `content/home/`, `content/checkout/` | Longer Markdown prose grouped by recognizable section |
+| `content/updates.json`, `content/updates/*.md` | Ordered update metadata and Markdown bodies |
+| `src/templates/document.mjs`, `src/templates/layout.mjs` | Document/head and shared layout assembly |
+| `src/templates/layout/`, `src/templates/pages/` | Shared layout parts and one renderer per page |
+| `src/static/` | Maintained CSS, browser JS, images, icons and photos, copied without bundling or renaming |
+| `scripts/build.mjs`, `scripts/render-*.mjs`, `scripts/validate-site.mjs` | Build orchestration, renderers and validation |
+| `scripts/*.test.mjs` | Source-only build, layout, staff, social and content regression tests |
+| `public/` | Disposable generated Cloudflare Pages output; ignored by Git |
+| `functions/` | Reserved backend outside the published assets |
+| `docs/archive/2026-11-05-project-status.html` | Retained historical article outside the published site |
 
-Edit website files directly in `public/`; there is no separate `src/` folder or generated copy of the frontend. The exceptions are the shared layout regions sourced from `public/all-page-template/` and the staff profile region sourced from `data/staff.json`; regenerate these with the build. Keep the generated HTML checked into Git for immediate local preview. Edit shared navigation or branding in `public/all-page-template/header.html` and shared styling in `public/header.css`. Future backend handlers belong in the root-level `functions/` folder, outside `public/`.
+Edit maintained sources only. Never recover maintained content from generated output. `src/static/script.js` and `store-header.js` remain retained collection implementations; current pages do not load them. Supporting pages use `pages.css`, the homepage uses `style.css`, and staff styling is loaded last from `staff.css`. Asset URLs remain unchanged.
+
+To add an update, append an object such as `{ "id": "project-news", "title": "Project news", "date": "2026-11-20", "bodyFile": "updates/project-news.md" }` to `content/updates.json`, then create that Markdown file. Updates render on `/updates.html`; no article URLs are created. An empty array renders the existing empty state. The build uses markdown-it CommonMark with raw HTML disabled. Links must use supplied HTTPS destinations, explicit local `.html` paths, or anchors. Static images belong in page templates. Update the maintained page modification date when changing published content.
 
 ## Maintaining staff profiles
 
-For every staff-related task, follow this procedure. Profile content comes from `data/staff.json`; supplied photos belong in `public/assets/staff/`. Profiles are generated as complete HTML, visible without JavaScript or browser data requests.
+For every staff-related task, follow this procedure. Profile content comes from `data/staff.json`; supplied photos belong in `src/static/assets/staff/`. Profiles are generated as complete HTML, visible without JavaScript or browser data requests.
 
 1. Locate the person in the ordered top-level `members` array by `name` or stable `id`. Each member requires `id`, `name`, `roles`, `photo`, and `socials`. Use one record per person, even when they hold multiple roles. New IDs are based on names, such as `ahsan-mohammed`, and must be globally unique lowercase IDs using letters, numbers, and hyphens, starting with a letter. Keep the ID stable if a person's display name later changes.
 2. Supply a nonempty ordered `roles` array of nonempty strings. Titles are rendered directly from JSON as a smaller `<h3>` immediately under the person's `<h2>` name. One role appears alone, two are joined with `and`, and three or more use commas and a final `, and`. Current titles are Co-founder, Artist, Logistics, Sales, Accountant, and Developer; do not infer or invent roles. There are no role sections or empty-role headings.
 3. Preserve roster size, roles, and ordering unless requested. To add a supplied person, append a new member object without replacing another profile or adding filler entries, then maintain co-founders first and Ahsan Mohammed last. Display order follows the JSON array exactly; it is never randomized at build time. To remove a person, remove only their object; remove photos only if requested and unused.
 4. Use only supplied names, links, and photos. `socials` is an ordered array of zero or more `{ "platform": "instagram", "url": "https://www.instagram.com/supplied-account/", "title": "Supplied member name on Instagram" }` objects. Every entry requires a supported platform, absolute HTTPS URL, and nonempty accessible title. The shared renderer escapes titles as icon image `alt` text, providing each link's accessible name. Staff links open in the same tab. Repeated platforms are supported and array order is preserved; legacy URL strings and unknown platforms fail validation. Use `socials: []` when no links are supplied; no filler icons or social container are rendered.
 5. Use one supplied photo per person, preferably an optimized square 600 by 600 WebP. Name it after the stable person ID, such as `ahsan-mohammed.webp`, and set `photo` to `/assets/staff/ahsan-mohammed.webp`. JPG, JPEG, PNG, WebP, and AVIF are supported, with letters, numbers, underscores, and hyphens in filenames. Never invent or download portraits. When no photo is supplied, set `photo` to `/assets/staff/no_pfp_available.jpg`, the shared default profile image; do not use `null`. Supplied images have descriptive alt text, explicit dimensions, square cropping, and lazy loading. Legacy role-number assets remain available, but supplied portraits use person-based filenames; the shared default image is the exception.
-6. Run `node scripts/build.mjs` before previewing or handing off a staff change. Never manually edit between `<!-- STAFF PROFILES START -->` and `<!-- STAFF PROFILES END -->` in `public/staff.html`. The heading, styles, and metadata remain maintained directly in that file; shared layout comes from `public/all-page-template/`. Keep regenerated HTML with the data and requested assets.
-7. When public staff content changes, set the staff entry's `updated` date in `scripts/seo-pages.json` to the content modification date, then rebuild the sitemap. Internal refactors that preserve public content do not require a date change.
+6. Run `node scripts/build.mjs` before previewing or handing off a staff change. Never manually edit between `<!-- STAFF PROFILES START -->` and `<!-- STAFF PROFILES END -->` in `public/staff.html`. Maintain the heading in `data/pages/staff.json`, structure in `src/templates/pages/staff.mjs`, styles in `src/static/staff.css`, and metadata in `data/pages.json`. Shared layout comes from `src/templates/layout/`. Commit maintained sources and requested assets, never generated HTML.
+7. When public staff content changes, set the staff entry's `updated` date in `data/pages.json` to the content modification date, then rebuild the sitemap. Internal refactors that preserve public content do not require a date change.
 8. Review the diff and preview desktop, tablet, and mobile grids, subtitle wrapping, keyboard focus, the shared mobile menu, and profiles with JavaScript disabled. Preserve the shared announcement, navigation, footer, footer socials, and Staff navigation link. The build validates layout structure; visual checks remain separate.
 
 Copyable member object (replace the example with a supplied person's details and actual roles):
@@ -126,13 +111,13 @@ Copyable member object (replace the example with a supplied person's details and
 
 The one-time migration consolidated repeated role entries, combined each person's roles in their original order, and deduplicated social URLs while retaining the first supplied title. Future edits maintain each person directly; no runtime merging is performed.
 
-The build validates the complete roster and generation markers before writing any generated output. Correct source data and rerun the build on failure:
+The build validates the complete roster, source files, and staged site before replacing generated output. Correct source data and rerun the build on failure:
 
 - **Malformed JSON or missing fields:** supply the required top-level `members` array and member fields. Roles must be a nonempty array of nonempty strings. Use double quotes, no comments, and no trailing commas.
 - **Duplicate or invalid IDs:** keep IDs unique and stable. Assign a new ID only to a new person or to correct an accidental copy.
 - **Invalid social entries:** supply exactly `platform`, `url`, and `title` using supported platforms, supplied HTTPS URLs, and nonempty titles. Use an empty array for no links.
-- **Missing or invalid photos:** correct the path or restore the supplied asset. Files must exist and resolve within `/assets/staff/`, including through symlinks. When no photo is supplied, use `/assets/staff/no_pfp_available.jpg`.
-- **Generation-marker errors:** restore exactly one start comment and one end comment in the correct order around the profile grid from a known-good Git version. Preserve surrounding maintained content and regenerate; do not hand-edit profiles.
+- **Missing or invalid photos:** correct the path or restore the supplied asset. Files must exist within `src/static/assets/staff/`; symlinked source trees are rejected. When no photo is supplied, use `/assets/staff/no_pfp_available.jpg`.
+- **Template/layout errors:** correct the maintained renderers and preserve the generated diagnostic boundaries; do not hand-edit output.
 
 Run renderer/build regression checks after changing renderers or validation:
 
@@ -142,38 +127,36 @@ node --test scripts/render-socials.test.mjs scripts/render-staff.test.mjs script
 
 ## Maintaining shared social links
 
-**Tip:** Staff, footer, and homepage floating socials use one standardized link template from `scripts/render-socials.mjs`. Every anchor gets `.social-link` for shared sizing and icon styling in `public/socials.css`; container selectors handle spacing, hover, and focus appearance. Reuse this renderer when adding social links, then regenerate with `node scripts/build.mjs`.
+**Tip:** Staff, footer, and homepage floating socials use one standardized link template from `scripts/render-socials.mjs`. Every anchor gets `.social-link` for shared sizing and icon styling in `src/static/socials.css`; container selectors handle spacing, hover, and focus appearance. Reuse this renderer when adding social links, then regenerate with `node scripts/build.mjs`.
 
 Edit organization accounts once in `data/socials.json`, an ordered array of the same `{ platform, url, title }` objects used by staff. Preserve supplied titles, including the new-tab notice. Each title becomes HTML-escaped icon image `alt` text and supplies the link accessible name; social anchors have no redundant `aria-label`. Organization links open in a new tab with `rel="noopener noreferrer"`; staff links open in the same tab. An empty array renders no anchors. Links are generated as complete HTML without browser-side JSON fetching.
 
-Keep footer structure in `public/all-page-template/footer.html` and exactly one `<!-- ORGANIZATION SOCIALS -->` placeholder inside its existing social container. The build renders organization links into that placeholder and reuses the completed footer social markup for the homepage-only floating bar. Never edit generated page includes or add floating socials to supporting pages. Shared 44 by 44 link areas and 28 by 28 icons are styled in `public/socials.css`; context selectors retain spacing, hover, and focus behavior.
+Keep footer structure in `src/templates/layout/footer.mjs` and exactly one `<!-- ORGANIZATION SOCIALS -->` placeholder inside its existing social container. The build renders organization links into that placeholder and reuses the completed footer social markup for the homepage-only floating bar. Never edit generated page includes or add floating socials to supporting pages. Shared 44 by 44 link areas and 28 by 28 icons are styled in `src/static/socials.css`; context selectors retain spacing, hover, and focus behavior.
 
-Supported platforms are `discord`, `github`, `instagram`, `linkedin`, `tiktok`, `tumblr`, and `youtube`. To support another platform, add it to the single `supportedPlatforms` list in `scripts/render-socials.mjs`, supply its SVG in `public/assets/social-logos/`, and update the renderer tests and this list. The build verifies each referenced SVG under its configured public assets directory. It does not infer platforms from URL hostnames.
+Supported platforms are `discord`, `github`, `instagram`, `linkedin`, `tiktok`, `tumblr`, and `youtube`. To support another platform, add it to the single `supportedPlatforms` list in `scripts/render-socials.mjs`, supply its SVG in `src/static/assets/social-logos/`, and update the renderer tests and this list. The build verifies each referenced SVG under the maintained static assets directory. It does not infer platforms from URL hostnames.
 
-Run `node scripts/build.mjs` and commit all regenerated HTML after changing either social data source, templates, or renderers. Validation finishes before any generated pages or crawl files are written. Internal refactors that preserve public content retain sitemap modification dates. Preview desktop/mobile layout, keyboard focus, homepage floating visibility, and pages with JavaScript disabled separately from the automated regression checks.
+Run `node scripts/build.mjs` and commit the maintained sources after changing either social data source, templates, or renderers. Validation finishes before the staged site replaces published output. Internal refactors that preserve public content retain sitemap modification dates. Preview desktop/mobile layout, keyboard focus, homepage floating visibility, and pages with JavaScript disabled separately from the automated regression checks.
 
 ## Build and hosting
 
-The site runs as static files and needs no server-side Node.js runtime. **Node.js is used by the deployment build script**, which uses only built-in modules. There is no package manifest, npm dependency installation, or framework required.
-
-Run from the repository root:
+The deployed site is static; Node is used only at build time. `markdown-it` is the only direct build dependency. The lockfile is committed; use `npm ci` for local and CI setup. `.node-version` pins Node 24.22.0; the supported build major is Node 24.
 
 ```sh
+npm ci
 node scripts/build.mjs
+npm test
 ```
 
-This is the single build command for the entire site: it runs the layout, social-link, and staff renderers and regenerates the sitemap and robots file. You do not need to run the `render-*.mjs` modules separately. Modification dates remain maintained in `scripts/seo-pages.json`; the build uses those dates rather than changing them on every run.
+`node scripts/build.mjs` is the single build entry point. It:
 
-The script:
+1. Loads and validates JSON, Markdown, dates, page paths, social links, photos and source files.
+2. Renders the explicit seven-page registry and copies only `src/static/` into a fresh staging directory outside `public/`.
+3. Generates sitemap and robots files using the production origin in `data/site.json` and the maintained dates in `data/pages.json`. Dates do not change on rebuild. Checkout and 404 retain their noindex directives and stay out of the sitemap.
+4. Validates all staged pages, IDs, layouts, local links and referenced files, then replaces `public/` and removes stale output. Validation failure exits nonzero and preserves previous output. A publication rename failure restores the previous output when possible; an unrecoverable backup stays in its staging directory for recovery.
 
-1. Renders the shared layout into every HTML page in `public/`, validating include markers before writing. Validates page paths, URLs, and dates in `scripts/seo-pages.json` and reads the corresponding pages in `public/`.
-2. Checks canonical metadata, homepage discovery content/navigation, the 20 animal cards, Updates page metadata and shared layout, and the Staff page.
-3. Validates the complete staff data, photo paths, and generation markers, then renders only the marked profile region of `public/staff.html`.
-4. Generates `public/sitemap.xml` and `public/robots.txt` using `https://projectsuricate.studio`.
+Builds never read content from `public/`. They publish no content JSON, Markdown, templates, backend code, dependencies, credentials, or dotfiles. Source/output paths are fixed and confined to the workspace; output symlinks and symlinked source trees are rejected. Stable ordering and UTF-8 output make repeated builds deterministic. Browser behavior and pages without JavaScript remain static HTML.
 
-**`public/` contains the maintained website.** The script never deletes it or copies frontend files. Only the marked shared layout regions, marked staff profile region, and the two crawl files are generated; the rest of the frontend is edited directly. The error page is published but is not included in the sitemap. Update the page manifest when adding a public page or changing its modification date.
-
-For a Cloudflare Pages deployment using this build, use:
+For the existing Cloudflare Pages project, retain:
 
 | Setting | Value |
 | --- | --- |
@@ -182,9 +165,9 @@ For a Cloudflare Pages deployment using this build, use:
 | Build output directory | `public` |
 | Project root | Repository root |
 
-No application secrets or environment variables are required for the current static site. Deployment settings are managed outside this repository. Building locally does not publish the website.
+Keep dependency installation enabled in Cloudflare Pages so it installs `package-lock.json` dependencies before the build; no skip-install variable is needed. Confirm the pinned Node version and dependency-install step in the next Cloudflare preview build log. [Cloudflare build configuration](https://developers.cloudflare.com/pages/configuration/build-configuration/) documents the separate build-command and output-directory settings. Local source-only fixture tests exercise the same build but cannot verify account-side deployment settings. No hosting settings or production deployment are changed by this migration.
 
-Canonical URLs, social metadata, structured data, and crawl files use the production domain, https://projectsuricate.studio. If the domain changes, update HTML metadata in `public/` and the `base` value in `scripts/build.mjs`, then regenerate the crawl files. Cart destinations currently use the local `/404.html` path.
+Change the production origin once in `data/site.json` to regenerate canonical, social, structured-data, sitemap and robots URLs. No runtime credentials or remote content fetches are required. Authentication and editing APIs remain future work; see `functions/README.md`.
 
 ## Content and launch status
 

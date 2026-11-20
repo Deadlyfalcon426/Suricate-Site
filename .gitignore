@@ -1,0 +1,49 @@
+# Local environment variables and Cloudflare development secrets
+.env
+.env.*
+.dev.vars
+.dev.vars.*
+!.env.example
+!.env.template
+!.dev.vars.example
+!.dev.vars.template
+
+# Dependencies and package-manager caches (keep lockfiles tracked)
+node_modules/
+.npm/
+.yarn/cache/
+.yarn/unplugged/
+.yarn/install-state.gz
+.pnpm-store/
+
+# Generated site output and tool caches
+/dist/
+/build/
+/out/
+.cache/
+.parcel-cache/
+.next/
+.nuxt/
+.output/
+.wrangler/
+*.tsbuildinfo
+
+# Test output
+coverage/
+.nyc_output/
+playwright-report/
+test-results/
+
+# Logs and temporary editor files
+*.log
+*.swp
+*.swo
+*~
+
+# Operating-system metadata
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+/public/
+/.suricate-build-*/

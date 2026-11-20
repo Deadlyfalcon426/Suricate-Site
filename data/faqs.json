@@ -1,0 +1,22 @@
+[
+  {
+    "question": "What does the 50% pledge mean?",
+    "answer": "Half of net profit — what remains after business costs — is allocated to conservation donations. It does not mean half of every sale is donated.",
+    "open": true
+  },
+  {
+    "question": "Have you donated $10,000 already?",
+    "answer": "No donation total is presented here. $10,000 is our planned donation goal. Verified totals and receipts will be shared when reports are published.",
+    "open": false
+  },
+  {
+    "question": "How often will reports be shared?",
+    "answer": "Regular public financial reporting is part of our plan. The publication schedule is being finalized; reports will be linked here when available.",
+    "open": false
+  },
+  {
+    "question": "Can I buy something today?",
+    "answer": "Real sales are not available. The clothing collection is coming soon, and the cart is currently unavailable. Visit the [clothing page](/collection.html) for its current status.",
+    "open": false
+  }
+]

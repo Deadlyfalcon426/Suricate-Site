@@ -33,21 +33,11 @@ function within(directory, file) {
   return path !== '' && path !== '..' && !path.startsWith('..' + sep) && !isAbsolute(path);
 }
 
-// Prepare the entire page without writing; the build writes only after validation succeeds.
+// Return complete profile markup without reading or writing generated output.
 export async function renderStaff({
   dataPath = resolve(root, 'data/staff.json'),
-  pagePath = resolve(root, 'public/staff.html'),
-  publicPath = resolve(root, 'public')
+  publicPath = resolve(root, 'src/static')
 } = {}) {
-  const original = await readFile(pagePath, 'utf8');
-  requireValue(
-    original.split(STAFF_START).length === 2 && original.split(STAFF_END).length === 2,
-    'staff.html must contain exactly one STAFF PROFILES START and one STAFF PROFILES END comment. Restore the markers from Git.'
-  );
-  const start = original.indexOf(STAFF_START) + STAFF_START.length;
-  const end = original.indexOf(STAFF_END);
-  requireValue(end > start, 'generation markers are reversed. Restore the markers from Git.');
-
   let data;
   try {
     data = JSON.parse(await readFile(dataPath, 'utf8'));
@@ -68,13 +58,12 @@ export async function renderStaff({
     }
     requireValue(Array.isArray(member.socials), field + '.socials must be an array.');
     socialMarkup.set(member.id, await renderSocials(member.socials, { publicPath, label: field + '.socials' }));
-    if (member.photo === null) continue;
     requireValue(
       typeof member.photo === 'string' &&
         /^\/assets\/staff\/(?:[a-zA-Z0-9_-]+\/)*[a-zA-Z0-9_-]+\.(?:jpe?g|png|webp|avif)$/i.test(
           member.photo
         ),
-      field + '.photo must be null or a JPG/JPEG/PNG/WebP/AVIF path inside /assets/staff/.'
+      field + '.photo must be a JPG/JPEG/PNG/WebP/AVIF path inside /assets/staff/.'
     );
     try {
       const directory = await realpath(resolve(publicPath, 'assets/staff'));
@@ -99,7 +88,7 @@ export async function renderStaff({
 ${data.members
   .map(
     member => `      <article class="staff-card" aria-labelledby="${escapeHtml(member.id)}-name">
-        ${member.photo === null ? '<div class="staff-photo">Photo coming soon</div>' : `<img class="staff-photo" src="${escapeHtml(member.photo)}" alt="Portrait of ${escapeHtml(member.name)}" width="600" height="600" loading="lazy">`}
+        <img class="staff-photo" src="${escapeHtml(member.photo)}" alt="Portrait of ${escapeHtml(member.name)}" width="600" height="600" loading="lazy">
         <h2 class="staff-name" id="${escapeHtml(member.id)}-name">${escapeHtml(member.name)}</h2>
         <h3 class="staff-roles">${escapeHtml(formatRoles(member.roles))}</h3>${
           member.socials.length
@@ -113,15 +102,7 @@ ${data.members
   )
   .join('\n')}
   </div>`;
-  const newline = original.includes('\r\n') ? '\r\n' : '\n';
-  return (
-    original.slice(0, start) +
-    newline +
-    profiles.replace(/\n/g, newline) +
-    newline +
-    '  ' +
-    original.slice(end)
-  );
+  return profiles;
 }
 
 function formatRoles(roles) {
