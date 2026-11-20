@@ -24,99 +24,99 @@
     "description": "The largest living animal, the blue whale can reach roughly 100 feet in length and weigh up to 200 tons. It inhabits oceans around the world."
   },
   {
-    "id": "hawksbill-sea-turtle",
-    "label": "05 / REPTILE",
-    "name": "Hawksbill Sea Turtle",
-    "description": "A sea turtle often found near coral reefs. Hawksbill sea turtles are critically endangered and are illegally hunted for their patterned shells."
-  },
-  {
-    "id": "asian-elephant",
-    "label": "06 / MAMMAL",
-    "name": "Asian Elephant",
-    "description": "The largest land mammal in Asia, a victim of poaching. By eating fruit and dispersing seeds in their dung up to 60 km away, Asian elephants help maintain forest plant diversity."
-  },
-  {
-    "id": "shortfin-mako-shark",
-    "label": "07 / FISH",
-    "name": "Shortfin Mako Shark",
-    "description": "A fast-swimming ocean predator with a streamlined body. Tiny scales called dermal denticles help reduce drag as it moves through the water."
-  },
-  {
-    "id": "glass-frog",
-    "label": "08 / AMPHIBIAN GROUP",
-    "name": "Glass Frog",
-    "description": "Glass frogs are small, tree-dwelling frogs from Central and South American rainforests. Their translucent undersides can reveal internal organs."
-  },
-  {
-    "id": "glaucous-macaw",
-    "label": "09 / BIRD",
-    "name": "Glaucous Macaw",
-    "description": "A turquoise-blue parrot from southern South America. Reliable records are scarce, with reports from Uruguay in 1951 and southern Brazil in the early 1960s."
-  },
-  {
-    "id": "philippine-crocodile",
-    "label": "10 / REPTILE",
-    "name": "Philippine Crocodile",
-    "description": "A freshwater crocodile native to the Philippines. Smaller than most crocodiles, the reptile faces pressure from habitat loss driven by agriculture."
-  },
-  {
-    "id": "giant-panda",
-    "label": "11 / MAMMAL",
-    "name": "Giant Panda",
-    "description": "A bamboo-eating bear from the mountain forests of south-central China. Wild pandas generally live alone and communicate with a range of calls."
-  },
-  {
-    "id": "emperor-penguin",
-    "label": "12 / BIRD",
-    "name": "Emperor Penguin",
-    "description": "A large penguin associated with Antarctica's sea ice and surrounding waters. Adults stand roughly four feet tall."
-  },
-  {
-    "id": "sea-otter",
-    "label": "13 / MAMMAL",
-    "name": "Sea Otter",
-    "description": "A marine mammal found along North Pacific coasts. Its habitats include kelp forests, rocky shorelines, and shallow coastal waters."
-  },
-  {
-    "id": "axolotl",
-    "label": "14 / AMPHIBIAN",
-    "name": "Axolotl",
-    "description": "An aquatic salamander native to the Xochimilco lake and canal system in central Mexico. It is mainly active at night."
-  },
-  {
     "id": "snow-leopard",
-    "label": "15 / MAMMAL",
+    "label": "05 / MAMMAL",
     "name": "Snow Leopard",
     "description": "A mountain cat found across high-altitude regions of Central and South Asia. Unlike its relatives—tigers, lions, and leopards—the snow leopard cannot roar."
   },
   {
     "id": "black-footed-ferret",
-    "label": "16 / MAMMAL",
+    "label": "06 / MAMMAL",
     "name": "Black-footed Ferret",
     "description": "A small, nocturnal mammal of North American grasslands and prairies. Its habitat is closely associated with prairie dog colonies."
   },
   {
     "id": "sea-lion",
-    "label": "17 / MAMMAL GROUP",
+    "label": "07 / MAMMAL",
     "name": "Sea Lion",
     "description": "Sea lions inhabit coastal waters and come ashore on beaches, rocky shores, and islands. Their size and range vary by species."
   },
   {
+    "id": "asian-elephant",
+    "label": "08 / MAMMAL",
+    "name": "Asian Elephant",
+    "description": "The largest land mammal in Asia, a victim of poaching. By eating fruit and dispersing seeds in their dung up to 60 km away, Asian elephants help maintain forest plant diversity."
+  },
+  {
+    "id": "giant-panda",
+    "label": "09 / MAMMAL",
+    "name": "Giant Panda",
+    "description": "A bamboo-eating bear from the mountain forests of south-central China. Wild pandas generally live alone and communicate with a range of calls."
+  },
+  {
+    "id": "sea-otter",
+    "label": "10 / MAMMAL",
+    "name": "Sea Otter",
+    "description": "A marine mammal found along North Pacific coasts. Its habitats include kelp forests, rocky shorelines, and shallow coastal waters."
+  },
+  {
+    "id": "hawksbill-sea-turtle",
+    "label": "11 / REPTILE",
+    "name": "Hawksbill Sea Turtle",
+    "description": "A sea turtle often found near coral reefs. Hawksbill sea turtles are critically endangered and are illegally hunted for their patterned shells."
+  },
+  {
+    "id": "philippine-crocodile",
+    "label": "12 / REPTILE",
+    "name": "Philippine Crocodile",
+    "description": "A freshwater crocodile native to the Philippines. Smaller than most crocodiles, the reptile faces pressure from habitat loss driven by agriculture."
+  },
+  {
+    "id": "shortfin-mako-shark",
+    "label": "13 / FISH",
+    "name": "Shortfin Mako Shark",
+    "description": "A fast-swimming ocean predator with a streamlined body. Tiny scales called dermal denticles help reduce drag as it moves through the water."
+  },
+  {
+    "id": "glass-frog",
+    "label": "14 / AMPHIBIAN",
+    "name": "Glass Frog",
+    "description": "Glass frogs are small, tree-dwelling frogs from Central and South American rainforests. Their translucent undersides can reveal internal organs."
+  },
+  {
+    "id": "glaucous-macaw",
+    "label": "15 / BIRD",
+    "name": "Glaucous Macaw",
+    "description": "A turquoise-blue parrot from southern South America. Reliable records are scarce, with reports from Uruguay in 1951 and southern Brazil in the early 1960s."
+  },
+  {
+    "id": "axolotl",
+    "label": "16 / AMPHIBIAN",
+    "name": "Axolotl",
+    "description": "An aquatic salamander native to the Xochimilco lake and canal system in central Mexico. It is mainly active at night."
+  },
+  {
     "id": "mission-blue-butterfly",
-    "label": "18 / INSECT",
+    "label": "17 / INSECT",
     "name": "Mission Blue Butterfly",
     "description": "A small butterfly native to the San Francisco Bay Area. It is associated with coastal grasslands and scrubland habitats."
   },
   {
     "id": "pernambuco-pygmy-owl",
-    "label": "19 / BIRD",
+    "label": "18 / BIRD",
     "name": "Pernambuco Pygmy Owl",
     "description": "A tiny owl known from the Pernambuco region of Brazil. Possibly extinct, as it was last reported in November 2001."
   },
   {
     "id": "whooping-crane",
-    "label": "20 / BIRD",
+    "label": "19 / BIRD",
     "name": "Whooping Crane",
     "description": "A tall North American crane associated with marshes, wetlands, and coastal estuaries. It's famous for a loud, trumpet-like bugling call that can carry for miles."
   }
+  {
+    "id": "emperor-penguin",
+    "label": "20 / BIRD",
+    "name": "Emperor Penguin",
+    "description": "A large penguin associated with Antarctica's sea ice and surrounding waters. Adults stand roughly four feet tall."
+  },  
 ]
