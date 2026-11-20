@@ -8,6 +8,8 @@ The website introduces the project, with a separate coming-soon clothing page. R
 
 ## Pages and features
 
+The `public/` paths below are generated preview/output files, not editing locations. Page renderers live in `src/templates/pages/`, short copy in `data/pages/`, and longer prose in `content/`; see the source mapping below.
+
 - **Homepage (`public/index.html`)**: the project mission, conservation goals, transparency information, FAQs, and a link to the coming-soon clothing page.
 - **Clothing (`public/collection.html`)**: a coming-soon notice for wildlife-inspired tees and hoodies. Product previews, collection filters, and favorites are not currently available.
 - **Test checkout (`public/checkout.html`)**: a link to Stripe's hosted sandbox checkout for a $1 USD test item. No real money is collected or merchandise shipped; this does not restore the previous multi-item clothing cart.
@@ -24,7 +26,7 @@ The retained garment illustrations are concepts, not final artwork or product ph
 
 ## Required layout for every page
 
-Every page, including checkout and 404, is assembled from the shared announcement, navigation header, footer banner, and footer socials. Edit `src/templates/layout/announcement.mjs`, `header.mjs`, and `footer.mjs` once; `src/templates/layout.mjs` assembles them. Never edit generated regions in `public/`. Preserve the generated include comments as diagnostic boundaries, and keep the organization-social placeholder inside the existing footer container.
+Every page, including checkout and 404, is assembled from the shared announcement, navigation header, footer banner, and footer socials. Edit `src/templates/layout/announcement.mjs`, `src/templates/layout/header.mjs`, and `src/templates/layout/footer.mjs` once; `src/templates/layout.mjs` assembles them. Never edit generated regions in `public/`. Preserve the generated include comments as diagnostic boundaries, and keep the organization-social placeholder inside the existing footer container. The comments retain their legacy `all-page-template/*.html` labels; those labels are not maintained source paths.
 
 Use explicit `.html` filenames for internal links, with extensionless production canonical URLs. Keep page-specific notices inside `<main>`. Discord, Instagram, and TikTok stay in the footer in normal flow. The homepage alone retains floating socials and `socials.js` behavior; the build derives its accounts from the completed footer. Shared CSS and browser JavaScript live in `src/static/` and keep their existing public URLs.
 
@@ -74,13 +76,28 @@ Internal page links use explicit `.html` filenames so navigation works with both
 | `src/templates/document.mjs`, `src/templates/layout.mjs` | Document/head and shared layout assembly |
 | `src/templates/layout/`, `src/templates/pages/` | Shared layout parts and one renderer per page |
 | `src/static/` | Maintained CSS, browser JS, images, icons and photos, copied without bundling or renaming |
+| `src/static/assets/staff/`, `src/static/assets/social-logos/` | Supplied staff photos and supported social-platform SVGs |
 | `scripts/build.mjs`, `scripts/render-*.mjs`, `scripts/validate-site.mjs` | Build orchestration, renderers and validation |
 | `scripts/*.test.mjs` | Source-only build, layout, staff, social and content regression tests |
+| `package.json`, `package-lock.json`, `.node-version` | Build/test commands, locked dependencies and pinned Node version |
+| `.vscode/settings.json` | Live Server's `/public` preview root |
 | `public/` | Disposable generated Cloudflare Pages output; ignored by Git |
 | `functions/` | Reserved backend outside the published assets |
 | `docs/archive/2026-11-05-project-status.html` | Retained historical article outside the published site |
 
 Edit maintained sources only. Never recover maintained content from generated output. `src/static/script.js` and `store-header.js` remain retained collection implementations; current pages do not load them. Supporting pages use `pages.css`, the homepage uses `style.css`, and staff styling is loaded last from `staff.css`. Asset URLs remain unchanged.
+
+Page source names map to generated files as follows. All page metadata and maintained modification dates belong in `data/pages.json`.
+
+| Generated page | Renderer | Short copy | Additional content |
+| --- | --- | --- | --- |
+| `public/index.html` | `src/templates/pages/home.mjs` | `data/pages/home.json` | `content/home/*.md`, `data/faqs.json` |
+| `public/animals.html` | `src/templates/pages/animals.mjs` | `data/pages/animals.json` | `data/animals.json` |
+| `public/collection.html` | `src/templates/pages/collection.mjs` | `data/pages/collection.json` | — |
+| `public/checkout.html` | `src/templates/pages/checkout.mjs` | `data/pages/checkout.json` | `content/checkout/*.md` |
+| `public/staff.html` | `src/templates/pages/staff.mjs` | `data/pages/staff.json` | `data/staff.json`, `src/static/assets/staff/` |
+| `public/updates.html` | `src/templates/pages/updates.mjs` | `data/pages/updates.json` | `content/updates.json`, referenced Markdown bodies |
+| `public/404.html` | `src/templates/pages/not-found.mjs` | `data/pages/not-found.json` | — |
 
 To add an update, append an object such as `{ "id": "project-news", "title": "Project news", "date": "2026-11-20", "bodyFile": "updates/project-news.md" }` to `content/updates.json`, then create that Markdown file. Updates render on `/updates.html`; no article URLs are created. An empty array renders the existing empty state. The build uses markdown-it CommonMark with raw HTML disabled. Links must use supplied HTTPS destinations, explicit local `.html` paths, or anchors. Static images belong in page templates. Update the maintained page modification date when changing published content.
 
@@ -89,10 +106,10 @@ To add an update, append an object such as `{ "id": "project-news", "title": "Pr
 For every staff-related task, follow this procedure. Profile content comes from `data/staff.json`; supplied photos belong in `src/static/assets/staff/`. Profiles are generated as complete HTML, visible without JavaScript or browser data requests.
 
 1. Locate the person in the ordered top-level `members` array by `name` or stable `id`. Each member requires `id`, `name`, `roles`, `photo`, and `socials`. Use one record per person, even when they hold multiple roles. New IDs are based on names, such as `ahsan-mohammed`, and must be globally unique lowercase IDs using letters, numbers, and hyphens, starting with a letter. Keep the ID stable if a person's display name later changes.
-2. Supply a nonempty ordered `roles` array of nonempty strings. Titles are rendered directly from JSON as a smaller `<h3>` immediately under the person's `<h2>` name. One role appears alone, two are joined with `and`, and three or more use commas and a final `, and`. Current titles are Co-founder, Artist, Logistics, Sales, Accountant, and Developer; do not infer or invent roles. There are no role sections or empty-role headings.
+2. Supply a nonempty ordered `roles` array of nonempty strings. Titles are rendered directly from JSON as a smaller `<h3>` immediately under the person's `<h2>` name. One role appears alone, two are joined with `and`, and three or more use commas and a final `, and`. Preserve the supplied role strings in `data/staff.json`, including lead and specialist titles; do not infer or invent roles. There are no role sections or empty-role headings.
 3. Preserve roster size, roles, and ordering unless requested. To add a supplied person, append a new member object without replacing another profile or adding filler entries, then maintain co-founders first and Ahsan Mohammed last. Display order follows the JSON array exactly; it is never randomized at build time. To remove a person, remove only their object; remove photos only if requested and unused.
 4. Use only supplied names, links, and photos. `socials` is an ordered array of zero or more `{ "platform": "instagram", "url": "https://www.instagram.com/supplied-account/", "title": "Supplied member name on Instagram" }` objects. Every entry requires a supported platform, absolute HTTPS URL, and nonempty accessible title. The shared renderer escapes titles as icon image `alt` text, providing each link's accessible name. Staff links open in the same tab. Repeated platforms are supported and array order is preserved; legacy URL strings and unknown platforms fail validation. Use `socials: []` when no links are supplied; no filler icons or social container are rendered.
-5. Use one supplied photo per person, preferably an optimized square 600 by 600 WebP. Name it after the stable person ID, such as `ahsan-mohammed.webp`, and set `photo` to `/assets/staff/ahsan-mohammed.webp`. JPG, JPEG, PNG, WebP, and AVIF are supported, with letters, numbers, underscores, and hyphens in filenames. Never invent or download portraits. When no photo is supplied, set `photo` to `/assets/staff/no_pfp_available.jpg`, the shared default profile image; do not use `null`. Supplied images have descriptive alt text, explicit dimensions, square cropping, and lazy loading. Legacy role-number assets remain available, but supplied portraits use person-based filenames; the shared default image is the exception.
+5. Use one supplied photo per person, preferably an optimized square 600 by 600 WebP. Store it in `src/static/assets/staff/`, name it after the stable person ID, such as `ahsan-mohammed.webp`, and set `photo` to the browser URL `/assets/staff/ahsan-mohammed.webp` (without `src/static/` or `public/`). JPG, JPEG, PNG, WebP, and AVIF are supported, with letters, numbers, underscores, and hyphens in filenames. Never invent or download portraits. When no photo is supplied, set `photo` to `/assets/staff/no_pfp_available.jpg`, the shared default profile image; do not use `null`. Supplied images have descriptive alt text, explicit dimensions, square cropping, and lazy loading. Preserve existing supplied filenames during unrelated edits; use the stable ID for new photo filenames.
 6. Run `node scripts/build.mjs` before previewing or handing off a staff change. Never manually edit between `<!-- STAFF PROFILES START -->` and `<!-- STAFF PROFILES END -->` in `public/staff.html`. Maintain the heading in `data/pages/staff.json`, structure in `src/templates/pages/staff.mjs`, styles in `src/static/staff.css`, and metadata in `data/pages.json`. Shared layout comes from `src/templates/layout/`. Commit maintained sources and requested assets, never generated HTML.
 7. When public staff content changes, set the staff entry's `updated` date in `data/pages.json` to the content modification date, then rebuild the sitemap. Internal refactors that preserve public content do not require a date change.
 8. Review the diff and preview desktop, tablet, and mobile grids, subtitle wrapping, keyboard focus, the shared mobile menu, and profiles with JavaScript disabled. Preserve the shared announcement, navigation, footer, footer socials, and Staff navigation link. The build validates layout structure; visual checks remain separate.
@@ -109,8 +126,6 @@ Copyable member object (replace the example with a supplied person's details and
 }
 ```
 
-The one-time migration consolidated repeated role entries, combined each person's roles in their original order, and deduplicated social URLs while retaining the first supplied title. Future edits maintain each person directly; no runtime merging is performed.
-
 The build validates the complete roster, source files, and staged site before replacing generated output. Correct source data and rerun the build on failure:
 
 - **Malformed JSON or missing fields:** supply the required top-level `members` array and member fields. Roles must be a nonempty array of nonempty strings. Use double quotes, no comments, and no trailing commas.
@@ -122,7 +137,7 @@ The build validates the complete roster, source files, and staged site before re
 Run renderer/build regression checks after changing renderers or validation:
 
 ```sh
-node --test scripts/render-socials.test.mjs scripts/render-staff.test.mjs scripts/render-layout.test.mjs
+npm test
 ```
 
 ## Maintaining shared social links
