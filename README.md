@@ -16,6 +16,7 @@ The `public/` paths below are generated preview/output files, not editing locati
 - **Animals (`public/animals.html`)**: introductions to the 20 animals in the project plan. Some entries describe animal groups rather than individual species; the page does not provide a current conservation-status assessment.
 - **Updates (`public/updates.html`)**: an empty updates page displaying “No updates yet.” Add updates through `content/updates.json` and referenced Markdown bodies.
 - **Staff (`public/staff.html`)**: one card per person in a continuous grid, with names as headings and role subtitles generated from `data/staff.json`. Accessible from the shared Staff navigation link on every page at `/staff.html`. It uses normal public-page metadata and sitemap inclusion. Profiles are complete HTML and remain visible without JavaScript.
+- **Server error page (`public/500.html`)**: a message explaining that something went wrong on our side, with a homepage return link. This is a static page; automatic server-error handling requires hosting configuration.
 - **Error page (`public/404.html`)**: a simple page with a homepage return link. It also serves as the custom missing-page template on Cloudflare Pages.
 
 Every page must use the shared announcement banner, navigation header, footer banner, and footer social bar described below, including checkout and error pages. The shared sources live in `src/templates/layout/` and are assembled into every page by the build.
@@ -26,11 +27,11 @@ The retained garment illustrations are concepts, not final artwork or product ph
 
 ## Required layout for every page
 
-Every page, including checkout and 404, is assembled from the shared announcement, navigation header, footer banner, and footer socials. Edit `src/templates/layout/announcement.mjs`, `src/templates/layout/header.mjs`, and `src/templates/layout/footer.mjs` once; `src/templates/layout.mjs` assembles them. Never edit generated regions in `public/`. Preserve the generated include comments as diagnostic boundaries, and keep the organization-social placeholder inside the existing footer container. The comments retain their legacy `all-page-template/*.html` labels; those labels are not maintained source paths.
+Every page, including checkout, 404, and 500, is assembled from the shared announcement, navigation header, footer banner, and footer socials. Edit `src/templates/layout/announcement.mjs`, `src/templates/layout/header.mjs`, and `src/templates/layout/footer.mjs` once; `src/templates/layout.mjs` assembles them. Never edit generated regions in `public/`. Preserve the generated include comments as diagnostic boundaries, and keep the organization-social placeholder inside the existing footer container. The comments retain their legacy `all-page-template/*.html` labels; those labels are not maintained source paths.
 
 Use explicit `.html` filenames for internal links, with extensionless production canonical URLs. Keep page-specific notices inside `<main>`. Discord, Instagram, and TikTok stay in the footer in normal flow. The homepage alone retains floating socials and `socials.js` behavior; the build derives its accounts from the completed footer. Shared CSS and browser JavaScript live in `src/static/` and keep their existing public URLs.
 
-The explicit seven-page registry in `scripts/build.mjs` uses page renderers in `src/templates/pages/`. HTML structure and decorative markup belong in readable JavaScript template literals. JSON owns structured records and short copy; Markdown owns longer prose. Do not duplicate content as renderer fallbacks. Add pages deliberately through the registry and `data/pages.json`, rather than discovering HTML in output.
+The explicit eight-page registry in `scripts/build.mjs` uses page renderers in `src/templates/pages/`. HTML structure and decorative markup belong in readable JavaScript template literals. JSON owns structured records and short copy; Markdown owns longer prose. Do not duplicate content as renderer fallbacks. Add pages deliberately through the registry and `data/pages.json`, rather than discovering HTML in output.
 
 Run `node scripts/build.mjs` after every source edit. The build checks layout order, counts, navigation `aria-current`, footer socials, IDs, local destinations, and asset references. Check appearance and mobile interactions separately.
 
@@ -67,7 +68,7 @@ Internal page links use explicit `.html` filenames so navigation works with both
 | Path | Purpose |
 | --- | --- |
 | `data/site.json` | Production origin, shared site metadata, homepage structured data (`{origin}` URL placeholders) |
-| `data/pages.json` | All seven page paths, titles, descriptions, optional SEO metadata, canonical flags, sitemap eligibility, and maintained dates |
+| `data/pages.json` | All eight page paths, titles, descriptions, optional SEO metadata, canonical flags, sitemap eligibility, and maintained dates |
 | `data/pages/*.json` | Short page copy |
 | `data/animals.json`, `data/faqs.json` | Ordered animal cards and Markdown FAQ answers |
 | `data/staff.json`, `data/socials.json` | Ordered staff profiles and organization social accounts |
@@ -98,6 +99,7 @@ Page source names map to generated files as follows. All page metadata and maint
 | `public/staff.html` | `src/templates/pages/staff.mjs` | `data/pages/staff.json` | `data/staff.json`, `src/static/assets/staff/` |
 | `public/updates.html` | `src/templates/pages/updates.mjs` | `data/pages/updates.json` | `content/updates.json`, referenced Markdown bodies |
 | `public/404.html` | `src/templates/pages/not-found.mjs` | `data/pages/not-found.json` | — |
+| `public/500.html` | `src/templates/pages/server-error.mjs` | `data/pages/server-error.json` | — |
 
 To add an update, append an object such as `{ "id": "project-news", "title": "Project news", "date": "2026-11-20", "bodyFile": "updates/project-news.md" }` to `content/updates.json`, then create that Markdown file. Updates render on `/updates.html`; no article URLs are created. An empty array renders the existing empty state. The build uses markdown-it CommonMark with raw HTML disabled. Links must use supplied HTTPS destinations, explicit local `.html` paths, or anchors. Static images belong in page templates. Update the maintained page modification date when changing published content.
 
@@ -165,8 +167,8 @@ npm test
 `node scripts/build.mjs` is the single build entry point. It:
 
 1. Loads and validates JSON, Markdown, dates, page paths, social links, photos and source files.
-2. Renders the explicit seven-page registry and copies only `src/static/` into a fresh staging directory outside `public/`.
-3. Generates sitemap and robots files using the production origin in `data/site.json` and the maintained dates in `data/pages.json`. Dates do not change on rebuild. Checkout and 404 retain their noindex directives and stay out of the sitemap.
+2. Renders the explicit eight-page registry and copies only `src/static/` into a fresh staging directory outside `public/`.
+3. Generates sitemap and robots files using the production origin in `data/site.json` and the maintained dates in `data/pages.json`. Dates do not change on rebuild. Checkout, 404, and 500 retain their noindex directives and stay out of the sitemap.
 4. Validates all staged pages, IDs, layouts, local links and referenced files, then replaces `public/` and removes stale output. Validation failure exits nonzero and preserves previous output. A publication rename failure restores the previous output when possible; an unrecoverable backup stays in its staging directory for recovery.
 
 Builds never read content from `public/`. They publish no content JSON, Markdown, templates, backend code, dependencies, credentials, or dotfiles. Source/output paths are fixed and confined to the workspace; output symlinks and symlinked source trees are rejected. Stable ordering and UTF-8 output make repeated builds deterministic. Browser behavior and pages without JavaScript remain static HTML.

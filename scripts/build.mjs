@@ -16,6 +16,7 @@ import { render as checkout } from '../src/templates/pages/checkout.mjs';
 import { render as staff } from '../src/templates/pages/staff.mjs';
 import { render as updates } from '../src/templates/pages/updates.mjs';
 import { render as notFound } from '../src/templates/pages/not-found.mjs';
+import { render as serverError } from '../src/templates/pages/server-error.mjs';
 
 const registry = Object.freeze({
   home: { path: 'index.html', render: home },
@@ -24,7 +25,8 @@ const registry = Object.freeze({
   checkout: { path: 'checkout.html', render: checkout },
   staff: { path: 'staff.html', render: staff },
   updates: { path: 'updates.html', render: updates },
-  'not-found': { path: '404.html', render: notFound }
+  'not-found': { path: '404.html', render: notFound },
+  'server-error': { path: '500.html', render: serverError }
 });
 export function confined(root, target) {
   const rel = relative(root, target);
@@ -53,15 +55,15 @@ function validateManifest(pages, site) {
   const origin = new URL(site.origin);
   assert(origin.protocol === 'https:' && origin.origin === site.origin, 'Site origin must be an HTTPS origin without a trailing slash');
   requiredText(site.name, 'Site name');
-  assert(Array.isArray(pages) && pages.length === Object.keys(registry).length, 'Manifest must contain all seven pages');
+  assert(Array.isArray(pages) && pages.length === Object.keys(registry).length, 'Manifest must contain all registered pages');
   const seen = new Set();
   for (const page of pages) {
     assert(Object.hasOwn(registry, page.key) && registry[page.key].path === page.path, 'Unknown or unsafe page path');
     assert(!seen.has(page.key), 'Duplicate page'); seen.add(page.key);
     assert(page.url === (page.key === 'home' ? '/' : '/' + page.path.replace('.html', '')), 'Invalid canonical path');
     assert(typeof page.sitemap === 'boolean' && typeof page.canonical === 'boolean', 'Page flags must be boolean');
-    if (['checkout', 'not-found'].includes(page.key)) {
-      assert(!page.sitemap && !page.canonical && page.meta.robots?.includes('noindex'), 'Checkout and 404 must remain noindex and excluded from sitemap');
+    if (['checkout', 'not-found', 'server-error'].includes(page.key)) {
+      assert(!page.sitemap && !page.canonical && page.meta.robots?.includes('noindex'), 'Checkout and error pages must remain noindex and excluded from sitemap');
     }
     date(page.updated); requiredText(page.title, 'Page title');
     assert(page.meta && typeof page.meta === 'object' && !Array.isArray(page.meta), 'Page metadata must be an object');

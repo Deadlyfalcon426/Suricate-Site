@@ -31,8 +31,8 @@ test('clean checkout builds deterministically, removes stale output, copies byte
   assert.deepEqual(await hashes(join(f.directory, 'public')), output);
   for (const tree of Object.keys(sources)) assert.deepEqual(await hashes(join(f.directory, tree)), sources[tree]);
   const sitemap = await f.read('public/sitemap.xml');
-  assert(!sitemap.includes('/checkout') && !sitemap.includes('/404'));
-  assert.equal(Object.keys(output).filter(path => path.endsWith('.html')).length, 7);
+  assert(!sitemap.includes('/checkout') && !sitemap.includes('/404') && !sitemap.includes('/500'));
+  assert.equal(Object.keys(output).filter(path => path.endsWith('.html')).length, 8);
   assert(!Object.keys(output).some(path => /(?:\.json|\.md|\.mjs)$/.test(path)));
 });
 
@@ -50,6 +50,7 @@ test('malformed content and staged validation failures preserve all prior output
     ['data/pages.json', data => { data[0].updated = '2026-02-30'; return data; }, /date/],
     ['data/pages.json', data => { data[0].styles.push('/missing.css'); return data; }, /Missing local/],
     ['data/pages.json', data => { data[3].sitemap = true; return data; }, /noindex/],
+    ['data/pages.json', data => { data.find(page => page.key === 'server-error').sitemap = true; return data; }, /noindex/],
     ['data/pages.json', data => { data[0].styles.push('../style.css'); return data; }, /Unsafe resource/],
     ['data/faqs.json', data => { data[0].answer = '[oops](/missing.html)'; return data; }, /Missing local/],
     ['data/faqs.json', data => { data[0].answer = '[oops](javascript:alert)'; return data; }, /Unsafe Markdown/],

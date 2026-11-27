@@ -209,5 +209,31 @@
       }
     ],
     "icon": "/assets/logo.jpg"
+  },
+  {
+    "path": "500.html",
+    "key": "server-error",
+    "url": "/500",
+    "sitemap": false,
+    "canonical": false,
+    "updated": "2026-11-27",
+    "title": "500 | Server error | Project Suricate",
+    "meta": {
+      "viewport": "width=device-width, initial-scale=1",
+      "robots": "noindex",
+      "description": "Something went wrong on our side. Please try again later or return to the Project Suricate homepage."
+    },
+    "styles": [
+      "/pages.css",
+      "/header.css",
+      "/socials.css"
+    ],
+    "scripts": [
+      {
+        "src": "/header.js",
+        "location": "head"
+      }
+    ],
+    "icon": "/assets/logo.jpg"
   }
 ]
