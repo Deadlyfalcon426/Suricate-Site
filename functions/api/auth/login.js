@@ -4,7 +4,11 @@ export async function onRequestGet({ env }) {//so an async function will be give
     const redirectURL = env.DISCORD_REDIRECT_URL;
     //client secret is for later, in auth/callback.js
     //we save session secret for session cookie creation, in probably auth/callback.js
-
+    //test to see if its working
+    if (!clientId || !redirectURL) {
+        console.error("Missing Discord OAuth configuration");
+        return new Response("Missing OAuth configuration", {status: 500});
+    }
     // 2. Generate a random OAuth state value.
     const state = generateState();
     // 3. Construct the Discord authorization URL.
