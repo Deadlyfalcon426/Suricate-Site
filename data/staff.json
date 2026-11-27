@@ -2,6 +2,7 @@
   "members": [
     {
       "id": "kyle-y",
+      "UID": "1407819586577104922",
       "name": "Kyle Y",
       "roles": [
         "Co-founder",
@@ -23,6 +24,7 @@
     },
     {
       "id": "aamir-azmi",
+      "UID": "952216345683046501",
       "name": "Aamir Azmi",
       "roles": [
         "Co-founder",
@@ -33,6 +35,7 @@
     },
     {
       "id": "anagha-rangaswami",
+      "UID": "835699413020049418",
       "name": "Anagha Rangaswami",
       "roles": [
         "Artist",
@@ -50,6 +53,7 @@
     },
     {
       "id": "sharvascini-rengasami",
+      "UID": "1373481755583053888",
       "name": "Sharvascini Rengasami",
       "roles": [
         "Artist"
@@ -70,6 +74,7 @@
     },
     {
       "id": "kareem-l",
+      "UID": "1470607963634008222",
       "name": "Kareem L",
       "roles": [
         "Logistics",
@@ -87,6 +92,7 @@
     },
     {
       "id": "suvas-t",
+      "UID": "1039671965658652783",
       "name": "Suvas T",
       "roles": [
         "Sales Lead"
@@ -107,6 +113,7 @@
     },
     {
       "id": "manvith-malali",
+      "UID": "1314668402694033430",
       "name": "Manvith Malali",
       "roles": [
         "Lead Photographer"
@@ -122,6 +129,7 @@
     },
     {
       "id": "rayyan-z",
+      "UID": "982878947190640660",
       "name": "Rayyan Z",
       "roles": [
         "Sales"
@@ -131,6 +139,7 @@
     },
     {
       "id": "anirudh",
+      "UID": "522370623968641034",
       "name": "Anirudh Nandamuri",
       "roles": [
         "Sales",
@@ -147,6 +156,7 @@
     },
     {
       "id": "ahsan-mohammed",
+      "UID": "1046831934862532609",
       "name": "Ahsan Mohammed",
       "roles": [
         "Accountant",
