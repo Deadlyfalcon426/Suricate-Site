@@ -31,7 +31,10 @@ export async function onRequestGet({ env, request }) {
         return invalidAuthResponse("Failed to retrieve user info");
     }
     // 6. Verify staff authorization.
-    let isAuthorized = 
+    const staffID = verifyAndReturnID(staffUID);
+    if(!staffID){
+        return invalidAuthResponse("User is not part of staff list. If it should be otherwise, contact Ahsan Mohammed", 403);
+    }
     // 7. Generate a signed session cookie.
 
     // 8. Clear the temporary state cookie.
@@ -67,21 +70,13 @@ function isValidState(code, urlState, cookieState){
     return !!code && !!urlState && !!cookieState && cookieState===urlState;
 }
 
-function invalidAuthResponse(...args){
-    let msg;
-    if(args.length==0){
-        msg = "Invalid Authentication Request";
-    }else{
-        msg = args[0];
-    }
-    return new Response(
-              msg, {
-                status: 400, 
-                headers: {
-                    "Cache-Control": "no-store"
-                }
-            }
-        );
+function invalidAuthResponse(msg = "Invalid Authentication Request",status = 400){
+    return new Response(msg, {
+        status: status, 
+        headers: {
+            "Cache-Control": "no-store"
+        }
+    });
 }
 
 async function exchangeCodeForToken(clientId, clientSecret, redirectURL, code) {
@@ -132,8 +127,17 @@ async function getDiscordUser(accessToken) {
         if(!response.ok){
             throw new Error(`HTTP error! Status: ${response.status}`);
         }
-        return response;
+        const result = await response.json();
+        return result.id ?? null;
     } catch(error){
         return null;
+    }
+}
+
+function verifyAndReturnID(staffUID){
+    if(!staffIDandUIDs.has(staffUID)){
+        return null;
+    }else{
+        return staffIDandUIDs.get(staffUID);
     }
 }
