@@ -8,6 +8,10 @@ export async function onRequestGet({ env, request }) {
     const redirectURL = env.DISCORD_REDIRECT_URL;
     const clientSecret = env.DISCORD_CLIENT_SECRET;
     const sessionSecret = env.SESSION_SECRET;
+    if (!clientId || !redirectURL || !clientSecret || !sessionSecret) {
+        console.error("Missing Discord OAuth configuration");
+        return invalidAuthResponse("Authentication unavailable", 500);
+    }
     // 2. Extract authorization code and state.
     const url = new URL(request.url);
     const code = url.searchParams.get("code");
@@ -36,10 +40,11 @@ export async function onRequestGet({ env, request }) {
         return invalidAuthResponse("User is not part of staff list. If it should be otherwise, contact Ahsan Mohammed", 403);
     }
     // 7. Generate a signed session cookie.
-
+    const sessionCookie = await generateSessionCookie(staffID, sessionSecret);
     // 8. Clear the temporary state cookie.
-
+    const invalidCookieState = deleteCookieState();
     // 9. Redirect to the staff dashboard.
+    return generateFinalResponse(sessionCookie, invalidCookieState);
 }
 
 // Helper functions
@@ -140,4 +145,64 @@ function verifyAndReturnID(staffUID){
     }else{
         return staffIDandUIDs.get(staffUID);
     }
+}
+
+async function generateSessionCookie(staffID, sessionSecret) {
+    // 1. Construct the session payload.
+    const expiresAt = Date.now()+ 3600000;
+    const payload = {
+        staffId: staffID,
+        expiresAt: expiresAt
+    }
+    // 2. Serialize and encode the payload.
+    const serialized = JSON.stringify(payload);
+    const encoder = new TextEncoder();
+    const encodedPayload = base64UrlEncode(encoder.encode(serialized));
+    const bytes = encoder.encode(encodedPayload);
+    // 3. Import the secret as a cryptographic key.
+    const key = await crypto.subtle.importKey(
+        "raw",
+        encoder.encode(sessionSecret),
+        { name: "HMAC", hash: "SHA-256" },
+        false,
+        ["sign", "verify"]
+    );
+    // 4. Generate an HMAC signature.
+    const signature = await crypto.subtle.sign(
+        "HMAC",
+        key,
+        bytes
+    );
+    // 5. Encode the signature.
+    const signatureBytes = new Uint8Array(signature);//turn binary slop into numbers
+    const encodedSignature = base64UrlEncode(signatureBytes);//turn numbers into characters
+    // 6. Combine the payload and signature.
+    const token = encodedPayload+"."+encodedSignature;
+    // 7. Return the formatted cookie.
+    return `__Host-suricate_session=${token}; HttpOnly; Secure; SameSite=Lax; Max-Age=3600; Path=/`;
+}
+
+function base64UrlEncode(bytes) {
+    return btoa(String.fromCharCode(...bytes))
+        .replaceAll("+", "-")
+        .replaceAll("/", "_")
+        .replaceAll("=", "");
+}
+
+function deleteCookieState(){
+    return `oauth_state=; HttpOnly; Secure; SameSite=Lax; Max-Age=0; Path=/api/auth`;
+}
+
+function generateFinalResponse(sessionCookie, invalidCookieState){
+    const headers = new Headers();
+
+    headers.set("Location", "/staff/dashboard");
+    headers.set("Cache-Control", "no-store");
+    headers.append("Set-Cookie", invalidCookieState);
+    headers.append("Set-Cookie", sessionCookie);
+
+    return new Response(null,{
+        status:302,
+        headers: headers
+    });
 }
