@@ -14,7 +14,7 @@ export async function onRequestGet({ env }) {//so an async function will be give
     // 3. Construct the Discord authorization URL.
     const url = generateURL(clientId, redirectURL, state);
     // 4. Create a temporary state cookie.
-    const cookie = generateCookie(state);
+    const cookie = generateStateCookie(state);
     // 5. Return a redirect response to Discord.
     return createResponse(url, cookie);
 }
@@ -40,7 +40,7 @@ function generateURL(clientId, redirectURL, state){
     return url.toString();
 }
 
-function generateCookie(state){
+function generateStateCookie(state){
     return `oauth_state=${state}; HttpOnly; Secure; SameSite=Lax; Max-Age=600; Path=/api/auth`;
 }
 
