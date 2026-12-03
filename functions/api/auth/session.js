@@ -40,6 +40,7 @@ export async function onRequestGet({ env, request }) {
     }
     // 5. Decode and parse payload.
     const payloadJSON = extractJSON(payload);
+    if(!payloadJSON) return invalidAuthResponse("Unauthorized. faulty cookie, could not extract", 401);
     // 6. Validate session expiration.
     if(isExpired(payloadJSON)){
         return invalidAuthResponse("Unauthorized. Session expired, log in again", 401);

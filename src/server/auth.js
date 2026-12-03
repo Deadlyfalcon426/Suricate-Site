@@ -12,6 +12,12 @@ import {
 */
 
 /**
+ * @typedef {Object} SessionPayload
+ * @property {string} staffUID
+ * @property {number} expiresAt
+ */
+
+/**
  * Create an uncached authentication error response.
  * @param {string} [msg="Invalid Authentication Request"]
  * @param {number} [status=400]
@@ -181,38 +187,28 @@ export async function verifySignature(encodedPayload, signatureEncoded, sessionS
 /**
  * Decode a payload as a JSON object or array, or return null.
  * @param {string} encodedPayload
- * @returns {Object|Array<*>|null}
+ * @returns {SessionPayload|null}
  */
 export function extractJSON(encodedPayload){
     const textDecoder = new TextDecoder();
     const base64Payload = base64UrlDecode(encodedPayload);
     if(base64Payload === null) return null;
     const str = textDecoder.decode(base64Payload);
-    if(!isJsonString(str)){
+    try {
+        const parsed = JSON.parse(str);
+
+        if (!parsed || typeof parsed.staffUID !== "string" || !parsed.staffUID || !Number.isFinite(parsed.expiresAt)) {
+            return null;
+        }
+        return parsed;
+    } catch {
         return null;
     }
-    return JSON.parse(str);
 }
-
-/**
- * Check whether a string contains a non-null JSON object or array.
- * @param {*} str
- * @returns {boolean}
- */
-function isJsonString(str) {
-  if (typeof str !== 'string') return false;
-  try {
-    const parsed = JSON.parse(str);
-    return typeof parsed === 'object' && parsed !== null;
-  } catch (e) {
-    return false;
-  }
-}
-
 
 /**
  * Treat missing or invalid expiration timestamps as expired.
- * @param {{ expiresAt?: number }|null} payloadJSON
+ * @param {SessionPayload|null} payloadJSON
  * @returns {boolean}
  */
 export function isExpired(payloadJSON){
@@ -237,7 +233,7 @@ export function returnResponse(staffID){
             }
         });
     }
-    const member = staff[staffID];
+    const member = staff[/** @type {keyof typeof staff} */ (staffID)];
     return Response.json({
         authenticated: true,
         staffId: staffID,

@@ -33,6 +33,7 @@ export async function onRequestGet({ env, request }) {
         return invalidAuthResponse();
     }
     // 4. Exchange authorization code for access token.
+    if(!code) return invalidAuthResponse("Discord's fault i bet");
     const accessToken = await exchangeCodeForToken(clientId, clientSecret, redirectURL, code);
     if(!accessToken){
         return invalidAuthResponse("Discord authentication failed");
