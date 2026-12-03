@@ -7,7 +7,8 @@ import {
     generateSessionCookie,
     verifySignature,
     extractJSON,
-    isExpired
+    isExpired,
+    returnResponse
 } from "../../../src/server/auth.js";
 
 export async function onRequestGet({ env, request }) {
@@ -42,6 +43,7 @@ export async function onRequestGet({ env, request }) {
     const staffID = verifyUIDAndReturnID(payloadJSON.staffUID);
     // 8. Return authenticated staff information.
     //return id? idk maybe this one requires me to write infrastructure that this actually would allow access to
+    return returnResponse(staffUID);
 }
 
 // Helper functions

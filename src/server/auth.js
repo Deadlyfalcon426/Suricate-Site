@@ -59,7 +59,9 @@ export function base64UrlDecode(encoded){
     }
     const length = Math.ceil(encoded.length / 4) * 4;
     const replacementsUndone = encoded.replaceAll("-", "+").replaceAll("_", "/").padEnd(length, "=");
-    return Uint8Array(atob(replacementsUndone));
+    return Uint8Array.from(
+        atob(replacementsUndone),
+        char => char.charCodeAt(0));
 }
 
 export async function generateSessionCookie(staffUID, sessionSecret) {
@@ -109,22 +111,59 @@ export async function verifySignature(encodedPayload, signatureEncoded, sessionS
     const textEncoder = new TextEncoder();
     const payloadBytes = textEncoder.encode(encodedPayload);
     const signatureBytes = base64UrlDecode(signatureEncoded);
+    //import key
+    const key = await crypto.subtle.importKey(
+        "raw",
+        encoder.encode(sessionSecret),
+        { name: "HMAC", hash: "SHA-256" },
+        false,
+        ["sign", "verify"]
+    );
     // is signature valid?
     return await crypto.subtle.verify(
         "HMAC",
-        sessionSecret,
-        payloadBytes,
-        signature
+        key,
+        signatureBytes,
+        payloadBytes
     );
 }
 
 export function extractJSON(encodedPayload){
     const textDecoder = new TextDecoder();
-    return JSON.parse(textDecoder.decode(base64UrlDecode(encodedPayload)));
+    const str = textDecoder.decode(base64UrlDecode(encodedPayload));
+    if(!isJsonString(str)){
+        return null;
+    }
+    return JSON.parse(str);
+}
+
+function isJsonString(str) {
+  if (typeof str !== 'string') return false;
+  try {
+    const parsed = JSON.parse(str);
+    return typeof parsed === 'object' && parsed !== null;
+  } catch (e) {
+    return false;
+  }
 }
 
 
 export function isExpired(payloadJSON){
-    
+    if(){
+
+    }
 }
 
+export function returnResponse(staffUID){
+    //YOOOOO MAKE THE THING THAT THING THE JSON KEY THING
+    return Response.json({
+        authenticated: true,
+        staffId: staffID,
+        name: member.name,
+        roles: member.roles
+    }, {
+        headers: {
+            "Cache-Control": "no-store"
+        }
+    })
+}
