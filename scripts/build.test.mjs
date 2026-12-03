@@ -24,7 +24,9 @@ test('clean checkout builds deterministically, removes stale output, copies byte
   await f.build();
   const output = await hashes(join(f.directory, 'public'));
   const assets = await hashes(join(f.directory, 'src/static'));
-  for (const [path, hash] of Object.entries(assets)) if (!path.split('/').some(part => part.startsWith('.'))) assert.equal(output[path], hash, path);
+  assert(Object.hasOwn(assets, 'tsconfig.json'), 'Browser checking config exists in sources');
+  assert(!Object.hasOwn(output, 'tsconfig.json'), 'Browser checking config is not published');
+  for (const [path, hash] of Object.entries(assets)) if (path !== 'tsconfig.json' && !path.split('/').some(part => part.startsWith('.'))) assert.equal(output[path], hash, path);
   await f.write('public/stale.html', 'stale output');
   await f.write('public/index.html', 'edited generated content');
   await f.build();

@@ -172,7 +172,7 @@ export async function build(root = fileURLToPath(new URL('../', import.meta.url)
   const previous = confined(staging, join(staging, 'previous'));
   try {
 
-    await cp(staticPath, stagedSite, { recursive: true, errorOnExist: true, force: false, filter: path => !relative(staticPath, path).split(sep).some(part => part.startsWith('.')) });
+    await cp(staticPath, stagedSite, { recursive: true, errorOnExist: true, force: false, filter: path => relative(staticPath, path) !== 'tsconfig.json' && !relative(staticPath, path).split(sep).some(part => part.startsWith('.')) });
     for (const [path, html] of rendered) {
       assert(!(await exists(join(stagedSite, path))), 'Static asset collides with generated page');
       await writeFile(join(stagedSite, path), html, 'utf8');

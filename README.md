@@ -160,6 +160,36 @@ Supported platforms are `discord`, `github`, `instagram`, `linkedin`, `tiktok`, 
 
 Run `node scripts/build.mjs` and commit the maintained sources after changing either social data source, templates, or renderers. Validation finishes before the staged site replaces published output. Internal refactors that preserve public content retain sitemap modification dates. Preview desktop/mobile layout, keyboard focus, homepage floating visibility, and pages with JavaScript disabled separately from the automated regression checks.
 
+## JavaScript, JSDoc, and TypeScript
+
+JavaScript with JSDoc and TypeScript can coexist; existing files do not need to be renamed. Use the pinned Node 24 version and install the locked development tools with `npm ci` (or `npm.cmd ci` in restricted Windows PowerShell). No global TypeScript installation is needed.
+
+```sh
+npm run typecheck
+node scripts/build.mjs
+npm test
+```
+
+`npm run typecheck` checks all three environments and exits nonzero if any reports errors. It emits no JavaScript and runs separately from the site build and regression tests. Existing source diagnostics, including unfinished handlers, remain visible; installing the checker does not mean all existing source files already pass strict checking.
+
+| Configuration | Sources and runtime types |
+| --- | --- |
+| `tsconfig.json` | Build scripts, tests, and templates, with Node 24 types, NodeNext import rules, and shared strict options |
+| `src/static/tsconfig.json` | Browser assets, with DOM types; this configuration is excluded from published output |
+| `functions/tsconfig.json` | Pages Functions and `src/server/` helpers, with Cloudflare Workers types and bundler import rules |
+
+All configurations enable `allowJs`, `checkJs`, and `noEmit`, so JSDoc continues to supply types for JavaScript. Add new source directories to the appropriate configuration. Keep runtime-specific code in its corresponding directory; Node globals are not automatically available in browser or Cloudflare files.
+
+The small `src/server/tsconfig.json` extends the Functions configuration so editors discover the same Cloudflare types when a server helper is opened directly. TypeScript 6 is used for compatibility with VS Code's workspace TypeScript language service.
+
+Node 24 can run `.ts` files containing removable type syntax directly, for example `node scripts/example.ts`. Use explicit file extensions for relative imports, including `.ts` when importing an actual TypeScript file, and use `import type` for type-only imports. `erasableSyntaxOnly` rejects syntax requiring JavaScript generation, such as enums and constructor parameter properties. Node ignores `tsconfig.json` at runtime and does not check types; run `npm run typecheck` separately. Path aliases and TypeScript syntax transforms are not configured. Existing scripts and tests remain `.mjs`; the test command currently discovers `scripts/*.test.mjs`. See [Node TypeScript support](https://nodejs.org/docs/latest-v24.x/api/typescript.html).
+
+Cloudflare Pages supports `.ts` Functions without a dashboard toggle or a separate TypeScript compilation step in the static build. Runtime declarations are installed through `@cloudflare/workers-types`; new handlers can use the available `PagesFunction<Env>` type, with an `Env` interface describing their actual bindings. Types do not create bindings, supply secrets, or enable `nodejs_compat`. No Wrangler configuration or account settings are introduced by this setup. If deployment bindings or compatibility settings are later maintained locally, prefer [Wrangler-generated runtime and Env types](https://developers.cloudflare.com/pages/functions/typescript/) that match them.
+
+Browser scripts remain JavaScript. The static build copies assets unchanged and rejects `.ts` files in published output, so browser TypeScript needs a deliberate compilation step producing `.js` before it can be shipped. The current setup provides checking only.
+
+VS Code is configured to find the workspace TypeScript installation. Accept its workspace-version prompt, or run **TypeScript: Select TypeScript Version** and choose **Use Workspace Version** when editing a JS/TS file. The existing Live Server root remains `public/`; use a Pages-aware development server when testing Functions because Live Server only serves static assets.
+
 ## Build and hosting
 
 The deployed site is static; Node is used only at build time. `markdown-it` is the only direct build dependency. The lockfile is committed; use `npm ci` for local and CI setup. `.node-version` pins Node 24.22.0; the supported build major is Node 24.
