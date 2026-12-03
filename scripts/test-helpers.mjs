@@ -10,6 +10,11 @@ import { confined } from './build.mjs';
 
 const run = promisify(execFile);
 const root = fileURLToPath(new URL('../', import.meta.url));
+/**
+ * Copy maintained sources and dependencies into an isolated test workspace.
+ * @param {import("node:test").TestContext} t
+ * @returns {Promise<{ directory: string, read: function(string): Promise<string>, json: function(string): Promise<any>, write: function(string, *): Promise<void>, build: function(): Promise<Object> }>}
+ */
 export async function fixture(t) {
   const directory = await mkdtemp(join(tmpdir(), 'suricate-source-'));
   confined(tmpdir(), directory);
@@ -19,15 +24,40 @@ export async function fixture(t) {
   }
   return {
     directory,
+    /**
+     * Read a fixture file as UTF-8 text.
+     * @param {string} path
+     * @returns {Promise<string>}
+     */
     read: path => readFile(join(directory, path), 'utf8'),
+    /**
+     * Read and parse a fixture JSON file.
+     * @param {string} path
+     * @returns {Promise<any>}
+     */
     json: async path => JSON.parse(await readFile(join(directory, path), 'utf8')),
+    /**
+     * Write fixture text or JSON, creating parent directories as needed.
+     * @param {string} path
+     * @param {*} data
+     * @returns {Promise<void>}
+     */
     write: async (path, data) => {
       await mkdir(join(directory, path, '..'), { recursive: true });
       await writeFile(join(directory, path), typeof data === 'string' ? data : JSON.stringify(data));
     },
+    /**
+     * Run the build inside the fixture workspace.
+     * @returns {Promise<Object>}
+     */
     build: () => run(process.execPath, ['scripts/build.mjs'], { cwd: directory })
   };
 }
+/**
+ * Hash every file by relative path for output and source comparisons.
+ * @param {string} directory
+ * @returns {Promise<Object<string, string>>}
+ */
 export async function hashes(directory) {
   return Object.fromEntries(await Promise.all((await files(directory)).map(async path =>
     [path, createHash('sha256').update(await readFile(join(directory, path))).digest('hex')])));

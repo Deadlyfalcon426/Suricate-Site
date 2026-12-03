@@ -23,6 +23,11 @@ themeIcon.setAttribute('aria-hidden', 'true');
 themeIcon.style.cssText =
   'display:block;width:24px;height:24px;object-fit:contain;pointer-events:none';
 themeButton.append(themeIcon);
+/**
+ * Update the page theme, toggle icon, and theme-color metadata.
+ * @param {string} theme
+ * @returns {void}
+ */
 function applyTheme(theme) {
   themeRoot.dataset.theme = theme;
   const dark = theme === 'dark';
@@ -56,6 +61,11 @@ themeButton.addEventListener('click', () => {
   } catch {}
   applyTheme(chosenTheme);
 });
+/**
+ * Apply system theme changes when no stored theme is selected.
+ * @param {MediaQueryListEvent} event
+ * @returns {void}
+ */
 function syncSystemTheme(event) {
   if (!chosenTheme) applyTheme(event.matches ? 'dark' : 'light');
 }
@@ -83,6 +93,10 @@ for (const link of document.querySelectorAll('a[href]')) {
 }
 
 if (menu && navigation) {
+  /**
+   * Close mobile navigation and reset its expanded state.
+   * @returns {void}
+   */
   function closeMenu() {
     menu.setAttribute('aria-expanded', 'false');
     navigation.classList.remove('open');

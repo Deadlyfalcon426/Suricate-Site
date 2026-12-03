@@ -4,6 +4,11 @@ import { join } from 'node:path';
 import { rm } from 'node:fs/promises';
 import { renderStaff } from './render-staff.mjs';
 import { fixture, hashes } from './test-helpers.mjs';
+/**
+ * Create a social-link fixture with a supplied URL.
+ * @param {string} url
+ * @returns {{ platform: string, url: string, title: string }}
+ */
 const link = url => ({ platform: 'github', url, title: 'Supplied accessible label' });
 
 test('staff source rendering, ordered roles, escaping, photos and failed-build preservation', async t => {

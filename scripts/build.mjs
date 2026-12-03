@@ -26,29 +26,61 @@ const registry = Object.freeze({
   updates: { path: 'updates.html', render: updates },
   'not-found': { path: '404.html', render: notFound }
 });
+/**
+ * Return a target path only if it is strictly inside the workspace root.
+ * @param {string} root
+ * @param {string} target
+ * @returns {string}
+ */
 export function confined(root, target) {
   const rel = relative(root, target);
   assert(rel && !isAbsolute(rel) && rel !== '..' && !rel.startsWith('..' + sep), 'Unsafe workspace path: ' + target);
   return target;
 }
+/**
+ * Read filesystem metadata, returning null only when the path is missing.
+ * @param {string} path
+ * @returns {Promise<import("node:fs").Stats|null>}
+ */
 async function exists(path) {
   try { return await lstat(path); } catch (error) { if (error.code === 'ENOENT') return null; throw error; }
 }
 // Never follow symlinks or junctions out of maintained source trees.
+/**
+ * Validate a source tree recursively, rejecting symlinks and special files.
+ * @param {string} path
+ * @returns {Promise<void>}
+ */
 async function sourceTree(path) {
   const info = await lstat(path);
   assert(!info.isSymbolicLink(), 'Symlinked source: ' + path);
   if (info.isDirectory()) for (const entry of (await readdir(path)).sort()) await sourceTree(join(path, entry));
   else assert(info.isFile(), 'Source must be a regular file: ' + path);
 }
+/**
+ * Read JSON with a source-path error message on failure.
+ * @param {string} path
+ * @returns {Promise<any>}
+ */
 async function json(path) {
   try { return JSON.parse(await readFile(path, 'utf8')); }
   catch (error) { throw new Error('Cannot read valid JSON from ' + path + ': ' + error.message); }
 }
+/**
+ * Reject unsafe local asset paths.
+ * @param {*} value
+ * @returns {void}
+ */
 function localResource(value) {
   assert(typeof value === 'string' && /^\/?(?:[\w-]+\/)*[\w.-]+(?:\?[\w=-]+)?$/.test(value) &&
     !value.split('/').includes('..'), 'Unsafe resource path');
 }
+/**
+ * Validate page metadata, resource paths, and site origin before rendering.
+ * @param {Object[]} pages
+ * @param {Object} site
+ * @returns {void}
+ */
 function validateManifest(pages, site) {
   const origin = new URL(site.origin);
   assert(origin.protocol === 'https:' && origin.origin === site.origin, 'Site origin must be an HTTPS origin without a trailing slash');
@@ -84,9 +116,18 @@ function validateManifest(pages, site) {
   }
 }
 
+/**
+ * Generate and validate the site before replacing the published output.
+ * @param {string} [root] - Repository root; defaults to this script's parent directory.
+ * @returns {Promise<void>}
+ */
 export async function build(root = fileURLToPath(new URL('../', import.meta.url))) {
   root = await realpath(root);
   const output = confined(root, join(root, 'public'));
+  /**
+   * Reject an existing output path that is not a real directory.
+   * @returns {Promise<void>}
+   */
   const checkOutput = async () => {
     const info = await exists(output);
     assert(!info || (info.isDirectory() && !info.isSymbolicLink()), 'Output must be a real directory, never a symlink');

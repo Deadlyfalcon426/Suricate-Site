@@ -72,10 +72,19 @@ try {
   if (Array.isArray(v)) saved = v.filter(id => products.some(p => p.id === id));
 } catch (e) {}
 let filter = 'all';
+/**
+ * Render the retained SVG garment concept for a product.
+ * @param {typeof products[number]} p
+ * @returns {string}
+ */
 function illustration(p) {
   const hoodie = p.type === 'hoodie';
   return `<svg viewBox="0 0 300 320" role="img" aria-label="Illustrative ${p.name} concept"><path d="${hoodie ? 'M113 55 Q112 10 150 10 Q188 10 187 55 L211 63 258 111 228 153 210 138 215 295 85 295 90 138 72 153 42 111 89 63Z' : 'M113 43 Q150 65 187 43 L215 56 267 105 233 147 208 127 213 286 87 286 92 127 67 147 33 105 85 56Z'}" fill="${p.fabric}"/><path d="M113 43 Q150 80 187 43" fill="none" stroke="${p.ink}" stroke-opacity=".3" stroke-width="4"/>${hoodie ? `<path d="M116 54 Q150 18 184 54 M125 68L122 106 M175 68L178 106 M110 244Q150 228 190 244L192 271 108 271Z" fill="none" stroke="${p.ink}" stroke-opacity=".35" stroke-width="2"/>` : ''}<text x="150" y="112" fill="${p.ink}" font-family="Arial,sans-serif" font-size="12" font-weight="900" text-anchor="middle" letter-spacing="1.6">STAY WILD</text><circle cx="150" cy="165" r="39" fill="none" stroke="${p.ink}" stroke-width="1"/><text x="150" y="185" fill="${p.ink}" font-family="Georgia,serif" font-size="56" text-anchor="middle">${p.symbol}</text><text x="150" y="222" fill="${p.ink}" font-family="Arial,sans-serif" font-size="8" font-weight="700" text-anchor="middle" letter-spacing="1">${p.animal}</text><text x="150" y="236" fill="${p.ink}" font-family="Arial,sans-serif" font-size="5" text-anchor="middle" letter-spacing=".6">${p.sub}</text></svg>`;
 }
+/**
+ * Refresh the filtered concept cards, saved count, and saved list.
+ * @returns {void}
+ */
 function render() {
   document.querySelector('#products').innerHTML = products
     .filter(p => filter === 'all' || p.type === filter)
@@ -87,6 +96,10 @@ function render() {
   document.querySelector('#bag-count').textContent = saved.length;
   renderSaved();
 }
+/**
+ * Save favorites locally and notify when browser storage is unavailable.
+ * @returns {void}
+ */
 function persist() {
   try {
     localStorage.setItem('suricate-saved', JSON.stringify(saved));
@@ -95,6 +108,11 @@ function persist() {
   }
 }
 let timer;
+/**
+ * Show a temporary notification, replacing the previous dismissal timer.
+ * @param {string} text
+ * @returns {void}
+ */
 function notify(text) {
   const el = document.querySelector('#toast');
   el.textContent = text;
@@ -102,6 +120,10 @@ function notify(text) {
   clearTimeout(timer);
   timer = setTimeout(() => el.classList.remove('show'), 2800);
 }
+/**
+ * Refresh saved concepts and the clear-list button.
+ * @returns {void}
+ */
 function renderSaved() {
   const list = products.filter(p => saved.includes(p.id));
   document.querySelector('#saved-items').innerHTML = list.length

@@ -11,6 +11,12 @@ import {
 } from "../../../src/server/auth.js";
 */
 
+/**
+ * Create an uncached authentication error response.
+ * @param {string} [msg="Invalid Authentication Request"]
+ * @param {number} [status=400]
+ * @returns {Response}
+ */
 export function invalidAuthResponse(msg = "Invalid Authentication Request",status = 400){
     return new Response(msg, {
         status: status, 
@@ -20,6 +26,12 @@ export function invalidAuthResponse(msg = "Invalid Authentication Request",statu
     });
 }
 
+/**
+ * Read a cookie, returning null if it is missing or duplicated.
+ * @param {Request} request
+ * @param {string} cookieName
+ * @returns {string|null}
+ */
 export function getCookie(request, cookieName){
     const cookieArrayString = request.headers.get("Cookie");
     if (!cookieArrayString) return null;
@@ -38,12 +50,17 @@ export function getCookie(request, cookieName){
             
         }
     }
-    if(cookieFound){
+    if(cookieFound && typeof theChosenCookie === "string"){
         return theChosenCookie;
     }
     return null;
 }
 
+/**
+ * Encode bytes as unpadded URL-safe base64.
+ * @param {Uint8Array} bytes
+ * @returns {string}
+ */
 export function base64UrlEncode(bytes) {
     return btoa(String.fromCharCode(...bytes))
         .replaceAll("+", "-")
@@ -51,6 +68,11 @@ export function base64UrlEncode(bytes) {
         .replaceAll("=", "");
 }
 
+/**
+ * Decode URL-safe base64, returning null for invalid input.
+ * @param {unknown} encoded
+ * @returns {Uint8Array<ArrayBuffer>|null}
+ */
 export function base64UrlDecode(encoded){
     if (typeof encoded !== "string" || !/^[A-Za-z0-9_-]+$/.test(encoded)) return null;
     if (encoded.length % 4 === 1) return null;
@@ -64,6 +86,12 @@ export function base64UrlDecode(encoded){
     }
 }
 
+/**
+ * Create a signed session cookie that expires in one hour.
+ * @param {string} staffUID
+ * @param {string} sessionSecret
+ * @returns {Promise<string>}
+ */
 export async function generateSessionCookie(staffUID, sessionSecret) {
     // 1. Construct the session payload.
     const expiresAt=Date.now()+ 3600000;
@@ -99,6 +127,11 @@ export async function generateSessionCookie(staffUID, sessionSecret) {
     return `__Host-suricate_session=${token}; HttpOnly; Secure; SameSite=Lax; Max-Age=3600; Path=/`;
 }
 
+/**
+ * Find the staff ID for a Discord UID, or return null.
+ * @param {*} staffUID
+ * @returns {string|null}
+ */
 export function verifyUIDAndReturnID(staffUID) {
     if (typeof staffUID !== "string" || !staffUID) return null;
 
@@ -109,6 +142,10 @@ export function verifyUIDAndReturnID(staffUID) {
     return null;
 }
 
+/**
+ * Return a cookie header that clears the staff session.
+ * @returns {string}
+ */
 export function deleteSessionCookie() {
     return "__Host-suricate_session=; HttpOnly; Secure; SameSite=Lax; Max-Age=0; Path=/";
 }
@@ -141,6 +178,11 @@ export async function verifySignature(encodedPayload, signatureEncoded, sessionS
     );
 }
 
+/**
+ * Decode a payload as a JSON object or array, or return null.
+ * @param {string} encodedPayload
+ * @returns {Object|Array<*>|null}
+ */
 export function extractJSON(encodedPayload){
     const textDecoder = new TextDecoder();
     const base64Payload = base64UrlDecode(encodedPayload);
@@ -152,6 +194,11 @@ export function extractJSON(encodedPayload){
     return JSON.parse(str);
 }
 
+/**
+ * Check whether a string contains a non-null JSON object or array.
+ * @param {*} str
+ * @returns {boolean}
+ */
 function isJsonString(str) {
   if (typeof str !== 'string') return false;
   try {
@@ -163,12 +210,22 @@ function isJsonString(str) {
 }
 
 
+/**
+ * Treat missing or invalid expiration timestamps as expired.
+ * @param {{ expiresAt?: number }|null} payloadJSON
+ * @returns {boolean}
+ */
 export function isExpired(payloadJSON){
-    if (!payloadJSON || !Number.isFinite(payloadJSON.expiresAt)) return true;
+    if (!payloadJSON || !payloadJSON.expiresAt|| !Number.isFinite(payloadJSON.expiresAt)) return true;
 
     return Date.now() >= payloadJSON.expiresAt;
 }
 
+/**
+ * Return current staff details, or a forbidden response for an unknown ID.
+ * @param {string} staffID
+ * @returns {Response}
+ */
 export function returnResponse(staffID){
     if(!Object.hasOwn(staff, staffID)){
         return Response.json({

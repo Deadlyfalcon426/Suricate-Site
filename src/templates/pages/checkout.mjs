@@ -1,6 +1,13 @@
 import { escapeHtml as e } from '../../../scripts/render-socials.mjs';
 import { markdown, markdownInline } from '../../../scripts/render-content.mjs';
 
+/**
+ * Render the checkout page main content.
+ * @param {Object} options
+ * @param {Object<string, string>} options.copy
+ * @param {Object<string, string>} options.prose
+ * @returns {string}
+ */
 export function render({ copy, prose }) {
   return `<main>
       <p class="eyebrow">${e(copy.stripe_sandbox)}</p>

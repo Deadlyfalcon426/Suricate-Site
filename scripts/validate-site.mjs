@@ -2,6 +2,12 @@ import assert from 'node:assert/strict';
 import { readFile, readdir, lstat } from 'node:fs/promises';
 import { join } from 'node:path';
 
+/**
+ * List sorted relative file paths recursively, rejecting symlinks.
+ * @param {string} directory
+ * @param {string} [prefix=""]
+ * @returns {Promise<string[]>}
+ */
 export async function files(directory, prefix = '') {
   const result = [];
   for (const name of (await readdir(directory)).sort()) {
@@ -13,6 +19,12 @@ export async function files(directory, prefix = '') {
   }
   return result;
 }
+/**
+ * Validate staged pages, IDs, local links, and published asset boundaries.
+ * @param {string} directory
+ * @param {Array<{ path: string, key: string }>} pages
+ * @returns {Promise<void>}
+ */
 export async function validateSite(directory, pages) {
   const paths = await files(directory);
   const pathSet = new Set(paths);

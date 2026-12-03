@@ -5,6 +5,11 @@ import {
     generateSessionCookie
 } from "../../../src/server/auth.js";
 
+/**
+ * Complete Discord OAuth and issue a session cookie for authorized staff.
+ * @param {{ env: Object<string, string>, request: Request }} context
+ * @returns {Promise<Response>}
+ */
 export async function onRequestGet({ env, request }) {
     // 1. Retrieve necessary environment variables.
     const clientId = env.DISCORD_CLIENT_ID;
@@ -53,10 +58,25 @@ export async function onRequestGet({ env, request }) {
 // Helper functions
 
 
+/**
+ * Require an authorization code and matching, nonempty state values.
+ * @param {string|null} code
+ * @param {string|null} urlState
+ * @param {string|null} cookieState
+ * @returns {boolean}
+ */
 function isValidState(code, urlState, cookieState){
     return !!code && !!urlState && !!cookieState && cookieState===urlState;
 }
 
+/**
+ * Exchange an OAuth code for an access token, returning null on failure.
+ * @param {string} clientId
+ * @param {string} clientSecret
+ * @param {string} redirectURL
+ * @param {string} code
+ * @returns {Promise<string|null>}
+ */
 async function exchangeCodeForToken(clientId, clientSecret, redirectURL, code) {
     // Construct request body.
     const endpoint = "https://discord.com/api/oauth2/token";
@@ -89,6 +109,11 @@ async function exchangeCodeForToken(clientId, clientSecret, redirectURL, code) {
     }
 }
 
+/**
+ * Fetch the Discord user ID, returning null on failure.
+ * @param {string} accessToken
+ * @returns {Promise<string|null>}
+ */
 async function getDiscordUser(accessToken) {
     // Define endpoint.
     const endpoint = "https://discord.com/api/v10/users/@me";
@@ -112,10 +137,20 @@ async function getDiscordUser(accessToken) {
     }
 }
 
+/**
+ * Return a cookie header that clears the OAuth state.
+ * @returns {string}
+ */
 function deleteCookieState(){
     return `oauth_state=; HttpOnly; Secure; SameSite=Lax; Max-Age=0; Path=/api/auth`;
 }
 
+/**
+ * Redirect to the dashboard while setting session and state cookies.
+ * @param {string} sessionCookie
+ * @param {string} invalidCookieState
+ * @returns {Response}
+ */
 function generateFinalResponse(sessionCookie, invalidCookieState){
     const headers = new Headers();
 

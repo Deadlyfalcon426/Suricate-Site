@@ -4,9 +4,27 @@ import { createHash } from 'node:crypto';
 import { renderSocials } from './render-socials.mjs';
 
 export const layoutParts = ['announcement', 'header', 'footer'];
+/**
+ * Return the opening diagnostic include comment.
+ * @param {string} part
+ * @returns {string}
+ */
 export const layoutStart = part => `<!-- INCLUDE all-page-template/${part}.html START -->`;
+/**
+ * Return the closing diagnostic include comment.
+ * @param {string} part
+ * @returns {string}
+ */
 export const layoutEnd = part => `<!-- INCLUDE all-page-template/${part}.html END -->`;
 
+/**
+ * Load shared layout templates and render organization social links.
+ * @param {URL} [directory] - Defaults to the shared layout source directory.
+ * @param {Object} [options]
+ * @param {string|URL} [options.dataPath] - Defaults to organization social data.
+ * @param {string} [options.publicPath] - Asset root passed to the social renderer.
+ * @returns {Promise<Object<string, string>>}
+ */
 export async function loadLayoutTemplates(
   directory = new URL('../src/templates/layout/', import.meta.url),
   {
@@ -44,6 +62,13 @@ export async function loadLayoutTemplates(
   return templates;
 }
 
+/**
+ * Insert shared layout, mark current navigation, and validate page structure.
+ * @param {string} html
+ * @param {string} pagePath
+ * @param {Object<string, string>} templates
+ * @returns {string}
+ */
 export function renderLayout(html, pagePath, templates) {
   for (const part of layoutParts) {
     const start = layoutStart(part);
