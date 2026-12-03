@@ -1,7 +1,6 @@
 import {
     invalidAuthResponse,
     getCookie,
-    lookupStaffUIDs,
     verifyUIDAndReturnID,
     base64UrlEncode, //this one is a helper for below function, so might not need it
     generateSessionCookie,

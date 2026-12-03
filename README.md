@@ -70,7 +70,8 @@ Internal page links use explicit `.html` filenames so navigation works with both
 | `data/pages.json` | All seven page paths, titles, descriptions, optional SEO metadata, canonical flags, sitemap eligibility, and maintained dates |
 | `data/pages/*.json` | Short page copy |
 | `data/animals.json`, `data/faqs.json` | Ordered animal cards and Markdown FAQ answers |
-| `data/staff.json`, `data/socials.json` | Ordered staff profiles and organization social accounts |
+| `data/staff.json`, `data/staff-order.json` | Staff profiles keyed by stable ID and a separate display-order array |
+| `data/socials.json` | Ordered organization social accounts |
 | `content/home/`, `content/checkout/` | Longer Markdown prose grouped by recognizable section |
 | `content/updates.json`, `content/updates/*.md` | Ordered update metadata and Markdown bodies |
 | `src/templates/document.mjs`, `src/templates/layout.mjs` | Document/head and shared layout assembly |
@@ -95,7 +96,7 @@ Page source names map to generated files as follows. All page metadata and maint
 | `public/animals.html` | `src/templates/pages/animals.mjs` | `data/pages/animals.json` | `data/animals.json` |
 | `public/collection.html` | `src/templates/pages/collection.mjs` | `data/pages/collection.json` | — |
 | `public/checkout.html` | `src/templates/pages/checkout.mjs` | `data/pages/checkout.json` | `content/checkout/*.md` |
-| `public/staff.html` | `src/templates/pages/staff.mjs` | `data/pages/staff.json` | `data/staff.json`, `src/static/assets/staff/` |
+| `public/staff.html` | `src/templates/pages/staff.mjs` | `data/pages/staff.json` | `data/staff.json`, `data/staff-order.json`, `src/static/assets/staff/` |
 | `public/updates.html` | `src/templates/pages/updates.mjs` | `data/pages/updates.json` | `content/updates.json`, referenced Markdown bodies |
 | `public/404.html` | `src/templates/pages/not-found.mjs` | `data/pages/not-found.json` | — |
 
@@ -103,33 +104,40 @@ To add an update, append an object such as `{ "id": "project-news", "title": "Pr
 
 ## Maintaining staff profiles
 
-For every staff-related task, follow this procedure. Profile content comes from `data/staff.json`; supplied photos belong in `src/static/assets/staff/`. Profiles are generated as complete HTML, visible without JavaScript or browser data requests.
+For every staff-related task, follow this procedure. Profile content comes from `data/staff.json`, a top-level object keyed by stable staff ID. Display order comes only from `data/staff-order.json`, an array of those IDs; object key order has no effect on the page. Supplied photos belong in `src/static/assets/staff/`. Profiles are generated as complete HTML, visible without JavaScript or browser data requests.
 
-1. Locate the person in the ordered top-level `members` array by `name` or stable `id`. Each member requires `id`, `name`, `roles`, `photo`, and `socials`. Use one record per person, even when they hold multiple roles. New IDs are based on names, such as `ahsan-mohammed`, and must be globally unique lowercase IDs using letters, numbers, and hyphens, starting with a letter. Keep the ID stable if a person's display name later changes.
+1. Locate the person by their key in `data/staff.json`, for example `staff['kyle-y']`. Each value requires `name`, `roles`, `photo`, and `socials`; the object key is the ID, so do not add a redundant `id` field. Preserve other supplied data, including `UID` used by the server-side lookup. Use one record per person, even when they hold multiple roles. New IDs are based on names, such as `ahsan-mohammed`, and must be globally unique lowercase IDs using letters, numbers, and hyphens, starting with a letter. Keep the ID stable if a person's display name later changes.
 2. Supply a nonempty ordered `roles` array of nonempty strings. Titles are rendered directly from JSON as a smaller `<h3>` immediately under the person's `<h2>` name. One role appears alone, two are joined with `and`, and three or more use commas and a final `, and`. Preserve the supplied role strings in `data/staff.json`, including lead and specialist titles; do not infer or invent roles. There are no role sections or empty-role headings.
-3. Preserve roster size, roles, and ordering unless requested. To add a supplied person, append a new member object without replacing another profile or adding filler entries, then maintain co-founders first and Ahsan Mohammed last. Display order follows the JSON array exactly; it is never randomized at build time. To remove a person, remove only their object; remove photos only if requested and unused.
+3. Preserve roster size, roles, and ordering unless requested. To add a supplied person, add a new keyed record without replacing another profile or adding filler entries, and insert their ID into `data/staff-order.json`, keeping co-founders first and Ahsan Mohammed last. Each staff ID must appear exactly once in that array: missing, duplicate, and unknown IDs fail the build. Reorder cards by moving IDs in this array; it is never randomized at build time. To remove a person, remove their keyed record and their order entry; remove photos only if requested and unused.
 4. Use only supplied names, links, and photos. `socials` is an ordered array of zero or more `{ "platform": "instagram", "url": "https://www.instagram.com/supplied-account/", "title": "Supplied member name on Instagram" }` objects. Every entry requires a supported platform, absolute HTTPS URL, and nonempty accessible title. The shared renderer escapes titles as icon image `alt` text, providing each link's accessible name. Staff links open in the same tab. Repeated platforms are supported and array order is preserved; legacy URL strings and unknown platforms fail validation. Use `socials: []` when no links are supplied; no filler icons or social container are rendered.
 5. Use one supplied photo per person, preferably an optimized square 600 by 600 WebP. Store it in `src/static/assets/staff/`, name it after the stable person ID, such as `ahsan-mohammed.webp`, and set `photo` to the browser URL `/assets/staff/ahsan-mohammed.webp` (without `src/static/` or `public/`). JPG, JPEG, PNG, WebP, and AVIF are supported, with letters, numbers, underscores, and hyphens in filenames. Never invent or download portraits. When no photo is supplied, set `photo` to `/assets/staff/no_pfp_available.jpg`, the shared default profile image; do not use `null`. Supplied images have descriptive alt text, explicit dimensions, square cropping, and lazy loading. Preserve existing supplied filenames during unrelated edits; use the stable ID for new photo filenames.
 6. Run `node scripts/build.mjs` before previewing or handing off a staff change. Never manually edit between `<!-- STAFF PROFILES START -->` and `<!-- STAFF PROFILES END -->` in `public/staff.html`. Maintain the heading in `data/pages/staff.json`, structure in `src/templates/pages/staff.mjs`, styles in `src/static/staff.css`, and metadata in `data/pages.json`. Shared layout comes from `src/templates/layout/`. Commit maintained sources and requested assets, never generated HTML.
 7. When public staff content changes, set the staff entry's `updated` date in `data/pages.json` to the content modification date, then rebuild the sitemap. Internal refactors that preserve public content do not require a date change.
 8. Review the diff and preview desktop, tablet, and mobile grids, subtitle wrapping, keyboard focus, the shared mobile menu, and profiles with JavaScript disabled. Preserve the shared announcement, navigation, footer, footer socials, and Staff navigation link. The build validates layout structure; visual checks remain separate.
 
-Copyable member object (replace the example with a supplied person's details and actual roles):
+Example `data/staff.json` structure (replace the example with supplied details and actual roles; add the ID to `data/staff-order.json` as well):
 
 ```json
 {
-  "id": "person-name",
-  "name": "Supplied person name",
-  "roles": ["Artist"],
-  "photo": "/assets/staff/no_pfp_available.jpg",
-  "socials": []
+  "person-name": {
+    "name": "Supplied person name",
+    "roles": ["Artist"],
+    "photo": "/assets/staff/no_pfp_available.jpg",
+    "socials": []
+  }
 }
+```
+
+Example matching `data/staff-order.json`:
+
+```json
+["person-name"]
 ```
 
 The build validates the complete roster, source files, and staged site before replacing generated output. Correct source data and rerun the build on failure:
 
-- **Malformed JSON or missing fields:** supply the required top-level `members` array and member fields. Roles must be a nonempty array of nonempty strings. Use double quotes, no comments, and no trailing commas.
-- **Duplicate or invalid IDs:** keep IDs unique and stable. Assign a new ID only to a new person or to correct an accidental copy.
+- **Malformed JSON or missing fields:** supply a top-level object keyed by staff ID and the required member fields, plus the ID array in `data/staff-order.json`. Roles must be a nonempty array of nonempty strings. Use double quotes, no comments, and no trailing commas.
+- **Invalid IDs or order:** use unique, stable object keys and list each exactly once in `data/staff-order.json`. Remove duplicate or unknown order entries and add missing IDs. Assign a new ID only to a new person or to correct an accidental copy.
 - **Invalid social entries:** supply exactly `platform`, `url`, and `title` using supported platforms, supplied HTTPS URLs, and nonempty titles. Use an empty array for no links.
 - **Missing or invalid photos:** correct the path or restore the supplied asset. Files must exist within `src/static/assets/staff/`; symlinked source trees are rejected. When no photo is supplied, use `/assets/staff/no_pfp_available.jpg`.
 - **Template/layout errors:** correct the maintained renderers and preserve the generated diagnostic boundaries; do not hand-edit output.

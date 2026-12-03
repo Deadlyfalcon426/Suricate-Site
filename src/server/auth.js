@@ -3,7 +3,6 @@ import staff from "../../data/staff.json";
 import {
     invalidAuthResponse,
     getCookie,
-    lookupStaffUIDs,
     verifyUIDAndReturnID,
     base64UrlEncode, //this one is a helper for gen session cookie function, so might not need it
     base64UrlDecode,
@@ -32,15 +31,6 @@ export function getCookie(request, cookieName){
         }
     }
     return null;
-}
-
-export function lookupStaffUIDs(){
-    
-    const staffMap = new Map();
-    for(const member of staff.members){
-        staffMap.set(member.UID, member.id);
-    }
-    return staffMap;
 }
 
 export function base64UrlEncode(bytes) {
@@ -99,8 +89,14 @@ export async function generateSessionCookie(staffUID, sessionSecret) {
     return `__Host-suricate_session=${token}; HttpOnly; Secure; SameSite=Lax; Max-Age=3600; Path=/`;
 }
 
-export function verifyUIDAndReturnID(staffUID, staffMap = lookupStaffUIDs()) {
-    return staffMap.get(staffUID) ?? null;
+export function verifyUIDAndReturnID(staffUID) {
+    if (typeof staffUID !== "string" || !staffUID) return null;
+
+    for (const [staffId, member] of Object.entries(staff)) {
+        if (member.UID === staffUID) return staffId;
+    }
+
+    return null;
 }
 
 export function deleteSessionCookie() {

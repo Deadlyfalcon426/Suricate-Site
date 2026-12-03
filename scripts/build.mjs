@@ -102,7 +102,7 @@ export async function build(root = fileURLToPath(new URL('../', import.meta.url)
   });
   const animalData = await json(join(root, 'data/animals.json'));
   const faqs = await json(join(root, 'data/faqs.json'));
-  const profiles = await renderStaff({ dataPath: join(root, 'data/staff.json'), publicPath: staticPath });
+  const profiles = await renderStaff({ dataPath: join(root, 'data/staff.json'), orderPath: join(root, 'data/staff-order.json'), publicPath: staticPath });
   const updateData = await json(join(root, 'content/updates.json'));
   records(updateData, 'Updates');
   const renderedUpdates = [];
