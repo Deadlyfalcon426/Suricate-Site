@@ -1,0 +1,20 @@
+{
+    "compilerOptions": {
+        "checkJs": true,
+        "noUnusedLocals": true,
+        "noUnusedParameters": true,
+        "target": "ES2022",
+        "module": "ESNext",
+        "moduleResolution": "Bundler",
+        "resolveJsonModule": true,
+        "noImplicitAny": false
+    },
+    "include": [
+        "functions/**/*.js",
+        "src/server/**/*.js"
+    ],
+    "exclude": [
+        "node_modules",
+        "public"
+    ]
+}

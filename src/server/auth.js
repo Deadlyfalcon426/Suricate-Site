@@ -24,11 +24,22 @@ export function getCookie(request, cookieName){
     const cookieArrayString = request.headers.get("Cookie");
     if (!cookieArrayString) return null;
     const cookieArray = cookieArrayString.split(";");
+    let cookieFound = false;
+    let theChosenCookie;
     for(const cookie of cookieArray){
         const cookie2 = cookie.trim();
         if(cookie2.startsWith(cookieName+"=")){
-            return cookie2.slice(cookieName.length+1);
+            if(!cookieFound){
+                theChosenCookie = cookie2.slice(cookieName.length+1);
+                cookieFound = true;
+            } else{
+                return null;
+            }
+            
         }
+    }
+    if(cookieFound){
+        return theChosenCookie;
     }
     return null;
 }
@@ -41,17 +52,16 @@ export function base64UrlEncode(bytes) {
 }
 
 export function base64UrlDecode(encoded){
-    if(!encoded){
-        return null;
-    }
-    if (encoded.length % 4 === 1) {
-        return null;
-    }
+    if (typeof encoded !== "string" || !/^[A-Za-z0-9_-]+$/.test(encoded)) return null;
+    if (encoded.length % 4 === 1) return null;
+
     const length = Math.ceil(encoded.length / 4) * 4;
     const replacementsUndone = encoded.replaceAll("-", "+").replaceAll("_", "/").padEnd(length, "=");
-    return Uint8Array.from(
-        atob(replacementsUndone),
-        char => char.charCodeAt(0));
+    try{
+        return Uint8Array.from(atob(replacementsUndone), char => char.charCodeAt(0));
+    } catch {
+        return null;
+    }
 }
 
 export async function generateSessionCookie(staffUID, sessionSecret) {
@@ -103,14 +113,21 @@ export function deleteSessionCookie() {
     return "__Host-suricate_session=; HttpOnly; Secure; SameSite=Lax; Max-Age=0; Path=/";
 }
 
+/**
+ * @param {string} encodedPayload
+ * @param {string} signatureEncoded
+ * @param {string} sessionSecret
+ * @returns {Promise<boolean>}
+ */
 export async function verifySignature(encodedPayload, signatureEncoded, sessionSecret) {
     const textEncoder = new TextEncoder();
     const payloadBytes = textEncoder.encode(encodedPayload);
     const signatureBytes = base64UrlDecode(signatureEncoded);
+    if(!signatureBytes) return false;
     //import key
     const key = await crypto.subtle.importKey(
         "raw",
-        encoder.encode(sessionSecret),
+        textEncoder.encode(sessionSecret),
         { name: "HMAC", hash: "SHA-256" },
         false,
         ["sign", "verify"]
@@ -126,7 +143,9 @@ export async function verifySignature(encodedPayload, signatureEncoded, sessionS
 
 export function extractJSON(encodedPayload){
     const textDecoder = new TextDecoder();
-    const str = textDecoder.decode(base64UrlDecode(encodedPayload));
+    const base64Payload = base64UrlDecode(encodedPayload);
+    if(base64Payload === null) return null;
+    const str = textDecoder.decode(base64Payload);
     if(!isJsonString(str)){
         return null;
     }
@@ -145,13 +164,23 @@ function isJsonString(str) {
 
 
 export function isExpired(payloadJSON){
-    if(){
+    if (!payloadJSON || !Number.isFinite(payloadJSON.expiresAt)) return true;
 
-    }
+    return Date.now() >= payloadJSON.expiresAt;
 }
 
-export function returnResponse(staffUID){
-    //YOOOOO MAKE THE THING THAT THING THE JSON KEY THING
+export function returnResponse(staffID){
+    if(!Object.hasOwn(staff, staffID)){
+        return Response.json({
+            authenticated: false
+        }, {
+            status: 403,
+            headers: {
+                "Cache-Control": "no-store"
+            }
+        });
+    }
+    const member = staff[staffID];
     return Response.json({
         authenticated: true,
         staffId: staffID,

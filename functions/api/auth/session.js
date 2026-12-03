@@ -2,8 +2,6 @@ import {
     invalidAuthResponse,
     getCookie,
     verifyUIDAndReturnID,
-    base64UrlEncode, //this one is a helper for below function, so might not need it
-    generateSessionCookie,
     verifySignature,
     extractJSON,
     isExpired,
@@ -18,18 +16,21 @@ export async function onRequestGet({ env, request }) {
     // 2. Retrieve session cookie.
     //import our toys and verify them
     const sessionCookie = getCookie(request, "__Host-suricate_session");
-    if(!sessionCookie || !sessionSecret || sessionCookie===sessionSecret){
+    if(!sessionSecret){
         return invalidAuthResponse("Missing server config. try logging in again", 500);
+    }
+    if(!sessionCookie){
+        return invalidAuthResponse("No cookie. log in again i guess.", 401);
     }
     //start looking for our data
     const splitted = sessionCookie.split(".");
-    if(splitted.length !== 2){
-        return invalidAuthResponse("Illegal cookie", 401);
+    if (splitted.length !== 2 || !splitted[0] || !splitted[1]) {
+        return invalidAuthResponse("Illegal cookie. how did u even get that?", 401);
     }
     const payload = splitted[0];
     const signature = splitted[1];
     // 4. Verify cryptographic signature.
-    if(!( await verifySignature(payload, signature))){
+    if(!( await verifySignature(payload, signature, sessionSecret))){
         return invalidAuthResponse("Unauthorized. Could not verify session", 401);
     }
     // 5. Decode and parse payload.
@@ -42,7 +43,5 @@ export async function onRequestGet({ env, request }) {
     const staffID = verifyUIDAndReturnID(payloadJSON.staffUID);
     // 8. Return authenticated staff information.
     //return id? idk maybe this one requires me to write infrastructure that this actually would allow access to
-    return returnResponse(staffUID);
+    return returnResponse(staffID);
 }
-
-// Helper functions
