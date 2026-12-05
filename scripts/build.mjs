@@ -5,10 +5,10 @@ import assert from 'node:assert/strict';
 import { renderStaff } from './render-staff.mjs';
 import { loadLayoutTemplates } from './render-layout.mjs';
 import { date, markdown, records, requiredText } from './render-content.mjs';
-import { escapeHtml as e } from './render-socials.mjs';
 import { document } from '../src/templates/document.mjs';
 import { layout } from '../src/templates/layout.mjs';
 import { validateSite } from './validate-site.mjs';
+import { renderSitemap } from './render-sitemap.mjs';
 import { render as home } from '../src/templates/pages/home.mjs';
 import { render as animals } from '../src/templates/pages/animals.mjs';
 import { render as collection } from '../src/templates/pages/collection.mjs';
@@ -113,6 +113,7 @@ export async function build(root = fileURLToPath(new URL('../', import.meta.url)
     renderedUpdates.push({ ...update, body: await readFile(join(root, 'content', update.bodyFile), 'utf8') });
   }
   const rendered = new Map();
+  const mainByPage = new Map();
   for (const page of pages) {
     const copy = await json(join(root, 'data/pages', page.key + '.json'));
     assert(copy && typeof copy === 'object' && !Array.isArray(copy), 'Page copy must be an object');
@@ -125,6 +126,7 @@ export async function build(root = fileURLToPath(new URL('../', import.meta.url)
       markdown(prose[file.slice(0, -3)]);
     }
     const main = registry[page.key].render({ copy, prose, animals: animalData, faqs, profiles, updates: renderedUpdates });
+    mainByPage.set(page.path, main);
     rendered.set(page.path, document({ site, page, body: layout(main, page, templates) }));
   }
   // Only these fresh, confined directories are disposable.
@@ -138,8 +140,7 @@ export async function build(root = fileURLToPath(new URL('../', import.meta.url)
       assert(!(await exists(join(stagedSite, path))), 'Static asset collides with generated page');
       await writeFile(join(stagedSite, path), html, 'utf8');
     }
-    await writeFile(join(stagedSite, 'sitemap.xml'), '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
-      pages.filter(page => page.sitemap).map(page => `  <url><loc>${e(site.origin + page.url)}</loc><lastmod>${page.updated}</lastmod></url>`).join('\n') + '\n</urlset>\n');
+    await writeFile(join(stagedSite, 'sitemap.xml'), renderSitemap({ site, pages, mainByPage }));
     await writeFile(join(stagedSite, 'robots.txt'), 'User-agent: *\nAllow: /\n\nSitemap: ' + site.origin + '/sitemap.xml\n');
     await validateSite(stagedSite, pages);
     await checkOutput();

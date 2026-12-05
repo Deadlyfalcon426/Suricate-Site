@@ -32,6 +32,19 @@ test('clean checkout builds deterministically, removes stale output, copies byte
   for (const tree of Object.keys(sources)) assert.deepEqual(await hashes(join(f.directory, tree)), sources[tree]);
   const sitemap = await f.read('public/sitemap.xml');
   assert(!sitemap.includes('/checkout') && !sitemap.includes('/404') && !sitemap.includes('/500'));
+  assert(sitemap.includes('xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"'));
+  const entries = [...sitemap.matchAll(/<url>([\s\S]*?)<\/url>/g)].map(match => match[1]);
+  const pages = (await f.json('data/pages.json')).filter(page => page.sitemap);
+  assert.equal(entries.length, pages.length);
+  const staff = await f.json('data/staff.json');
+  for (const [index, page] of pages.entries()) {
+    assert(entries[index].includes(`<loc>https://projectsuricate.studio${page.url}</loc>`));
+    assert(entries[index].includes(`<lastmod>${page.updated}</lastmod>`));
+    const expected = page.key === 'home' ? ['/assets/logo.jpg'] : page.key === 'staff' ?
+      [...new Set(staff.members.map(member => member.photo))].filter(photo => !photo.endsWith('/no_pfp_available.jpg')) : [];
+    assert.deepEqual([...entries[index].matchAll(/<image:loc>(.*?)<\/image:loc>/g)].map(match => match[1]),
+      expected.map(photo => 'https://projectsuricate.studio' + photo));
+  }
   assert.equal(Object.keys(output).filter(path => path.endsWith('.html')).length, 8);
   assert(!Object.keys(output).some(path => /(?:\.json|\.md|\.mjs)$/.test(path)));
 });
@@ -86,6 +99,9 @@ test('updates remain on the existing page and production URL comes from site dat
   assert(!home.includes('https://projectsuricate.studio'));
   assert(home.includes('https://example.org/#organization'));
   assert((await f.read('public/robots.txt')).includes('https://example.org/sitemap.xml'));
+  const sitemap = await f.read('public/sitemap.xml');
+  assert(!sitemap.includes('https://projectsuricate.studio'));
+  assert(sitemap.includes('<image:loc>https://example.org/assets/logo.jpg</image:loc>'));
 });
 
 test('symlinked output is rejected without touching its target', async t => {

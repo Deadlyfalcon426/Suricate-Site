@@ -113,6 +113,8 @@ The build validates content, dates, social records, photos, layout, IDs, local l
 
 Node runs only at build time; `markdown-it` is the only direct build dependency. The build publishes rendered HTML, static assets, sitemap, and robots files, without source content, templates, dependencies, or backend code. Checkout and error pages remain noindex and excluded from the sitemap. Set the production origin once in `data/site.json` to regenerate canonical, social, structured-data, sitemap, and robots URLs.
 
+The sitemap includes image entries for local JPG/JPEG, PNG, WebP, AVIF, and GIF images in each listed page's rendered main content, including homepage artwork and staff portraits. Repeated image URLs appear once per page; shared header/footer images, social icons, and the missing-profile-photo placeholder are excluded. Image entries follow the rendered content automatically on rebuild. Page URLs and `lastmod` dates still come from `data/pages.json`; sitemap-only changes do not change the pages' maintained dates.
+
 Use these settings for the existing Cloudflare Pages project:
 
 | Setting | Value |
