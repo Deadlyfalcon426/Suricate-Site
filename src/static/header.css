@@ -1,8 +1,24 @@
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap');
 [hidden] { display: none !important; }
-header .header-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; max-width: 100%; }
-header .account-menu { position: relative; }
-header .account-toggle { width: 44px; height: 44px; border: 1px solid currentColor; border-radius: 50%; background: transparent; color: inherit; font-size: 28px; line-height: 1; }
+/* Keep checkout and account controls together when the header wraps. */
+header .header-actions { display: flex; flex-wrap: nowrap; align-items: center; gap: 8px; flex: 0 0 auto; max-width: 100%; }
+header .account-menu { display: flex; position: relative; flex: 0 0 auto; }
+header .account-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid #123b2c;
+  border-radius: 24px;
+  background: transparent;
+  color: #123b2c;
+  font-size: 28px;
+  line-height: 1;
+}
+header .account-toggle:hover { background: #dfe7d7; }
 header .account-options { position: absolute; right: 0; top: calc(100% + 8px); z-index: 30; width: min(240px, 85vw); padding: 12px; border: 1px solid #c8d1c4; border-radius: 12px; background: #f5f4ec; color: #123b2c; box-shadow: 0 8px 24px #123b2c22; }
 header .account-options a, header .account-options button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 10px 12px; border: 0; border-radius: 6px; background: transparent; color: inherit; font: inherit; font-size: 14px; text-align: left; }
 header .account-options a:hover, header .account-options button:hover { background: #dfe7d7; }
@@ -95,6 +111,11 @@ header nav a:hover {
 }
 
 header .bag-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  white-space: nowrap;
   background: none;
   border: 1px solid #123b2c;
   border-radius: 24px;
