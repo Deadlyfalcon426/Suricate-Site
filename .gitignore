@@ -46,4 +46,5 @@ Thumbs.db
 Desktop.ini
 
 /public/
+/.suricate-generated/
 /.suricate-build-*/

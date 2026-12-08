@@ -19,8 +19,17 @@ export async function fixture(t) {
   const directory = await mkdtemp(join(tmpdir(), 'suricate-source-'));
   confined(tmpdir(), directory);
   t.after(() => rm(directory, { recursive: true, force: true }));
-  for (const name of ['src', 'scripts', 'data', 'content', 'node_modules']) {
+  for (const name of ['src', 'scripts', 'data', 'content']) {
     await cp(join(root, name), join(directory, name), { recursive: true });
+  }
+  // Source-only builds need runtime dependencies, not Wrangler/browser binaries.
+  // Use the lockfile's dependency classification to keep fixtures small as dev
+  // tooling grows, without maintaining a second list of build dependencies.
+  const lock = JSON.parse(await readFile(join(root, 'package-lock.json'), 'utf8'));
+  for (const [path, info] of Object.entries(lock.packages)) {
+    if (path.startsWith('node_modules/') && !/** @type {{dev?: boolean}} */ (info).dev) {
+      await cp(join(root, path), join(directory, path), { recursive: true });
+    }
   }
   return {
     directory,

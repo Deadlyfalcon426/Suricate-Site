@@ -47,6 +47,14 @@ test('clean checkout builds deterministically, removes stale output, copies byte
   assert(team.includes(`rel="canonical" href="${origin}/team"`));
   assert(sitemap.includes(`<loc>${origin}/team</loc>`));
   assert(!sitemap.includes('/staff'));
+  const dashboardModule = await f.read('.suricate-generated/dashboard.js');
+  assert(dashboardModule.includes('Under development'));
+  assert(!Object.keys(output).some(path => path.includes('dashboard') && !/\.(css|js)$/.test(path)));
+  const roster = await f.json('data/staff.json');
+  for (const member of Object.values(roster)) {
+    if (member.UID) assert(!dashboardModule.includes(member.UID));
+    assert(!dashboardModule.includes(member.name));
+  }
   for (const path of Object.keys(output).filter(path => path.endsWith('.html'))) {
     const html = await f.read('public/' + path);
     const link = html.match(/<a\b[^>]*href="\/team\.html"[^>]*>Team<\/a>/g) || [];
@@ -75,11 +83,14 @@ test('malformed content and staged validation failures preserve all prior output
     ['data/animals.json', data => { data[0].name = ''; return data; }, /nonempty/],
     ['data/animals.json', data => { data[0].id = 'navigation'; return data; }, /Duplicate HTML ID/],
     ['data/pages.json', data => { data[0].path = '../index.html'; return data; }, /unsafe page/],
+    ['data/pages.json', data => { data.at(-1).sitemap = true; return data; }, /noindex/],
+    ['data/pages.json', data => { data.at(-1).delivery = 'static'; return data; }, /Function-served/],
     ['data/pages.json', data => { data[0].updated = '2026-02-30'; return data; }, /date/],
     ['data/pages.json', data => { data[0].styles.push('/missing.css'); return data; }, /Missing local/],
     ['data/pages.json', data => { data[3].sitemap = true; return data; }, /noindex/],
     ['data/pages.json', data => { data[0].styles.push('../style.css'); return data; }, /Unsafe resource/],
     ['data/faqs.json', data => { data[0].answer = '[oops](/missing.html)'; return data; }, /Missing local/],
+    ['data/faqs.json', data => { data[0].answer = '[oops](/api/private)'; return data; }, /Content links/],
     ['data/faqs.json', data => { data[0].answer = '[oops](javascript:alert)'; return data; }, /Unsafe Markdown/],
     ['content/updates.json', () => [{ id: 'test-update', title: 'News', date: '2026-11-20', bodyFile: '../secret.md' }], /Unsafe update/]
   ];

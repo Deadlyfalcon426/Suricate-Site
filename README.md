@@ -30,7 +30,7 @@ Every page, including checkout and 404, is assembled from the shared announcemen
 
 Use explicit `.html` filenames for internal links, with extensionless production canonical URLs. Keep page-specific notices inside `<main>`. Discord, Instagram, and TikTok stay in the footer in normal flow. The homepage alone retains floating socials and `socials.js` behavior; the build derives its accounts from the completed footer. Shared CSS and browser JavaScript live in `src/static/` and keep their existing public URLs.
 
-The explicit seven-page registry in `scripts/build.mjs` uses page renderers in `src/templates/pages/`. HTML structure and decorative markup belong in readable JavaScript template literals. JSON owns structured records and short copy; Markdown owns longer prose. Do not duplicate content as renderer fallbacks. Add pages deliberately through the registry and `data/pages.json`, rather than discovering HTML in output.
+The explicit page registry in `scripts/build.mjs` uses page renderers in `src/templates/pages/`. HTML structure and decorative markup belong in readable JavaScript template literals. JSON owns structured records and short copy; Markdown owns longer prose. Do not duplicate content as renderer fallbacks. Add pages deliberately through the registry and `data/pages.json`, rather than discovering HTML in output. Seven pages are static; the staff dashboard uses `delivery: "function"`, is excluded from public output and the sitemap, and remains noindex.
 
 Run `node scripts/build.mjs` after every source edit. The build checks layout order, counts, navigation `aria-current`, footer socials, IDs, local destinations, and asset references. Check appearance and mobile interactions separately.
 
@@ -69,7 +69,7 @@ The public Team page is available locally at `/team.html` and uses `/team` as it
 | Path | Purpose |
 | --- | --- |
 | `data/site.json` | Production origin, shared site metadata, homepage structured data (`{origin}` URL placeholders) |
-| `data/pages.json` | All seven page paths, titles, descriptions, optional SEO metadata, canonical flags, sitemap eligibility, and maintained dates |
+| `data/pages.json` | All page paths, titles, descriptions, optional SEO metadata, canonical flags, sitemap eligibility, and maintained dates |
 | `data/pages/*.json` | Short page copy |
 | `data/animals.json`, `data/faqs.json` | Ordered animal cards and Markdown FAQ answers |
 | `data/staff.json`, `data/staff-order.json` | Staff profiles keyed by stable ID and a separate display-order array |
@@ -86,6 +86,8 @@ The public Team page is available locally at `/team.html` and uses `/team` as it
 | `.vscode/settings.json` | Live Server's `/public` preview root |
 | `public/` | Disposable generated Cloudflare Pages output; ignored by Git |
 | `functions/api/auth/` | Discord login/callback, session inspection, and logout Pages Functions |
+| `functions/staff/dashboard/index.ts` | Private dashboard handler, importing build-generated HTML |
+| `.suricate-generated/dashboard.js` | Ignored server-only HTML module; rebuild before bundling Functions or typechecking |
 | `functions/staff/_middleware.ts` | Session/access checks for `/staff/*` resources |
 | `src/server/auth.js` | Shared server-only cookie, HMAC, session, and staff-authorization helpers |
 | `src/static/_routes.json`, `src/static/_redirects` | Cloudflare Function invocation rules and exact legacy Team redirects, copied into output |
@@ -212,6 +214,7 @@ The public site is generated from committed content. Staff authentication runs s
 | `GET /api/auth/callback` | `functions/api/auth/callback.js`: validates state, exchanges the code, checks the Discord UID, sets a session, and redirects with `302` to `/staff/dashboard` |
 | `GET /api/auth/session` | `functions/api/auth/session.js`: returns `{ authenticated: true, staffId, name, roles }` JSON for a valid, authorized session |
 | `POST /api/auth/logout` | `functions/api/auth/logout.ts`: checks Origin, expires the session cookie, and redirects with `303` to `/` |
+| `GET /staff/dashboard` | `functions/staff/dashboard/index.ts`: minimal private integration dashboard; protected by parent middleware |
 | `/staff/*` | `functions/staff/_middleware.ts`: checks the session for every request method before calling `context.next()` |
 | `/team.html` (canonical `/team`) | Public Team page; no authentication required |
 | `/staff`, `/staff.html` | Exact legacy public-page paths permanently redirected to `/team`; these are not portal entry points |
@@ -220,9 +223,9 @@ The public site is generated from committed content. Staff authentication runs s
 2. Callback requires all four bindings listed below. It requires a nonempty code and matching, nonempty query/cookie state values. The shared cookie reader rejects duplicate cookies with the requested name. This flow uses state and a client secret; PKCE is not implemented.
 3. The server posts form-encoded credentials, code, redirect URI, and `grant_type=authorization_code` to `https://discord.com/api/oauth2/token`, then calls `https://discord.com/api/v10/users/@me` with the returned bearer token. Non-OK responses, fetch errors, and JSON parse errors return authentication failures. Tokens are used during this callback only; they are not stored in cookies or persisted, and there is no token refresh flow.
 4. `verifyUIDAndReturnID` matches the Discord user ID by strict equality against a member's `UID` string in `data/staff.json` and returns that member's stable object key. An unknown UID receives `403`. Display names, role text, and Discord guild membership do not authorize access. The code does not check guild membership or implement role-specific permissions; every matched staff member has the same portal access.
-5. Success issues the session cookie, expires the temporary state cookie, and redirects to `/staff/dashboard`. That dashboard has no page or handler yet. Callback failures return plain text and do not clear the state cookie; it remains until its ten-minute browser expiry or a subsequent login replaces it.
+5. Success issues the session cookie, expires the temporary state cookie, and redirects to `/staff/dashboard`. Callback failures return plain text and do not clear the state cookie; it remains until its ten-minute browser expiry or a subsequent login replaces it.
 
-Auth handlers use `Cache-Control: no-store`, including explicit error responses. Missing required configuration returns `500`; invalid callback input and Discord exchange/user lookup failures normally return `400`. Session inspection returns plain-text `401` for missing, malformed, tampered, or expired sessions and `403` for a signed session whose UID is no longer authorized, rather than an `{ authenticated: false }` JSON contract for those failures.
+Auth handlers use `Cache-Control: no-store`, including explicit error responses except the login handler's missing-configuration error. Missing required configuration returns `500`; invalid callback input and Discord exchange/user lookup failures normally return `400`. Session inspection returns plain-text `401` for missing, malformed, tampered, or expired sessions and `403` for a signed session whose UID is no longer authorized, rather than an `{ authenticated: false }` JSON contract for those failures.
 
 ### Sessions and middleware
 
@@ -234,7 +237,7 @@ The middleware returns `401` or `403` directly; despite its inline redirect comm
 
 Function invocation is controlled separately by `src/static/_routes.json`: `include: ["/*"]` with exact exclusions for `/staff`, `/staff.html`, `/team`, and `/team.html`. Do not broaden those to `/staff/*`, which would bypass protection of portal resources. The public Team page and legacy redirects remain accessible without a session.
 
-Logout requires the request's `Origin` to equal both `https://projectsuricate.studio` and the request URL's origin. Missing Origin, local development origins, preview domains, and alternate hostnames receive `403`. It does not require an existing session or contact Discord. Expiring the browser cookie does not invalidate a copied token: it remains usable until expiry unless the UID is removed from the deployed roster or `SESSION_SECRET` changes. There is no per-session revocation store; secret rotation invalidates all existing sessions.
+Logout requires a present `Origin` equal to the request URL's origin. Same-origin POSTs work on production, preview, and local hosts; missing, opaque (`null`), and mismatched origins receive `403`. GET does not perform logout. It does not require an existing session or contact Discord. Expiring the browser cookie does not invalidate a copied token: it remains usable until expiry unless the UID is removed from the deployed roster or `SESSION_SECRET` changes. There is no per-session revocation store; secret rotation invalidates all existing sessions.
 
 ### Environment and runtime setup
 
@@ -247,9 +250,29 @@ Set these Cloudflare Pages runtime bindings for each deployment environment that
 | `DISCORD_CLIENT_SECRET` | Callback | Discord application's client secret; store as a secret |
 | `SESSION_SECRET` | Callback, session inspection, staff middleware | Strong randomly generated signing secret; store as a secret and keep consistent across session issuers/verifiers |
 
-Keep credentials in Cloudflare settings or ignored local `.dev.vars` files, never in committed data, templates, browser JS, or URLs. `.env*` and `.dev.vars*` are ignored except example/template filenames; no environment template, environment loader, Wrangler configuration/dependency, or Functions development npm script is supplied. `data/site.json` configures public build URLs only; it does not supply runtime OAuth bindings or the logout origin check.
+Keep credentials in Cloudflare settings or ignored local `.dev.vars` files, never in committed data, templates, browser JS, or URLs. `.env*` and `.dev.vars*` are ignored except example/template filenames; no environment template, environment loader, or Wrangler deployment configuration is supplied. Wrangler and Playwright are development dependencies; `npm run dev:pages` builds the site and starts a local HTTPS Pages runner. `data/site.json` configures public build URLs only; it does not supply runtime OAuth bindings or the logout origin check.
 
-To exercise the backend locally, build `public/` and use a separately installed Pages-aware runner such as Wrangler's `pages dev public` from the repository root, with local bindings. Register a matching callback URI in Discord and verify cookie behavior with the runner/browser: the auth cookies always require Secure and are not relaxed for development. Static Live Server/Python previews cannot verify this flow. Logout's production-origin restriction still applies. Check auth cookies, callbacks, middleware, public Team access, legacy redirects, and cache headers on an appropriately configured Cloudflare preview; account settings are not validated by the build.
+To exercise the backend locally, build `public/` and run `npm run dev:pages` from the repository root, with local bindings in an ignored `.dev.vars` file. Register a matching callback URI in Discord and verify cookie behavior with the runner/browser: the auth cookies always require Secure and are not relaxed for development. Static Live Server/Python previews cannot verify this flow. Check auth cookies, callbacks, middleware, public Team access, legacy redirects, and cache headers on an appropriately configured Cloudflare preview; account settings are not validated by the build.
+
+### Dashboard, menu, and integration testing
+
+The shared three-dot menu contains the existing theme toggle and session-dependent Login or Dashboard/Logout actions. Header and dashboard share one `/api/auth/session` request with same-origin credentials and caching disabled. The HttpOnly cookie is never read by browser JavaScript. Staff details appear only after a validated successful response and are inserted as text. Session errors clear identity and offer retry; `401`/`403` shows Login. Returning to a tab or restoring a page rechecks the session. Logout uses native POST forms and the endpoint's `303` redirect. The dashboard displays "Hi, [staffId]", name, ordered roles, and "Under development"; it requires JavaScript for identity display, but its logout form works without it.
+
+The dashboard's shared layout is built into an ignored server-only module, imported by the Function under `functions/staff/dashboard/`. Always run the build before Functions bundling or typechecking, including on a fresh checkout. The parent middleware blocks anonymous requests with `401` and unauthorized UIDs with `403`; there is no automatic login redirect. Successful dashboard HTML is `private, no-store` and noindex. Static Live Server previews support public layout/theme checks but cannot provide session status, login, or a private dashboard.
+
+Run:
+
+```sh
+node scripts/build.mjs
+npm test
+npm run typecheck
+npx playwright install chromium
+npm run test:integration
+```
+
+The integration command starts an isolated HTTPS Wrangler Pages process with an ephemeral signing secret. Tests sign sessions locally using the current roster; they do not need Discord credentials or add an authentication bypass. Do not point these tests at production. They cover denial of missing/invalid/expired/unauthorized sessions, cache and cookie headers, POST logout, public Team and legacy redirects, desktop/mobile menu behavior, theme persistence, focus, failed session requests, and restored-page refresh. Browser API mocks test rendering failures; separate requests exercise actual Functions authorization.
+
+For a live OAuth smoke test, configure all four runtime bindings and register that environment's exact callback URI in Discord. On its HTTPS origin, open the menu, choose Login, authenticate with an authorized Discord account, confirm dashboard identity and secure cookie flags, then Logout and verify another dashboard request is denied. Test a non-roster account receives `403`. Verify production/preview binding values and Discord behavior separately; automated tests do not validate external account settings.
 
 ### Security requirements and known limitations
 
@@ -257,10 +280,11 @@ Keep authentication and authorization on the server and reuse the shared verifie
 
 Current limitations and review concerns:
 
-- No staff dashboard, login/logout UI, browser session integration, editing APIs, GitHub write integration, or permission matrix is implemented. The editing proposal in [the Functions README](functions/README.md) remains future work.
+- The dashboard is for identity and integration testing only. No editing APIs, GitHub write integration, or permission matrix is implemented. The editing proposal in [the Functions README](functions/README.md) remains future work.
 - Discord response fields are read as `result.access_token ?? null` and `result.id ?? null` without explicit nonempty-string schema validation. UID lookup subsequently rejects non-string or empty IDs, but token response validation is incomplete.
-- Session logout is browser-local only, preview/local logout is blocked by the fixed origin check, and callback error paths retain temporary state as described above.
-- There are no dedicated auth/session/middleware tests or end-to-end OAuth tests. `npm test` covers static build/rendering and routing configuration assertions, not runtime access control. Type checking is not a security or integration test, and its aggregate command currently fails as described above.
+- Session logout is browser-local only, and callback error paths retain temporary state as described above.
+- `npm test` includes direct auth/session/middleware tests with mocked Discord responses. `npm run test:integration` exercises actual Pages routing, middleware, session inspection, logout, and browser UI with locally signed sessions. Live Discord OAuth still needs the manual smoke test above. Type checking is not a security or integration test; existing unrelated diagnostics remain.
+- Review of the current roster found 10 UID mappings, all nonempty strings with no duplicates; the regression suite checks this invariant. Login's missing-configuration response lacks `Cache-Control: no-store`, unlike its successful response; this pre-existing behavior is reported without changing the endpoint.
 
 ## Build and hosting
 
@@ -275,9 +299,9 @@ npm test
 `node scripts/build.mjs` is the single build entry point. It:
 
 1. Loads and validates JSON, Markdown, dates, page paths, social links, photos and source files.
-2. Renders the explicit seven-page registry and copies only `src/static/` into a fresh staging directory outside `public/`.
+2. Renders seven public pages and the private dashboard shell from the explicit registry, and copies only `src/static/` into a fresh staging directory outside `public/`.
 3. Generates sitemap and robots files using the production origin in `data/site.json` and the maintained dates in `data/pages.json`. Dates do not change on rebuild. Checkout and 404 retain their noindex directives and stay out of the sitemap.
-4. Validates all staged pages, IDs, layouts, local links and referenced files, then replaces `public/` and removes stale output. Validation failure exits nonzero and preserves previous output. A publication rename failure restores the previous output when possible; an unrecoverable backup stays in its staging directory for recovery.
+4. Validates all staged pages, IDs, layouts, local links and referenced files, then replaces `public/`, writes `.suricate-generated/dashboard.js` for Functions bundling, and removes stale output. The dashboard module contains only the anonymous shell, with no roster or identity, and is never copied to `public/`. Validation failure exits nonzero and preserves previous output. A publication rename failure restores the previous output when possible; an unrecoverable backup stays in its staging directory for recovery.
 
 Builds never read content from `public/`. They publish the root `_routes.json` deployment configuration, but no content JSON, Markdown, templates, backend code, dependencies, credentials, or dotfiles. Source/output paths are fixed and confined to the workspace; output symlinks and symlinked source trees are rejected. Stable ordering and UTF-8 output make repeated builds deterministic. Browser behavior and pages without JavaScript remain static HTML.
 
@@ -292,7 +316,7 @@ For the existing Cloudflare Pages project, retain:
 
 Keep dependency installation enabled in Cloudflare Pages so it installs `package-lock.json` dependencies before the build; no skip-install variable is needed. Confirm the pinned Node version and dependency-install step in the next Cloudflare preview build log. [Cloudflare build configuration](https://developers.cloudflare.com/pages/configuration/build-configuration/) documents the separate build-command and output-directory settings. Local source-only fixture tests exercise the same build but cannot verify account-side deployment settings. No hosting settings or production deployment are changed by this migration.
 
-Change the production origin once in `data/site.json` to regenerate canonical, social, structured-data, sitemap and robots URLs. The static build requires no credentials or remote content fetches. Pages deploys the root `functions/` separately from `public/`; auth requires runtime bindings and makes server-side Discord requests. See [Authentication and staff access](#authentication-and-staff-access) for configuration and the unfinished portal/editing functionality.
+Change the production origin once in `data/site.json` to regenerate canonical, social, structured-data, sitemap and robots URLs. The static build requires no credentials or remote content fetches. Pages deploys the root `functions/` separately from `public/`; auth requires runtime bindings and makes server-side Discord requests. See [Authentication and staff access](#authentication-and-staff-access) for configuration, dashboard testing, and remaining editing limitations.
 
 ## Content and launch status
 

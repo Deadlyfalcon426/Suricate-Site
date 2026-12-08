@@ -22,10 +22,11 @@ export async function files(directory, prefix = '') {
 /**
  * Validate staged pages, IDs, local links, and published asset boundaries.
  * @param {string} directory
- * @param {Array<{ path: string, key: string }>} pages
+ * @param {Array<{ path: string, key: string, delivery?: string }>} pages
+ * @param {Map<string, string>} [rendered]
  * @returns {Promise<void>}
  */
-export async function validateSite(directory, pages) {
+export async function validateSite(directory, pages, rendered = new Map()) {
   const paths = await files(directory);
   const pathSet = new Set(paths);
   for (const path of paths) {
@@ -35,8 +36,10 @@ export async function validateSite(directory, pages) {
   const idsByPage = new Map();
   const htmlByPage = new Map();
   for (const page of pages) {
-    assert(pathSet.has(page.path), 'Missing page: ' + page.path);
-    const html = await readFile(join(directory, page.path), 'utf8');
+    const privatePage = page.delivery === 'function';
+    assert(privatePage ? !pathSet.has(page.path) : pathSet.has(page.path), 'Missing page or private page leaked: ' + page.path);
+    const html = privatePage ? rendered.get(page.path) : await readFile(join(directory, page.path), 'utf8');
+    assert(typeof html === 'string', 'Missing rendered page: ' + page.path);
     htmlByPage.set(page.path, html);
     assert(!html.includes('undefined') && !html.includes('${'), 'Unresolved template in ' + page.path);
     const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map(match => match[1]);
@@ -46,12 +49,16 @@ export async function validateSite(directory, pages) {
     if (page.key === 'animals') assert((html.match(/class="card"/g) || []).length === 20, 'Expected 20 animals');
   }
   for (const [path, html] of htmlByPage) {
-    for (const [, raw] of html.matchAll(/\b(?:src|href)="([^"]+)"/g)) {
+    for (const [, raw] of html.matchAll(/\b(?:src|href|action)="([^"]+)"/g)) {
       const url = raw.replaceAll('&amp;', '&');
       if (/^https:\/\//i.test(url)) { assert(new URL(url).hostname, 'Invalid HTTPS link'); continue; }
       assert(!/^(?:[a-z]+:|\/\/)/i.test(url) && !/[\\\s]/.test(url), 'Unsafe local link: ' + url);
       const [pathname, hash] = url.split('#');
       const target = pathname.split('?')[0].replace(/^\//, '') || path;
+      if (['api/auth/login', 'api/auth/logout', 'staff/dashboard'].includes(target)) {
+        assert(url === '/' + target, 'Invalid Function destination: ' + url);
+        continue;
+      }
       assert(!target.split('/').includes('..') && pathSet.has(target), 'Missing local destination: ' + url);
       if (hash) assert(idsByPage.get(target)?.has(hash), 'Missing anchor: ' + url);
     }

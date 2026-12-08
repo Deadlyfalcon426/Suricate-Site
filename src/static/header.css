@@ -1,4 +1,17 @@
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+[hidden] { display: none !important; }
+header .header-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; max-width: 100%; }
+header .account-menu { position: relative; }
+header .account-toggle { width: 44px; height: 44px; border: 1px solid currentColor; border-radius: 50%; background: transparent; color: inherit; font-size: 28px; line-height: 1; }
+header .account-options { position: absolute; right: 0; top: calc(100% + 8px); z-index: 30; width: min(240px, 85vw); padding: 12px; border: 1px solid #c8d1c4; border-radius: 12px; background: #f5f4ec; color: #123b2c; box-shadow: 0 8px 24px #123b2c22; }
+header .account-options a, header .account-options button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 10px 12px; border: 0; border-radius: 6px; background: transparent; color: inherit; font: inherit; font-size: 14px; text-align: left; }
+header .account-options a:hover, header .account-options button:hover { background: #dfe7d7; }
+header .account-options form { margin: 0; }
+header .account-options p { margin: 8px 12px; font-size: 13px; line-height: 1.5; }
+header .account-options img { flex-shrink: 0; object-fit: contain; }
+html[data-theme=dark] header .account-options { background: #1c2c22; color: #e7eee4; border-color: #69836e; }
+html[data-theme=dark] header .account-options a:hover, html[data-theme=dark] header .account-options button:hover { background: #24382b; }
+@media(max-width:650px) { header .header-actions { margin-left: auto; } }
 .announcement {
   background: #123b2c;
   color: #f5f4ec;

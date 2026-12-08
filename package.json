@@ -5,7 +5,9 @@
   "scripts": {
     "build": "node scripts/build.mjs",
     "test": "node --test scripts/*.test.mjs",
-    "typecheck": "node scripts/typecheck.mjs"
+    "typecheck": "node scripts/typecheck.mjs",
+    "dev:pages": "node scripts/build.mjs && wrangler pages dev public --local-protocol https",
+    "test:integration": "node scripts/build.mjs && playwright test --config integration/playwright.config.mjs"
   },
   "engines": {
     "node": ">=24 <25"
@@ -15,8 +17,10 @@
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20261202.1",
+    "@playwright/test": "^1.65.2",
     "@types/markdown-it": "^14.2.0",
     "@types/node": "^24.19.4",
-    "typescript": "^6.0.3"
+    "typescript": "^6.0.3",
+    "wrangler": "^4.172.0"
   }
 }

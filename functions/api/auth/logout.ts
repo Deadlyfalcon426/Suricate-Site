@@ -8,7 +8,7 @@ export function onRequestPost({ request }: { request: Request }): Response {
     const requestOrigin = request.headers.get("Origin");
     const destinationOrigin = new URL(request.url).origin;
     // 2. Validate that the request came from our website.
-    if(requestOrigin!=="https://projectsuricate.studio" || requestOrigin!==destinationOrigin){
+    if(!requestOrigin || requestOrigin!==destinationOrigin){
         return invalidAuthResponse("", 403);
     }
     // 3. Generate the expired session cookie.
