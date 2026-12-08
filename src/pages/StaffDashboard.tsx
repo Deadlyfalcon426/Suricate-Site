@@ -6,9 +6,8 @@ export function StaffDashboard() {
   return (
     <main className="dashboard">
       <p className="eyebrow">STAFF</p>
-      <h1 data-staff-greeting="">{staff ? `Hi, ${staff.staffId}` : 'Staff dashboard'}</h1>
+      <h1 data-staff-greeting="">{staff ? `Hi, ${staff.name}` : 'Staff dashboard'}</h1>
       <div data-staff-identity="" hidden={!staff}>
-        <p data-staff-name="">{staff?.name ?? ''}</p>
         <ul data-staff-roles="" aria-label="Roles">
           {staff?.roles.map((role, index) => (
             <li key={index}>{role}</li>
