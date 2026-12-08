@@ -1,6 +1,6 @@
 # Project Suricate
 
-A responsive static website for a wildlife-inspired apparel project, built with HTML, CSS, and browser JavaScript.
+A responsive website for a wildlife-inspired apparel project, with generated HTML, CSS, and browser JavaScript plus Cloudflare Pages Functions for staff authentication.
 
 Site address: **https://projectsuricate.studio/**
 
@@ -60,7 +60,7 @@ Open **http://localhost:3000/**. On systems where Python is named `python3`, use
 
 Use a local server for previewing the complete site: some links and asset paths start with `/` and expect the site to be served from a web root.
 
-Internal page links use explicit `.html` filenames so navigation works with both Live Server and Python's basic server. For example, open **http://localhost:3000/collection.html**, **http://localhost:3000/animals.html**, or **http://localhost:3000/updates.html**. Canonical metadata keeps the production URLs without the extension. Neither static preview executes future Pages Functions.
+Internal page links use explicit `.html` filenames so navigation works with both Live Server and Python's basic server. For example, open **http://localhost:3000/collection.html**, **http://localhost:3000/animals.html**, or **http://localhost:3000/updates.html**. Canonical metadata keeps the production URLs without the extension. Neither static preview executes Pages Functions, protects staff routes, or handles authentication. See [Authentication and staff access](#authentication-and-staff-access) for runtime setup and limitations.
 
 The public Team page is available locally at `/team.html` and uses `/team` as its production canonical URL. Cloudflare permanently redirects the exact legacy paths `/staff` and `/staff.html` to `/team` through `src/static/_redirects`. The root `src/static/_routes.json` excludes only `/staff`, `/staff.html`, `/team`, and `/team.html` from Functions; `/staff/dashboard` and other staff subroutes retain Functions middleware. Basic local static servers do not process Cloudflare redirects. Verify anonymous Team access and both legacy redirects on a Cloudflare preview.
 
@@ -85,7 +85,11 @@ The public Team page is available locally at `/team.html` and uses `/team` as it
 | `package.json`, `package-lock.json`, `.node-version` | Build/test commands, locked dependencies and pinned Node version |
 | `.vscode/settings.json` | Live Server's `/public` preview root |
 | `public/` | Disposable generated Cloudflare Pages output; ignored by Git |
-| `functions/` | Reserved backend outside the published assets |
+| `functions/api/auth/` | Discord login/callback, session inspection, and logout Pages Functions |
+| `functions/staff/_middleware.ts` | Session/access checks for `/staff/*` resources |
+| `src/server/auth.js` | Shared server-only cookie, HMAC, session, and staff-authorization helpers |
+| `src/static/_routes.json`, `src/static/_redirects` | Cloudflare Function invocation rules and exact legacy Team redirects, copied into output |
+| `tsconfig.json`, `functions/tsconfig.json`, `src/static/tsconfig.json`, `src/server/tsconfig.json` | Runtime-specific JS/TS checking and server editor configuration |
 | `docs/archive/2026-11-05-project-status.html` | Retained historical article outside the published site |
 
 Edit maintained sources only. Never recover maintained content from generated output. `src/static/script.js` and `store-header.js` remain retained collection implementations; current pages do not load them. Supporting pages use `pages.css`, the homepage uses `style.css`, and staff styling is loaded last from `staff.css`. Asset URLs remain unchanged.
@@ -150,6 +154,8 @@ Run renderer/build regression checks after changing renderers or validation:
 npm test
 ```
 
+The optional `UID` field connects a profile to Discord authentication; see [Authentication and staff access](#authentication-and-staff-access). A public profile without a matching string UID cannot sign in. Changing UIDs changes access as well as profile data, so verify supplied Discord IDs before editing them.
+
 ## Maintaining shared social links
 
 **Tip:** Staff, footer, and homepage floating socials use one standardized link template from `scripts/render-socials.mjs`. Every anchor gets `.social-link` for shared sizing and icon styling in `src/static/socials.css`; container selectors handle spacing, hover, and focus appearance. Reuse this renderer when adding social links, then regenerate with `node scripts/build.mjs`.
@@ -172,7 +178,7 @@ node scripts/build.mjs
 npm test
 ```
 
-`npm run typecheck` checks all three environments and exits nonzero if any reports errors. It emits no JavaScript and runs separately from the site build and regression tests. Existing source diagnostics, including unfinished handlers, remain visible; installing the checker does not mean all existing source files already pass strict checking.
+`npm run typecheck` checks all three environments and exits nonzero if any reports errors. It emits no JavaScript and runs separately from the site build and regression tests. At this branch's current state, the Functions configuration passes, but the Node and browser configurations report existing errors, including broad JSDoc object types, unknown caught errors, nullable DOM access, and colliding globals in classic browser scripts. Installing the checker does not mean all existing source files pass strict checking.
 
 | Configuration | Sources and runtime types |
 | --- | --- |
@@ -181,6 +187,8 @@ npm test
 | `functions/tsconfig.json` | Pages Functions and `src/server/` helpers, with Cloudflare Workers types and bundler import rules |
 
 All configurations enable `allowJs`, `checkJs`, and `noEmit`, so JSDoc continues to supply types for JavaScript. Add new source directories to the appropriate configuration. Keep runtime-specific code in its corresponding directory; Node globals are not automatically available in browser or Cloudflare files.
+
+Shared options also enable `strict`, `noImplicitReturns`, `noUnusedLocals`, `noUnusedParameters`, `verbatimModuleSyntax`, consistent filename casing, JSON module resolution, and an ES2022 target. Describe JavaScript parameters and return values with JSDoc; use interfaces and type annotations in `.ts` files. Type declarations do not validate runtime input: cookies, OAuth responses, and environment bindings still need explicit checks.
 
 The small `src/server/tsconfig.json` extends the Functions configuration so editors discover the same Cloudflare types when a server helper is opened directly. TypeScript 6 is used for compatibility with VS Code's workspace TypeScript language service.
 
@@ -192,9 +200,71 @@ Browser scripts remain JavaScript. The static build copies assets unchanged and 
 
 VS Code is configured to find the workspace TypeScript installation. Accept its workspace-version prompt, or run **TypeScript: Select TypeScript Version** and choose **Use Workspace Version** when editing a JS/TS file. The existing Live Server root remains `public/`; use a Pages-aware development server when testing Functions because Live Server only serves static assets.
 
+## Authentication and staff access
+
+The public site is generated from committed content. Staff authentication runs separately in Cloudflare Pages Functions at the repository root; `src/server/auth.js` is shared server code and imports the committed `data/staff.json` roster. Neither directory is copied into static assets. There is no database, session store, client-side authentication library, or content-editing backend.
+
+### Routes and Discord OAuth2 flow
+
+| Method and path | Implementation and behavior |
+| --- | --- |
+| `GET /api/auth/login` | `functions/api/auth/login.js`: starts Discord OAuth2 with a temporary state cookie and a `302` redirect |
+| `GET /api/auth/callback` | `functions/api/auth/callback.js`: validates state, exchanges the code, checks the Discord UID, sets a session, and redirects with `302` to `/staff/dashboard` |
+| `GET /api/auth/session` | `functions/api/auth/session.js`: returns `{ authenticated: true, staffId, name, roles }` JSON for a valid, authorized session |
+| `POST /api/auth/logout` | `functions/api/auth/logout.ts`: checks Origin, expires the session cookie, and redirects with `303` to `/` |
+| `/staff/*` | `functions/staff/_middleware.ts`: checks the session for every request method before calling `context.next()` |
+| `/team.html` (canonical `/team`) | Public Team page; no authentication required |
+| `/staff`, `/staff.html` | Exact legacy public-page paths permanently redirected to `/team`; these are not portal entry points |
+
+1. Login requires `DISCORD_CLIENT_ID` and `DISCORD_REDIRECT_URL`. It generates 32 cryptographically random bytes as a 64-character hexadecimal state value and stores `oauth_state` with `HttpOnly; Secure; SameSite=Lax; Max-Age=600; Path=/api/auth`. The Discord authorization URL requests `response_type=code` and only the `identify` scope.
+2. Callback requires all four bindings listed below. It requires a nonempty code and matching, nonempty query/cookie state values. The shared cookie reader rejects duplicate cookies with the requested name. This flow uses state and a client secret; PKCE is not implemented.
+3. The server posts form-encoded credentials, code, redirect URI, and `grant_type=authorization_code` to `https://discord.com/api/oauth2/token`, then calls `https://discord.com/api/v10/users/@me` with the returned bearer token. Non-OK responses, fetch errors, and JSON parse errors return authentication failures. Tokens are used during this callback only; they are not stored in cookies or persisted, and there is no token refresh flow.
+4. `verifyUIDAndReturnID` matches the Discord user ID by strict equality against a member's `UID` string in `data/staff.json` and returns that member's stable object key. An unknown UID receives `403`. Display names, role text, and Discord guild membership do not authorize access. The code does not check guild membership or implement role-specific permissions; every matched staff member has the same portal access.
+5. Success issues the session cookie, expires the temporary state cookie, and redirects to `/staff/dashboard`. That dashboard has no page or handler yet. Callback failures return plain text and do not clear the state cookie; it remains until its ten-minute browser expiry or a subsequent login replaces it.
+
+Auth handlers use `Cache-Control: no-store`, including explicit error responses. Missing required configuration returns `500`; invalid callback input and Discord exchange/user lookup failures normally return `400`. Session inspection returns plain-text `401` for missing, malformed, tampered, or expired sessions and `403` for a signed session whose UID is no longer authorized, rather than an `{ authenticated: false }` JSON contract for those failures.
+
+### Sessions and middleware
+
+`__Host-suricate_session` contains `base64url(JSON payload).base64url(HMAC signature)`. The payload is `{ staffUID, expiresAt }`, with `expiresAt` in epoch milliseconds, one hour after issuance. Web Crypto HMAC-SHA-256 signs the encoded payload using `SESSION_SECRET`; verification uses `crypto.subtle.verify`. The payload is signed, not encrypted, and the token is a custom format rather than a JWT. The cookie uses `HttpOnly; Secure; SameSite=Lax; Max-Age=3600; Path=/` with no Domain attribute.
+
+`verifySession` rejects missing/duplicate cookies, malformed token components, invalid base64url/signatures, invalid payload fields, and expired timestamps. It verifies the signature before parsing JSON and rechecks UID membership against the bundled roster on every request. Roster changes take effect after redeployment, not through a live data lookup. There is no sliding expiry or renewal endpoint; sign in again after expiry.
+
+The middleware returns `401` or `403` directly; despite its inline redirect comment, it does not send anonymous users to login. Missing server configuration returns `500`. Authorized requests proceed with `context.next()`, and the returned response is copied with `Cache-Control: private, no-store`. The middleware does not attach a staff ID or roles to `context.data`. It covers `/staff/*`, not `/api/*`; any future private API must perform its own server-side session and permission checks.
+
+Function invocation is controlled separately by `src/static/_routes.json`: `include: ["/*"]` with exact exclusions for `/staff`, `/staff.html`, `/team`, and `/team.html`. Do not broaden those to `/staff/*`, which would bypass protection of portal resources. The public Team page and legacy redirects remain accessible without a session.
+
+Logout requires the request's `Origin` to equal both `https://projectsuricate.studio` and the request URL's origin. Missing Origin, local development origins, preview domains, and alternate hostnames receive `403`. It does not require an existing session or contact Discord. Expiring the browser cookie does not invalidate a copied token: it remains usable until expiry unless the UID is removed from the deployed roster or `SESSION_SECRET` changes. There is no per-session revocation store; secret rotation invalidates all existing sessions.
+
+### Environment and runtime setup
+
+Set these Cloudflare Pages runtime bindings for each deployment environment that needs auth. The static build does not read them and succeeds without them.
+
+| Binding | Required by | Value |
+| --- | --- | --- |
+| `DISCORD_CLIENT_ID` | Login, callback | Discord application client ID |
+| `DISCORD_REDIRECT_URL` | Login, callback | Absolute callback URL for that environment, such as `https://projectsuricate.studio/api/auth/callback`; register the identical URI in Discord |
+| `DISCORD_CLIENT_SECRET` | Callback | Discord application's client secret; store as a secret |
+| `SESSION_SECRET` | Callback, session inspection, staff middleware | Strong randomly generated signing secret; store as a secret and keep consistent across session issuers/verifiers |
+
+Keep credentials in Cloudflare settings or ignored local `.dev.vars` files, never in committed data, templates, browser JS, or URLs. `.env*` and `.dev.vars*` are ignored except example/template filenames; no environment template, environment loader, Wrangler configuration/dependency, or Functions development npm script is supplied. `data/site.json` configures public build URLs only; it does not supply runtime OAuth bindings or the logout origin check.
+
+To exercise the backend locally, build `public/` and use a separately installed Pages-aware runner such as Wrangler's `pages dev public` from the repository root, with local bindings. Register a matching callback URI in Discord and verify cookie behavior with the runner/browser: the auth cookies always require Secure and are not relaxed for development. Static Live Server/Python previews cannot verify this flow. Logout's production-origin restriction still applies. Check auth cookies, callbacks, middleware, public Team access, legacy redirects, and cache headers on an appropriately configured Cloudflare preview; account settings are not validated by the build.
+
+### Security requirements and known limitations
+
+Keep authentication and authorization on the server and reuse the shared verifier. Preserve OAuth state validation, HMAC verification before payload use, expiry checks, roster checks, cookie flags, and non-cacheable private responses. Treat `UID` as a supplied Discord identifier string, not a JavaScript number; keep mappings unique and review them as access-control changes. The staff renderer validates profile content and ordering but does not validate UID format or uniqueness; lookup returns the first matching UID in object iteration order. UID values are bundled with server code and are not rendered into public profile cards or copied as a public JSON file.
+
+Current limitations and review concerns:
+
+- No staff dashboard, login/logout UI, browser session integration, editing APIs, GitHub write integration, or permission matrix is implemented. The editing proposal in [the Functions README](functions/README.md) remains future work.
+- Discord response fields are read as `result.access_token ?? null` and `result.id ?? null` without explicit nonempty-string schema validation. UID lookup subsequently rejects non-string or empty IDs, but token response validation is incomplete.
+- Session logout is browser-local only, preview/local logout is blocked by the fixed origin check, and callback error paths retain temporary state as described above.
+- There are no dedicated auth/session/middleware tests or end-to-end OAuth tests. `npm test` covers static build/rendering and routing configuration assertions, not runtime access control. Type checking is not a security or integration test, and its aggregate command currently fails as described above.
+
 ## Build and hosting
 
-The deployed site is static; Node is used only at build time. `markdown-it` is the only direct build dependency. The lockfile is committed; use `npm ci` for local and CI setup. `.node-version` pins Node 24.22.0; the supported build major is Node 24.
+Public pages are static assets; staff authentication and middleware execute as Cloudflare Pages Functions. Node is used for local tooling and the static build, not as the deployed backend runtime. `markdown-it` is the only direct build dependency. The lockfile is committed; use `npm ci` for local and CI setup. `.node-version` pins Node 24.22.0; the supported build major is Node 24.
 
 ```sh
 npm ci
@@ -222,7 +292,7 @@ For the existing Cloudflare Pages project, retain:
 
 Keep dependency installation enabled in Cloudflare Pages so it installs `package-lock.json` dependencies before the build; no skip-install variable is needed. Confirm the pinned Node version and dependency-install step in the next Cloudflare preview build log. [Cloudflare build configuration](https://developers.cloudflare.com/pages/configuration/build-configuration/) documents the separate build-command and output-directory settings. Local source-only fixture tests exercise the same build but cannot verify account-side deployment settings. No hosting settings or production deployment are changed by this migration.
 
-Change the production origin once in `data/site.json` to regenerate canonical, social, structured-data, sitemap and robots URLs. No runtime credentials or remote content fetches are required. Authentication and editing APIs remain future work; see `functions/README.md`.
+Change the production origin once in `data/site.json` to regenerate canonical, social, structured-data, sitemap and robots URLs. The static build requires no credentials or remote content fetches. Pages deploys the root `functions/` separately from `public/`; auth requires runtime bindings and makes server-side Discord requests. See [Authentication and staff access](#authentication-and-staff-access) for configuration and the unfinished portal/editing functionality.
 
 ## Content and launch status
 
