@@ -29,13 +29,27 @@ test('clean checkout builds deterministically, removes stale output, copies byte
   for (const [path, hash] of Object.entries(assets)) if (path !== 'tsconfig.json' && !path.split('/').some(part => part.startsWith('.'))) assert.equal(output[path], hash, path);
   await f.write('public/stale.html', 'stale output');
   await f.write('public/staff.html', 'old public page');
+  await f.write('public/staff/dashboard/index.html', 'stale private dashboard');
   await f.write('public/index.html', 'edited generated content');
   await f.build();
   assert.deepEqual(await hashes(join(f.directory, 'public')), output);
   for (const tree of Object.keys(sources)) assert.deepEqual(await hashes(join(f.directory, tree)), sources[tree]);
   const sitemap = await f.read('public/sitemap.xml');
-  assert(!sitemap.includes('/checkout') && !sitemap.includes('/404'));
-  assert.equal(Object.keys(output).filter(path => path.endsWith('.html')).length, 7);
+  assert(!sitemap.includes('/checkout') && !sitemap.includes('/404') && !sitemap.includes('/500'));
+  assert(sitemap.includes('xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"'));
+  const entries = [...sitemap.matchAll(/<url>([\s\S]*?)<\/url>/g)].map(match => match[1]);
+  const pages = (await f.json('data/pages.json')).filter(/** @param {{sitemap: boolean}} page */ page => page.sitemap);
+  assert.equal(entries.length, pages.length);
+  const staff = await f.json('data/staff.json');
+  for (const [index, page] of pages.entries()) {
+    assert(entries[index].includes(`<loc>https://projectsuricate.studio${page.url}</loc>`));
+    assert(entries[index].includes(`<lastmod>${page.updated}</lastmod>`));
+    const expected = page.key === 'home' ? ['/assets/logo.jpg'] : page.key === 'team' ?
+      [...new Set((/** @type {string[]} */ (await f.json('data/staff-order.json'))).map(id => staff[id].photo))].filter(photo => !photo.endsWith('/no_pfp_available.jpg')) : [];
+    assert.deepEqual([...entries[index].matchAll(/<image:loc>(.*?)<\/image:loc>/g)].map(match => match[1]),
+      expected.map(photo => 'https://projectsuricate.studio' + photo));
+  }
+  assert.equal(Object.keys(output).filter(path => path.endsWith('.html')).length, 8);
   assert(!Object.keys(output).some(path => path !== '_routes.json' && /(?:\.json|\.md|\.mjs)$/.test(path)));
   assert(Object.hasOwn(output, 'team.html'));
   assert(!Object.hasOwn(output, 'staff.html'));
@@ -46,7 +60,7 @@ test('clean checkout builds deterministically, removes stale output, copies byte
   const { origin } = await f.json('data/site.json');
   assert(team.includes(`rel="canonical" href="${origin}/team"`));
   assert(sitemap.includes(`<loc>${origin}/team</loc>`));
-  assert(!sitemap.includes('/staff'));
+  assert(!entries.some(entry => /<loc>https:\/\/projectsuricate\.studio\/staff(?:[\/<])/.test(entry)));
   const dashboardModule = await f.read('.suricate-generated/dashboard.js');
   assert(dashboardModule.includes('Under development'));
   assert(!Object.keys(output).some(path => path.includes('dashboard') && !/\.(css|js)$/.test(path)));
@@ -76,6 +90,7 @@ test('malformed content and staged validation failures preserve all prior output
   const f = await fixture(t);
   await f.build();
   const baseline = await hashes(join(f.directory, 'public'));
+  /** @type {Array<[string, (data: any) => any, RegExp]>} */
   const cases = [
     ['data/animals.json', () => '{', /valid JSON/],
     ['data/animals.json', data => { data[1].id = data[0].id; return data; }, /duplicate ID/],
@@ -88,6 +103,10 @@ test('malformed content and staged validation failures preserve all prior output
     ['data/pages.json', data => { data[0].updated = '2026-02-30'; return data; }, /date/],
     ['data/pages.json', data => { data[0].styles.push('/missing.css'); return data; }, /Missing local/],
     ['data/pages.json', data => { data[3].sitemap = true; return data; }, /noindex/],
+    ['data/pages.json', /** @param {Array<{key: string, sitemap: boolean}>} data */ data => {
+      const page = data.find(page => page.key === 'server-error');
+      assert(page); page.sitemap = true; return data;
+    }, /noindex/],
     ['data/pages.json', data => { data[0].styles.push('../style.css'); return data; }, /Unsafe resource/],
     ['data/faqs.json', data => { data[0].answer = '[oops](/missing.html)'; return data; }, /Missing local/],
     ['data/faqs.json', data => { data[0].answer = '[oops](/api/private)'; return data; }, /Content links/],
@@ -127,6 +146,9 @@ test('updates remain on the existing page and production URL comes from site dat
   assert(!home.includes('https://projectsuricate.studio'));
   assert(home.includes('https://example.org/#organization'));
   assert((await f.read('public/robots.txt')).includes('https://example.org/sitemap.xml'));
+  const sitemap = await f.read('public/sitemap.xml');
+  assert(!sitemap.includes('https://projectsuricate.studio'));
+  assert(sitemap.includes('<image:loc>https://example.org/assets/logo.jpg</image:loc>'));
 });
 
 test('symlinked output is rejected without touching its target', async t => {

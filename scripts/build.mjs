@@ -5,10 +5,10 @@ import assert from 'node:assert/strict';
 import { renderStaff } from './render-staff.mjs';
 import { loadLayoutTemplates } from './render-layout.mjs';
 import { date, markdown, records, requiredText } from './render-content.mjs';
-import { escapeHtml as e } from './render-socials.mjs';
 import { document } from '../src/templates/document.mjs';
 import { layout } from '../src/templates/layout.mjs';
 import { validateSite } from './validate-site.mjs';
+import { renderSitemap } from './render-sitemap.mjs';
 import { render as home } from '../src/templates/pages/home.mjs';
 import { render as animals } from '../src/templates/pages/animals.mjs';
 import { render as collection } from '../src/templates/pages/collection.mjs';
@@ -17,6 +17,7 @@ import { render as team } from '../src/templates/pages/team.mjs';
 import { render as updates } from '../src/templates/pages/updates.mjs';
 import { render as notFound } from '../src/templates/pages/not-found.mjs';
 import { render as dashboard } from '../src/templates/pages/staff-dashboard.mjs';
+import { render as serverError } from '../src/templates/pages/server-error.mjs';
 
 const registry = Object.freeze({
   home: { path: 'index.html', render: home },
@@ -26,7 +27,8 @@ const registry = Object.freeze({
   team: { path: 'team.html', render: team },
   updates: { path: 'updates.html', render: updates },
   'not-found': { path: '404.html', render: notFound },
-  'staff-dashboard': { path: 'staff/dashboard', render: dashboard }
+  'staff-dashboard': { path: 'staff/dashboard', render: dashboard },
+  'server-error': { path: '500.html', render: serverError }
 });
 /**
  * Return a target path only if it is strictly inside the workspace root.
@@ -99,8 +101,8 @@ function validateManifest(pages, site) {
       'Only the staff dashboard is Function-served');
     assert(page.url === (page.key === 'home' ? '/' : '/' + page.path.replace('.html', '')), 'Invalid canonical path');
     assert(typeof page.sitemap === 'boolean' && typeof page.canonical === 'boolean', 'Page flags must be boolean');
-    if (['checkout', 'not-found', 'staff-dashboard'].includes(page.key)) {
-      assert(!page.sitemap && !page.canonical && typeof page.meta.robots === 'string' && page.meta.robots.includes('noindex'), 'Private dashboard, checkout and 404 must remain noindex and excluded from sitemap');
+    if (['checkout', 'not-found', 'server-error', 'staff-dashboard'].includes(page.key)) {
+      assert(!page.sitemap && !page.canonical && typeof page.meta.robots === 'string' && page.meta.robots.includes('noindex'), 'Private dashboard, checkout and error pages must remain noindex and excluded from sitemap');
     }
     date(page.updated); requiredText(page.title, 'Page title');
     assert(page.meta && typeof page.meta === 'object' && !Array.isArray(page.meta), 'Page metadata must be an object');
@@ -163,6 +165,7 @@ export async function build(root = fileURLToPath(new URL('../', import.meta.url)
     renderedUpdates.push({ ...update, body: await readFile(join(root, 'content', update.bodyFile), 'utf8') });
   }
   const rendered = new Map();
+  const mainByPage = new Map();
   for (const page of pages) {
     const copy = await json(join(root, 'data/pages', page.key + '.json'));
     assert(copy && typeof copy === 'object' && !Array.isArray(copy), 'Page copy must be an object');
@@ -176,6 +179,7 @@ export async function build(root = fileURLToPath(new URL('../', import.meta.url)
       markdown(prose[file.slice(0, -3)]);
     }
     const main = registry[/** @type {keyof typeof registry} */ (page.key)].render({ copy, prose, animals: animalData, faqs, profiles, updates: renderedUpdates });
+    mainByPage.set(page.path, main);
     rendered.set(page.path, document({ site, page, body: layout(main, page, templates) }));
   }
   // Only these fresh, confined directories are disposable.
@@ -190,8 +194,7 @@ export async function build(root = fileURLToPath(new URL('../', import.meta.url)
       assert(!(await exists(join(stagedSite, path))), 'Static asset collides with generated page');
       await writeFile(join(stagedSite, path), html, 'utf8');
     }
-    await writeFile(join(stagedSite, 'sitemap.xml'), '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
-      pages.filter(page => page.sitemap).map(page => `  <url><loc>${e(site.origin + page.url)}</loc><lastmod>${page.updated}</lastmod></url>`).join('\n') + '\n</urlset>\n');
+    await writeFile(join(stagedSite, 'sitemap.xml'), renderSitemap({ site, pages, mainByPage }));
     await writeFile(join(stagedSite, 'robots.txt'), 'User-agent: *\nAllow: /\n\nSitemap: ' + site.origin + '/sitemap.xml\n');
     await validateSite(stagedSite, pages, rendered);
     await mkdir(generated, { recursive: true });
@@ -219,6 +222,6 @@ export async function build(root = fileURLToPath(new URL('../', import.meta.url)
     // Retain the backup for recovery if restoring the previous output failed.
     if (!(await exists(previous))) await rm(staging, { recursive: true, force: true });
   }
-  console.log('Generated seven public pages, the private dashboard module, static assets, sitemap.xml and robots.txt.');
+  console.log('Generated eight public pages, the private dashboard module, static assets, sitemap.xml and robots.txt.');
 }
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) await build();

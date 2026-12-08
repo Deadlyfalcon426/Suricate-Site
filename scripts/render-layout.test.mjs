@@ -27,7 +27,7 @@ test('source-only build, shared templates, SEO, navigation and footer behavior',
     assert.equal((html.match(/<footer\b/g) || []).length, 1);
     assert(html.indexOf('</header>') < html.indexOf('<main'));
     assert(html.indexOf('</main>') < html.indexOf('<footer'));
-    if (['checkout', 'not-found'].includes(page.key)) assert.match(html, /name="robots" content="noindex/);
+    if (['checkout', 'not-found', 'server-error', 'staff-dashboard'].includes(page.key)) assert.match(html, /name="robots" content="noindex/);
     const footer = html.match(/<footer[\s\S]*?<\/footer>/)[0];
     assert.deepEqual([...footer.matchAll(/data-platform="([^"]+)"/g)].map(m => m[1]), ['discord','instagram','tiktok']);
     assert(footer.includes('target="_blank" rel="noopener noreferrer"'));

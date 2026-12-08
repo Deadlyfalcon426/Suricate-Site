@@ -88,7 +88,7 @@
     "sitemap": true,
     "canonical": true,
     "updated": "2026-12-08",
-    "title": "Clothing \u2014 Coming Soon | Project Suricate",
+    "title": "Clothing — Coming Soon | Project Suricate",
     "meta": {
       "viewport": "width=device-width,initial-scale=1",
       "theme-color": "#123b2c",
@@ -220,6 +220,36 @@
     "meta": {
       "viewport": "width=device-width, initial-scale=1",
       "robots": "noindex"
+    },
+    "styles": [
+      "/pages.css",
+      "/header.css",
+      "/socials.css"
+    ],
+    "scripts": [
+      {
+        "src": "/header.js?v=20261208",
+        "location": "head"
+      },
+      {
+        "src": "/session.js?v=20261208",
+        "location": "body"
+      }
+    ],
+    "icon": "/assets/logo.jpg"
+  },
+  {
+    "path": "500.html",
+    "key": "server-error",
+    "url": "/500",
+    "sitemap": false,
+    "canonical": false,
+    "updated": "2026-12-08",
+    "title": "500 | Server error | Project Suricate",
+    "meta": {
+      "viewport": "width=device-width, initial-scale=1",
+      "robots": "noindex",
+      "description": "Something went wrong on our side. Please try again later or return to the Project Suricate homepage."
     },
     "styles": [
       "/pages.css",

@@ -16,7 +16,9 @@ The `public/` paths below are generated preview/output files, not editing locati
 - **Animals (`public/animals.html`)**: introductions to the 20 animals in the project plan. Some entries describe animal groups rather than individual species; the page does not provide a current conservation-status assessment.
 - **Updates (`public/updates.html`)**: an empty updates page displaying “No updates yet.” Add updates through `content/updates.json` and referenced Markdown bodies.
 - **Team (`public/team.html`)**: one card per person in a continuous grid, with names as headings and role subtitles generated from `data/staff.json`. Accessible from the shared Team navigation link on every page at `/team.html`. It uses normal public-page metadata and sitemap inclusion. Profiles are complete HTML and remain visible without JavaScript.
-- **Error page (`public/404.html`)**: a simple page with a homepage return link. It also serves as the custom missing-page template on Cloudflare Pages.
+- **Not found page (`public/404.html`)**: a simple page with a homepage return link. It also serves as the custom missing-page template on Cloudflare Pages.
+
+- **Server error page (`public/500.html`)**: a noindex error page with a try-again notice and homepage link, using the shared layout.
 
 Every page must use the shared announcement banner, navigation header, footer banner, and footer social bar described below, including checkout and error pages. The shared sources live in `src/templates/layout/` and are assembled into every page by the build.
 
@@ -26,11 +28,11 @@ The retained garment illustrations are concepts, not final artwork or product ph
 
 ## Required layout for every page
 
-Every page, including checkout and 404, is assembled from the shared announcement, navigation header, footer banner, and footer socials. Edit `src/templates/layout/announcement.mjs`, `src/templates/layout/header.mjs`, and `src/templates/layout/footer.mjs` once; `src/templates/layout.mjs` assembles them. Never edit generated regions in `public/`. Preserve the generated include comments as diagnostic boundaries, and keep the organization-social placeholder inside the existing footer container. The comments retain their legacy `all-page-template/*.html` labels; those labels are not maintained source paths.
+Every page, including checkout, 404, and 500, is assembled from the shared announcement, navigation header, footer banner, and footer socials. Edit `src/templates/layout/announcement.mjs`, `src/templates/layout/header.mjs`, and `src/templates/layout/footer.mjs` once; `src/templates/layout.mjs` assembles them. Never edit generated regions in `public/`. Preserve the generated include comments as diagnostic boundaries, and keep the organization-social placeholder inside the existing footer container. The comments retain their legacy `all-page-template/*.html` labels; those labels are not maintained source paths.
 
 Use explicit `.html` filenames for internal links, with extensionless production canonical URLs. Keep page-specific notices inside `<main>`. Discord, Instagram, and TikTok stay in the footer in normal flow. The homepage alone retains floating socials and `socials.js` behavior; the build derives its accounts from the completed footer. Shared CSS and browser JavaScript live in `src/static/` and keep their existing public URLs.
 
-The explicit page registry in `scripts/build.mjs` uses page renderers in `src/templates/pages/`. HTML structure and decorative markup belong in readable JavaScript template literals. JSON owns structured records and short copy; Markdown owns longer prose. Do not duplicate content as renderer fallbacks. Add pages deliberately through the registry and `data/pages.json`, rather than discovering HTML in output. Seven pages are static; the staff dashboard uses `delivery: "function"`, is excluded from public output and the sitemap, and remains noindex.
+The `server-error` page key generates `500.html`; `home` generates `index.html` and `not-found` generates `404.html`. The explicit page registry in `scripts/build.mjs` uses page renderers in `src/templates/pages/`. HTML structure and decorative markup belong in readable JavaScript template literals. JSON owns structured records and short copy; Markdown owns longer prose. Do not duplicate content as renderer fallbacks. Add pages deliberately through the registry and `data/pages.json`, rather than discovering HTML in output. Eight pages are static; the staff dashboard uses `delivery: "function"`, is excluded from public output and the sitemap, and remains noindex.
 
 Run `node scripts/build.mjs` after every source edit. The build checks layout order, counts, navigation `aria-current`, footer socials, IDs, local destinations, and asset references. Check appearance and mobile interactions separately.
 
@@ -40,7 +42,7 @@ Use the pinned Node version in `.node-version` (Node 24), then run `npm ci` and 
 
 ### VS Code Live Server
 
-This is Ahsan's (Deadlyfalcon426) preferred version for local, human testing. It will open it up in your browser for simple viewing.
+This is Ahsan's (Deadlyfalcon426) preferred version for local, human testing. Install the [VS Code Live Server extension](https://marketplace.visualstudio.com/items?itemName=ritwickdey.LiveServer) to preview changes in a browser.
 
 Open the repository folder (`Suricate-Site`) in VS Code. The workspace setting in `.vscode/settings.json` sets `liveServer.settings.root` to `/public`, so Live Server serves the website instead of a listing of repository files.
 
@@ -299,9 +301,11 @@ npm test
 `node scripts/build.mjs` is the single build entry point. It:
 
 1. Loads and validates JSON, Markdown, dates, page paths, social links, photos and source files.
-2. Renders seven public pages and the private dashboard shell from the explicit registry, and copies only `src/static/` into a fresh staging directory outside `public/`.
-3. Generates sitemap and robots files using the production origin in `data/site.json` and the maintained dates in `data/pages.json`. Dates do not change on rebuild. Checkout and 404 retain their noindex directives and stay out of the sitemap.
+2. Renders eight public pages and the private dashboard shell from the explicit registry, and copies only `src/static/` into a fresh staging directory outside `public/`.
+3. Generates sitemap and robots files using the production origin in `data/site.json` and the maintained dates in `data/pages.json`. Dates do not change on rebuild. Checkout, 404, and 500 retain their noindex directives and stay out of the sitemap.
 4. Validates all staged pages, IDs, layouts, local links and referenced files, then replaces `public/`, writes `.suricate-generated/dashboard.js` for Functions bundling, and removes stale output. The dashboard module contains only the anonymous shell, with no roster or identity, and is never copied to `public/`. Validation failure exits nonzero and preserves previous output. A publication rename failure restores the previous output when possible; an unrecoverable backup stays in its staging directory for recovery.
+
+The sitemap includes image entries for local JPG/JPEG, PNG, WebP, AVIF, and GIF images in each listed page's rendered main content, including homepage artwork and public Team portraits. Repeated image URLs appear once per page; shared header/footer images, social icons, and the missing-profile-photo placeholder are excluded. Image entries follow the rendered content automatically on rebuild. Page URLs and `lastmod` dates still come from `data/pages.json`; sitemap-only changes do not change the pages' maintained dates.
 
 Builds never read content from `public/`. They publish the root `_routes.json` deployment configuration, but no content JSON, Markdown, templates, backend code, dependencies, credentials, or dotfiles. Source/output paths are fixed and confined to the workspace; output symlinks and symlinked source trees are rejected. Stable ordering and UTF-8 output make repeated builds deterministic. Browser behavior and pages without JavaScript remain static HTML.
 
