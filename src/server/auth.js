@@ -248,3 +248,40 @@ export function returnResponse(staffID){
         }
     })
 }
+
+/**
+ * Validate a session and return the authenticated staff ID.
+ * @param {Request} request
+ * @param {string} sessionSecret
+ * @returns {Promise<string|401|403>}
+ */
+export async function verifySession(request, sessionSecret) {
+    // 1. Retrieve the session cookie.
+    const cookie = getCookie(request, "__Host-suricate_session");
+    if(!cookie){
+        return 401;
+    }
+    // 2. Validate and separate the token components.
+    const cookieCrumbs = cookie.split(".");
+    if (cookieCrumbs.length !== 2 || !cookieCrumbs[0] || !cookieCrumbs[1]) {
+        return 401;
+    }
+    const payload = cookieCrumbs[0];
+    const signature = cookieCrumbs[1];
+    // 3. Verify the cryptographic signature.
+    if(!( await verifySignature(payload, signature, sessionSecret))){
+        return 401;
+    }else{
+        //continue on!
+    }
+    // 4. Decode and parse the payload.
+    const payloadJSON = extractJSON(payload);
+    if(!payloadJSON) return 401;
+    // 5. Validate session expiration
+    if(isExpired(payloadJSON)) return 401;
+    // 6. Verify current staff authorization.
+    const staffID = verifyUIDAndReturnID(payloadJSON.staffUID);
+    if(!staffID) return 403;
+    // cheers
+    return staffID;
+}
