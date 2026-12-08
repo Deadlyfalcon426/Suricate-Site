@@ -7,17 +7,37 @@ export const supportedPlatforms = Object.freeze([
 ]);
 const publicDirectory = fileURLToPath(new URL('../src/static/', import.meta.url));
 
+/**
+ * Escape text for HTML content and quoted attributes.
+ * @param {string} value
+ * @returns {string}
+ */
 export function escapeHtml(value) {
   return value.replace(/[&<>"']/g, character => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
   })[character]);
 }
 
+/**
+ * Throw a social-link validation error when the condition is falsy.
+ * @param {*} condition
+ * @param {string} message
+ * @returns {void}
+ */
 function requireValue(condition, message) {
   if (!condition) throw new Error('Social links: ' + message);
 }
 
 // Validate every link and referenced asset before returning any markup.
+/**
+ * Validate social links and icon assets before returning anchor markup.
+ * @param {Array<{ platform: string, url: string, title: string }>} links
+ * @param {Object} [options]
+ * @param {string} [options.publicPath] - Asset root; defaults to src/static.
+ * @param {boolean} [options.newTab=false]
+ * @param {string} [options.label="socials"]
+ * @returns {Promise<string>}
+ */
 export async function renderSocials(links, {
   publicPath = publicDirectory,
   newTab = false,

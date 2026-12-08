@@ -5,7 +5,7 @@
     "url": "/",
     "sitemap": true,
     "canonical": true,
-    "updated": "2026-11-17",
+    "updated": "2026-12-08",
     "title": "Project Suricate | Wildlife-Inspired Graphic Tees & Hoodies",
     "meta": {
       "viewport": "width=device-width, initial-scale=1",
@@ -38,7 +38,11 @@
         "location": "head"
       },
       {
-        "src": "header.js?v=clothing-20261109",
+        "src": "/header.js?v=20261208",
+        "location": "body"
+      },
+      {
+        "src": "/session.js?v=20261208",
         "location": "body"
       }
     ],
@@ -54,7 +58,7 @@
     "url": "/animals",
     "sitemap": true,
     "canonical": true,
-    "updated": "2026-11-17",
+    "updated": "2026-12-08",
     "title": "Meet the 20 Animals | Project Suricate",
     "meta": {
       "viewport": "width=device-width,initial-scale=1",
@@ -67,8 +71,12 @@
     ],
     "scripts": [
       {
-        "src": "header.js",
+        "src": "/header.js?v=20261208",
         "location": "head"
+      },
+      {
+        "src": "/session.js?v=20261208",
+        "location": "body"
       }
     ],
     "icon": "/assets/logo.jpg"
@@ -79,7 +87,7 @@
     "url": "/collection",
     "sitemap": true,
     "canonical": true,
-    "updated": "2026-11-17",
+    "updated": "2026-12-08",
     "title": "Clothing — Coming Soon | Project Suricate",
     "meta": {
       "viewport": "width=device-width,initial-scale=1",
@@ -100,8 +108,12 @@
     ],
     "scripts": [
       {
-        "src": "/header.js?v=clothing-20261109",
+        "src": "/header.js?v=20261208",
         "location": "head"
+      },
+      {
+        "src": "/session.js?v=20261208",
+        "location": "body"
       }
     ],
     "icon": "/assets/logo.jpg"
@@ -112,7 +124,7 @@
     "url": "/checkout",
     "sitemap": false,
     "canonical": false,
-    "updated": "2026-11-17",
+    "updated": "2026-12-08",
     "title": "Stripe Test Checkout | Project Suricate",
     "meta": {
       "viewport": "width=device-width,initial-scale=1",
@@ -127,24 +139,28 @@
     ],
     "scripts": [
       {
-        "src": "/header.js?v=stripe-test-20261109",
+        "src": "/header.js?v=20261208",
         "location": "head"
+      },
+      {
+        "src": "/session.js?v=20261208",
+        "location": "body"
       }
     ],
     "icon": "/assets/logo.jpg"
   },
   {
-    "path": "staff.html",
-    "key": "staff",
-    "url": "/staff",
+    "path": "team.html",
+    "key": "team",
+    "url": "/team",
     "sitemap": true,
     "canonical": true,
-    "updated": "2026-11-18",
-    "title": "Staff | Project Suricate",
+    "updated": "2026-12-08",
+    "title": "Team | Project Suricate",
     "meta": {
       "viewport": "width=device-width,initial-scale=1",
       "theme-color": "#123b2c",
-      "description": "Project Suricate staff page."
+      "description": "Project Suricate team page."
     },
     "styles": [
       "/pages.css",
@@ -154,8 +170,12 @@
     ],
     "scripts": [
       {
-        "src": "/header.js?v=stripe-test-20261109",
+        "src": "/header.js?v=20261208",
         "location": "head"
+      },
+      {
+        "src": "/session.js?v=20261208",
+        "location": "body"
       }
     ],
     "icon": "/assets/logo.jpg"
@@ -166,7 +186,7 @@
     "url": "/updates",
     "sitemap": true,
     "canonical": true,
-    "updated": "2026-11-17",
+    "updated": "2026-12-08",
     "title": "Project Updates | Project Suricate",
     "meta": {
       "viewport": "width=device-width,initial-scale=1",
@@ -179,8 +199,12 @@
     ],
     "scripts": [
       {
-        "src": "header.js",
+        "src": "/header.js?v=20261208",
         "location": "head"
+      },
+      {
+        "src": "/session.js?v=20261208",
+        "location": "body"
       }
     ],
     "icon": "/assets/logo.jpg"
@@ -191,7 +215,7 @@
     "url": "/404",
     "sitemap": false,
     "canonical": false,
-    "updated": "2026-11-17",
+    "updated": "2026-12-08",
     "title": "404 ? Page not found | Project Suricate",
     "meta": {
       "viewport": "width=device-width, initial-scale=1",
@@ -204,8 +228,12 @@
     ],
     "scripts": [
       {
-        "src": "/header.js",
+        "src": "/header.js?v=20261208",
         "location": "head"
+      },
+      {
+        "src": "/session.js?v=20261208",
+        "location": "body"
       }
     ],
     "icon": "/assets/logo.jpg"
@@ -216,7 +244,7 @@
     "url": "/500",
     "sitemap": false,
     "canonical": false,
-    "updated": "2026-11-27",
+    "updated": "2026-12-08",
     "title": "500 | Server error | Project Suricate",
     "meta": {
       "viewport": "width=device-width, initial-scale=1",
@@ -230,10 +258,46 @@
     ],
     "scripts": [
       {
-        "src": "/header.js",
+        "src": "/header.js?v=20261208",
         "location": "head"
+      },
+      {
+        "src": "/session.js?v=20261208",
+        "location": "body"
       }
     ],
     "icon": "/assets/logo.jpg"
+  },
+  {
+    "key": "staff-dashboard",
+    "path": "staff/dashboard",
+    "url": "/staff/dashboard",
+    "delivery": "function",
+    "sitemap": false,
+    "canonical": false,
+    "updated": "2026-12-08",
+    "title": "Staff dashboard | Project Suricate",
+    "meta": {
+      "viewport": "width=device-width, initial-scale=1",
+      "theme-color": "#123b2c",
+      "robots": "noindex, nofollow"
+    },
+    "icon": "/assets/logo.jpg",
+    "styles": [
+      "/pages.css",
+      "/header.css",
+      "/socials.css",
+      "/dashboard.css"
+    ],
+    "scripts": [
+      {
+        "src": "/header.js?v=20261208",
+        "location": "body"
+      },
+      {
+        "src": "/session.js?v=20261208",
+        "location": "body"
+      }
+    ]
   }
 ]

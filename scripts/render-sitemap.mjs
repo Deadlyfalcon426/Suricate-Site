@@ -1,11 +1,16 @@
 import { escapeHtml as e } from './render-socials.mjs';
 
 // Inspect maintained, server-rendered main content only, excluding shared chrome.
+/**
+ * @param {string} main
+ * @param {string} origin
+ * @returns {string[]}
+ */
 function images(main, origin) {
   const urls = new Set();
   for (const [, src] of main.matchAll(/<img\b[^>]*\ssrc="([^"]+)"/g)) {
-    const raw = src.replace(/&(amp|lt|gt|quot|#39);/g, (_, entity) =>
-      ({ amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'" })[entity]);
+    const raw = src.replace(/&(amp|lt|gt|quot|#39);/g, (_, /** @type {string} */ entity) =>
+      (/** @type {Record<string, string>} */ ({ amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'" }))[entity]);
     const url = new URL(raw, origin + '/');
     if (url.origin !== origin || !/\.(?:jpe?g|png|webp|avif|gif)$/i.test(url.pathname) ||
         url.pathname.startsWith('/assets/social-logos/') ||
@@ -16,9 +21,15 @@ function images(main, origin) {
   return [...urls];
 }
 
+/**
+ * @param {{site: {origin: string}, pages: Array<{path: string, url: string, updated: string, sitemap: boolean}>, mainByPage: Map<string, string>}} options
+ * @returns {string}
+ */
 export function renderSitemap({ site, pages, mainByPage }) {
   const entries = pages.filter(page => page.sitemap).map(page => {
-    const imageEntries = images(mainByPage.get(page.path), site.origin).map(url =>
+    const main = mainByPage.get(page.path);
+    if (main === undefined) throw new Error('Missing rendered main content: ' + page.path);
+    const imageEntries = images(main, site.origin).map(url =>
       `    <image:image>\n      <image:loc>${e(url)}</image:loc>\n    </image:image>`);
     return [
       '  <url>',

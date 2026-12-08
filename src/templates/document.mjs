@@ -1,11 +1,24 @@
 import { escapeHtml as e } from '../../scripts/render-socials.mjs';
 
+/**
+ * Render the full HTML document with page metadata and shared assets.
+ * @param {Object} options
+ * @param {Object} options.site
+ * @param {Object} options.page
+ * @param {string} options.body
+ * @returns {string}
+ */
 export function document({ site, page, body }) {
   const meta = Object.entries(page.meta).map(([name, value]) => {
     if (value?.pageTitle) value = page.title;
     if (['og:url', 'og:image', 'twitter:image'].includes(name)) value = site.origin + value;
     return `    <meta ${name.startsWith('og:') ? 'property' : 'name'}="${e(name)}" content="${e(value)}">`;
   }).join('\n');
+  /**
+   * Render script tags assigned to a document location.
+   * @param {string} location
+   * @returns {string}
+   */
   const scripts = location => page.scripts.filter(script => script.location === location)
     .map(script => `    <script src="${e(script.src)}" defer></script>`).join('\n');
   const schema = page.key === 'home' ? `    <script type="application/ld+json">

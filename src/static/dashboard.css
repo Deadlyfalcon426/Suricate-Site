@@ -1,0 +1,6 @@
+.dashboard { min-height: 55vh; }
+.dashboard form { margin-top: 24px; }
+.dashboard button { min-height: 44px; padding: 10px 20px; border: 1px solid currentColor; border-radius: 24px; background: transparent; color: inherit; font: inherit; cursor: pointer; }
+.dashboard [data-staff-name] { font-weight: 700; }
+.dashboard [data-staff-roles] { padding-left: 24px; }
+.dashboard button:focus-visible { outline: 3px solid #229656; outline-offset: 4px; }

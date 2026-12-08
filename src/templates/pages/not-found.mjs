@@ -1,5 +1,11 @@
 import { escapeHtml as e } from '../../../scripts/render-socials.mjs';
 
+/**
+ * Render the not-found page main content.
+ * @param {Object} options
+ * @param {Object<string, string>} options.copy
+ * @returns {string}
+ */
 export function render({ copy }) {
   return `<main>
       <p class="eyebrow">${e(copy.error_404)}</p>

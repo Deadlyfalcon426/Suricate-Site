@@ -1,6 +1,13 @@
 import { escapeHtml as e } from '../../../scripts/render-socials.mjs';
 import { renderAnimals } from '../../../scripts/render-content.mjs';
 
+/**
+ * Render the animals page main content.
+ * @param {Object} options
+ * @param {Object<string, string>} options.copy
+ * @param {Object[]} options.animals
+ * @returns {string}
+ */
 export function render({ copy, animals }) {
   return `<main>
       <p class="eyebrow">${e(copy.meet_the_wildlife)}</p>

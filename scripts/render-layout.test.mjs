@@ -14,7 +14,7 @@ test('source-only build, shared templates, SEO, navigation and footer behavior',
   const templates = await loadLayoutTemplates();
   const sitemap = await f.read('public/sitemap.xml');
   for (const page of pages) {
-    const html = await f.read('public/' + page.path);
+    const html = page.delivery === 'function' ? JSON.parse((await f.read('.suricate-generated/dashboard.js')).slice('export default '.length, -2)) : await f.read('public/' + page.path);
     assert.equal(html.includes('<link rel="canonical"'), page.canonical);
     if (page.canonical) assert(html.includes(`href="https://projectsuricate.studio${page.url}"`));
     assert.equal(sitemap.includes(`<loc>https://projectsuricate.studio${page.url}</loc>`), page.sitemap);
@@ -27,7 +27,7 @@ test('source-only build, shared templates, SEO, navigation and footer behavior',
     assert.equal((html.match(/<footer\b/g) || []).length, 1);
     assert(html.indexOf('</header>') < html.indexOf('<main'));
     assert(html.indexOf('</main>') < html.indexOf('<footer'));
-    if (['checkout', 'not-found', 'server-error'].includes(page.key)) assert.match(html, /name="robots" content="noindex/);
+    if (['checkout', 'not-found', 'server-error', 'staff-dashboard'].includes(page.key)) assert.match(html, /name="robots" content="noindex/);
     const footer = html.match(/<footer[\s\S]*?<\/footer>/)[0];
     assert.deepEqual([...footer.matchAll(/data-platform="([^"]+)"/g)].map(m => m[1]), ['discord','instagram','tiktok']);
     assert(footer.includes('target="_blank" rel="noopener noreferrer"'));
@@ -43,7 +43,7 @@ test('source-only build, shared templates, SEO, navigation and footer behavior',
   await f.write('data/socials.json', socials);
   await f.build();
   for (const page of pages) {
-    const html = await f.read('public/' + page.path);
+    const html = page.delivery === 'function' ? JSON.parse((await f.read('.suricate-generated/dashboard.js')).slice('export default '.length, -2)) : await f.read('public/' + page.path);
     assert(html.includes('ONE SHARED ANNOUNCEMENT.'));
     assert.equal((html.match(/https:\/\/discord.gg\/shared-template-test/g) || []).length, page.key === 'home' ? 2 : 1);
     assert(html.includes('alt="Supplied organization label"'));

@@ -1,0 +1,26 @@
+{
+    "compilerOptions": {
+        "allowJs": true,
+        "checkJs": true,
+        "strict": true,
+        "noImplicitReturns": true,
+        "noUnusedLocals": true,
+        "noUnusedParameters": true,
+        "target": "ES2022",
+        "module": "NodeNext",
+        "moduleResolution": "NodeNext",
+        "resolveJsonModule": true,
+        "noEmit": true,
+        "lib": ["ES2022"],
+        "types": ["node"],
+        "verbatimModuleSyntax": true,
+        "erasableSyntaxOnly": true,
+        "allowImportingTsExtensions": true,
+        "forceConsistentCasingInFileNames": true
+    },
+    "include": ["scripts/**/*.mjs", "scripts/**/*.js", "scripts/**/*.ts", "src/templates/**/*.mjs", "src/templates/**/*.js", "src/templates/**/*.ts"],
+    "exclude": [
+        "node_modules",
+        "public"
+    ]
+}

@@ -4,6 +4,10 @@
   if (!floating || !footerSocials || !('IntersectionObserver' in window)) return;
 
   // Measure the actual footer position, including wrapping and wide-screen margins.
+  /**
+   * Align floating social links with the actual footer social bar.
+   * @returns {void}
+   */
   const alignWithFooter = () => {
     const { right } = footerSocials.getBoundingClientRect();
     floating.style.right = `${document.documentElement.clientWidth - right}px`;

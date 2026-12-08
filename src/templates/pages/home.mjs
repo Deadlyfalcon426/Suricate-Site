@@ -2,6 +2,14 @@ import { escapeHtml as e } from '../../../scripts/render-socials.mjs';
 import { markdown, markdownInline } from '../../../scripts/render-content.mjs';
 import { renderFaqs } from '../../../scripts/render-content.mjs';
 
+/**
+ * Render the home page main content.
+ * @param {Object} options
+ * @param {Object<string, string>} options.copy
+ * @param {Object<string, string>} options.prose
+ * @param {Object[]} options.faqs
+ * @returns {string}
+ */
 export function render({ copy, prose, faqs }) {
   return `<main>
       <section class="hero">
