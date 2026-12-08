@@ -24,6 +24,9 @@ import {
  * @returns {Response}
  */
 export function invalidAuthResponse(msg = "Invalid Authentication Request",status = 400){
+    if(msg==""){
+        msg = "Invalid Authentication Request";
+    }
     return new Response(msg, {
         status: status, 
         headers: {
