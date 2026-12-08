@@ -29,7 +29,7 @@ export async function validateSite(directory, pages) {
   const paths = await files(directory);
   const pathSet = new Set(paths);
   for (const path of paths) {
-    assert(!/(?:^|\/)(?:\.[^/]+|functions|data|content|templates)(?:\/|$)|\.(?:json|md|mjs|ts|env)$/i.test(path), 'Source file leaked into output: ' + path);
+    assert(path === '_routes.json' || !/(?:^|\/)(?:\.[^/]+|functions|data|content|templates)(?:\/|$)|\.(?:json|md|mjs|ts|env)$/i.test(path), 'Source file leaked into output: ' + path);
     if (path.endsWith('.html')) assert(pages.some(page => page.path === path), 'Unexpected static HTML: ' + path);
   }
   const idsByPage = new Map();

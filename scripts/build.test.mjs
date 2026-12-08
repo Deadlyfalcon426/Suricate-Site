@@ -9,7 +9,7 @@ import { confined } from './build.mjs';
 test('Markdown preserves links, emphasis and escaping with raw HTML disabled', () => {
   assert.equal(markdown('A **bold** [link](/animals.html#axolotl).'), '<p>A <strong>bold</strong> <a href="/animals.html#axolotl">link</a>.</p>');
   assert.equal(markdownInline('A & B <script>alert(1)</script>'), 'A &amp; B &lt;script&gt;alert(1)&lt;/script&gt;');
-  for (const source of ['[x](javascript:alert)', '[x](data:text/html,hi)', '[x](/animals)', '![x](/assets/logo.jpg)', '[x](//evil.example)', '[x](../staff.html)']) {
+  for (const source of ['[x](javascript:alert)', '[x](data:text/html,hi)', '[x](/animals)', '![x](/assets/logo.jpg)', '[x](//evil.example)', '[x](../team.html)']) {
     assert.throws(() => markdown(source), /URL|links|images/);
   }
   for (const url of ['/../animals.html', 'https://user:password@example.org', '\\evil', '/animals.html\n']) assert.throws(() => contentUrl(url));
@@ -28,6 +28,7 @@ test('clean checkout builds deterministically, removes stale output, copies byte
   assert(!Object.hasOwn(output, 'tsconfig.json'), 'Browser checking config is not published');
   for (const [path, hash] of Object.entries(assets)) if (path !== 'tsconfig.json' && !path.split('/').some(part => part.startsWith('.'))) assert.equal(output[path], hash, path);
   await f.write('public/stale.html', 'stale output');
+  await f.write('public/staff.html', 'old public page');
   await f.write('public/index.html', 'edited generated content');
   await f.build();
   assert.deepEqual(await hashes(join(f.directory, 'public')), output);
@@ -35,7 +36,32 @@ test('clean checkout builds deterministically, removes stale output, copies byte
   const sitemap = await f.read('public/sitemap.xml');
   assert(!sitemap.includes('/checkout') && !sitemap.includes('/404'));
   assert.equal(Object.keys(output).filter(path => path.endsWith('.html')).length, 7);
-  assert(!Object.keys(output).some(path => /(?:\.json|\.md|\.mjs)$/.test(path)));
+  assert(!Object.keys(output).some(path => path !== '_routes.json' && /(?:\.json|\.md|\.mjs)$/.test(path)));
+  assert(Object.hasOwn(output, 'team.html'));
+  assert(!Object.hasOwn(output, 'staff.html'));
+  const team = await f.read('public/team.html');
+  assert(team.includes('<title>Team | Project Suricate</title>'));
+  assert(team.includes('<h1>The Wonderful Team</h1>'));
+  assert(team.includes('content="Project Suricate team page."'));
+  const { origin } = await f.json('data/site.json');
+  assert(team.includes(`rel="canonical" href="${origin}/team"`));
+  assert(sitemap.includes(`<loc>${origin}/team</loc>`));
+  assert(!sitemap.includes('/staff'));
+  for (const path of Object.keys(output).filter(path => path.endsWith('.html'))) {
+    const html = await f.read('public/' + path);
+    const link = html.match(/<a\b[^>]*href="\/team\.html"[^>]*>Team<\/a>/g) || [];
+    assert.equal(link.length, 1, path);
+    assert.equal(link[0].includes('aria-current="page"'), path === 'team.html', path);
+    assert(!html.includes('href="/staff.html"'), path);
+  }
+  assert.deepEqual((await f.read('public/_redirects')).trim().split(/\r?\n/), ['/staff /team 301', '/staff.html /team 301']);
+  const routes = await f.json('public/_routes.json');
+  assert.deepEqual(routes, {
+    version: 1,
+    include: ['/*'],
+    exclude: ['/staff', '/staff.html', '/team', '/team.html']
+  });
+  assert(!routes.exclude.some(path => '/staff/dashboard' === path));
 });
 
 test('malformed content and staged validation failures preserve all prior output', async t => {
@@ -64,9 +90,12 @@ test('malformed content and staged validation failures preserve all prior output
     assert.deepEqual(await hashes(join(f.directory, 'public')), baseline);
     await f.write(path, original);
   }
-  await f.write('src/static/secret.json', '{}');
-  await assert.rejects(f.build(), /Source file leaked/);
-  assert.deepEqual(await hashes(join(f.directory, 'public')), baseline);
+  for (const path of ['secret.json', 'nested/_routes.json']) {
+    await f.write('src/static/' + path, '{}');
+    await assert.rejects(f.build(), /Source file leaked/);
+    assert.deepEqual(await hashes(join(f.directory, 'public')), baseline);
+    await rm(join(f.directory, 'src/static', path));
+  }
 });
 
 test('updates remain on the existing page and production URL comes from site data', async t => {
@@ -74,7 +103,7 @@ test('updates remain on the existing page and production URL comes from site dat
   await f.build();
   assert((await f.read('public/updates.html')).includes('No updates yet.'));
   await f.write('content/updates.json', [{ id: 'first-update', title: 'A & B', date: '2026-11-20', bodyFile: 'updates/first.md' }]);
-  await f.write('content/updates/first.md', 'A **milestone**.\n\n[Meet the staff](/staff.html).');
+  await f.write('content/updates/first.md', 'A **milestone**.\n\n[Meet the team](/team.html).');
   const site = await f.json('data/site.json'); site.origin = 'https://example.org';
   await f.write('data/site.json', site);
   await f.build();

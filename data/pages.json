@@ -134,17 +134,17 @@
     "icon": "/assets/logo.jpg"
   },
   {
-    "path": "staff.html",
-    "key": "staff",
-    "url": "/staff",
+    "path": "team.html",
+    "key": "team",
+    "url": "/team",
     "sitemap": true,
     "canonical": true,
-    "updated": "2026-11-18",
-    "title": "Staff | Project Suricate",
+    "updated": "2026-12-08",
+    "title": "Team | Project Suricate",
     "meta": {
       "viewport": "width=device-width,initial-scale=1",
       "theme-color": "#123b2c",
-      "description": "Project Suricate staff page."
+      "description": "Project Suricate team page."
     },
     "styles": [
       "/pages.css",

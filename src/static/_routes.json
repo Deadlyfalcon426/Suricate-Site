@@ -1,0 +1,5 @@
+{
+  "version": 1,
+  "include": ["/*"],
+  "exclude": ["/staff", "/staff.html", "/team", "/team.html"]
+}

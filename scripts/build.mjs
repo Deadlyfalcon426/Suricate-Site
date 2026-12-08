@@ -13,7 +13,7 @@ import { render as home } from '../src/templates/pages/home.mjs';
 import { render as animals } from '../src/templates/pages/animals.mjs';
 import { render as collection } from '../src/templates/pages/collection.mjs';
 import { render as checkout } from '../src/templates/pages/checkout.mjs';
-import { render as staff } from '../src/templates/pages/staff.mjs';
+import { render as team } from '../src/templates/pages/team.mjs';
 import { render as updates } from '../src/templates/pages/updates.mjs';
 import { render as notFound } from '../src/templates/pages/not-found.mjs';
 
@@ -22,7 +22,7 @@ const registry = Object.freeze({
   animals: { path: 'animals.html', render: animals },
   collection: { path: 'collection.html', render: collection },
   checkout: { path: 'checkout.html', render: checkout },
-  staff: { path: 'staff.html', render: staff },
+  team: { path: 'team.html', render: team },
   updates: { path: 'updates.html', render: updates },
   'not-found': { path: '404.html', render: notFound }
 });
