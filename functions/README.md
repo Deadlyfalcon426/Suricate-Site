@@ -2,7 +2,7 @@
 
 This folder contains server-side Pages Functions for Discord OAuth2 login/callback, session inspection, logout, and access checks for `/staff/*` resources. Shared cookie, HMAC, session, and roster-authorization helpers live in `src/server/auth.js`.
 
-Maintain browser assets in `src/static/`, page templates in `src/templates/`, structured content in `data/`, and longer Markdown in `content/`. `public/` is generated and ignored by Git. Build from committed content using `npm ci` and `node scripts/build.mjs`. Never read maintained content from existing output. `functions/` stays at the repository root outside published assets.
+Maintain React UI in `src/components/` and `src/pages/`, browser logic in `src/client/`, supplied assets/CSS in `src/static/`, structured content in `data/`, and longer Markdown in `content/`. `public/` is generated and ignored by Git. Build from committed content using `npm ci` and `node scripts/build.mjs`. Never read maintained content from existing output. `functions/` stays at the repository root outside published assets.
 
 See [Authentication and staff access](../README.md#authentication-and-staff-access) in the root README for the route table, OAuth2 flow, session format, middleware behavior, runtime bindings, security requirements, and known limitations. See [JavaScript, JSDoc, and TypeScript](../README.md#javascript-jsdoc-and-typescript) for runtime-specific checking and development conventions. Keep those details there rather than duplicating them here.
 

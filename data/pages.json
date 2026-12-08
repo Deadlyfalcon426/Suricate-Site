@@ -32,20 +32,6 @@
       "/header.css",
       "/socials.css"
     ],
-    "scripts": [
-      {
-        "src": "/socials.js",
-        "location": "head"
-      },
-      {
-        "src": "/header.js?v=20261208",
-        "location": "body"
-      },
-      {
-        "src": "/session.js?v=20261208",
-        "location": "body"
-      }
-    ],
     "icon": "assets/logo.jpg",
     "verifications": [
       "bCFWmUChzLqMeaS2URQ4YZWfXSy2wWzRYod60xF5UDg",
@@ -68,16 +54,6 @@
       "/pages.css",
       "/header.css",
       "/socials.css"
-    ],
-    "scripts": [
-      {
-        "src": "/header.js?v=20261208",
-        "location": "head"
-      },
-      {
-        "src": "/session.js?v=20261208",
-        "location": "body"
-      }
     ],
     "icon": "/assets/logo.jpg"
   },
@@ -106,16 +82,6 @@
       "/header.css",
       "/socials.css"
     ],
-    "scripts": [
-      {
-        "src": "/header.js?v=20261208",
-        "location": "head"
-      },
-      {
-        "src": "/session.js?v=20261208",
-        "location": "body"
-      }
-    ],
     "icon": "/assets/logo.jpg"
   },
   {
@@ -136,16 +102,6 @@
       "/pages.css",
       "/header.css",
       "/socials.css"
-    ],
-    "scripts": [
-      {
-        "src": "/header.js?v=20261208",
-        "location": "head"
-      },
-      {
-        "src": "/session.js?v=20261208",
-        "location": "body"
-      }
     ],
     "icon": "/assets/logo.jpg"
   },
@@ -168,16 +124,6 @@
       "/socials.css",
       "/staff.css"
     ],
-    "scripts": [
-      {
-        "src": "/header.js?v=20261208",
-        "location": "head"
-      },
-      {
-        "src": "/session.js?v=20261208",
-        "location": "body"
-      }
-    ],
     "icon": "/assets/logo.jpg"
   },
   {
@@ -196,16 +142,6 @@
       "/pages.css",
       "/header.css",
       "/socials.css"
-    ],
-    "scripts": [
-      {
-        "src": "/header.js?v=20261208",
-        "location": "head"
-      },
-      {
-        "src": "/session.js?v=20261208",
-        "location": "body"
-      }
     ],
     "icon": "/assets/logo.jpg"
   },
@@ -226,16 +162,6 @@
       "/header.css",
       "/socials.css"
     ],
-    "scripts": [
-      {
-        "src": "/header.js?v=20261208",
-        "location": "head"
-      },
-      {
-        "src": "/session.js?v=20261208",
-        "location": "body"
-      }
-    ],
     "icon": "/assets/logo.jpg"
   },
   {
@@ -255,16 +181,6 @@
       "/pages.css",
       "/header.css",
       "/socials.css"
-    ],
-    "scripts": [
-      {
-        "src": "/header.js?v=20261208",
-        "location": "head"
-      },
-      {
-        "src": "/session.js?v=20261208",
-        "location": "body"
-      }
     ],
     "icon": "/assets/logo.jpg"
   },
@@ -288,16 +204,6 @@
       "/header.css",
       "/socials.css",
       "/dashboard.css"
-    ],
-    "scripts": [
-      {
-        "src": "/header.js?v=20261208",
-        "location": "body"
-      },
-      {
-        "src": "/session.js?v=20261208",
-        "location": "body"
-      }
     ]
   }
 ]

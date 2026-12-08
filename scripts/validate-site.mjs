@@ -30,7 +30,7 @@ export async function validateSite(directory, pages, rendered = new Map()) {
   const paths = await files(directory);
   const pathSet = new Set(paths);
   for (const path of paths) {
-    assert(path === '_routes.json' || !/(?:^|\/)(?:\.[^/]+|functions|data|content|templates)(?:\/|$)|\.(?:json|md|mjs|ts|env)$/i.test(path), 'Source file leaked into output: ' + path);
+    assert(path === '_routes.json' || !/(?:^|\/)(?:\.[^/]+|functions|server|node_modules|data|content|templates)(?:\/|$)|\.(?:json|md|mjs|tsx?|jsx|env)$/i.test(path), 'Source file leaked into output: ' + path);
     if (path.endsWith('.html')) assert(pages.some(page => page.path === path), 'Unexpected static HTML: ' + path);
   }
   const idsByPage = new Map();
@@ -46,6 +46,15 @@ export async function validateSite(directory, pages, rendered = new Map()) {
     assert(new Set(ids).size === ids.length, 'Duplicate HTML ID in ' + page.path);
     idsByPage.set(page.path, new Set(ids));
     assert((html.match(/<main\b/g) || []).length === 1 && (html.match(/<\/main>/g) || []).length === 1, 'Page needs one main');
+    assert((html.match(/class="announcement"/g) || []).length === 1, 'Page needs one announcement');
+    assert((html.match(/<header\b/g) || []).length === 1 && (html.match(/<footer\b/g) || []).length === 1, 'Page needs one header and footer');
+    assert(html.indexOf('class="announcement"') < html.indexOf('<header') && html.indexOf('</header>') < html.indexOf('<main') && html.indexOf('</main>') < html.indexOf('<footer'), 'Invalid layout order');
+    assert((html.match(/data-footer-socials=/g) || []).length === 1, 'Page needs one footer social bar');
+    assert((html.match(/data-floating-socials=/g) || []).length === (page.key === 'home' ? 1 : 0), 'Floating socials belong only on home');
+    const header = html.match(/<header\b[\s\S]*?<\/header>/)?.[0] || '';
+    const current = [...header.matchAll(/<a\b[^>]*aria-current="page"[^>]*>/g)].map(match => match[0]);
+    const expected = ['collection', 'animals', 'team', 'updates'].includes(page.key);
+    assert(current.length === (expected ? 1 : 0) && current.every(tag => tag.includes('href="/' + page.path + '"')), 'Incorrect current navigation');
     if (page.key === 'animals') assert((html.match(/class="card"/g) || []).length === 20, 'Expected 20 animals');
   }
   for (const [path, html] of htmlByPage) {

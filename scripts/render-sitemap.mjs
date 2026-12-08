@@ -1,4 +1,4 @@
-import { escapeHtml as e } from './render-socials.mjs';
+import { escapeHtml as e } from './validate-socials.mjs';
 
 // Inspect maintained, server-rendered main content only, excluding shared chrome.
 /**

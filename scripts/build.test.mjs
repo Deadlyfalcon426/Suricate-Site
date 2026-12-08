@@ -18,6 +18,10 @@ test('Markdown preserves links, emphasis and escaping with raw HTML disabled', (
 
 test('clean checkout builds deterministically, removes stale output, copies bytes, and never edits sources', async t => {
   const f = await fixture(t);
+  const privateRoster = await f.json('data/staff.json');
+  const firstMember = Object.values(privateRoster)[0];
+  firstMember.privateNotes = 'PRIVATE-ROSTER-CANARY-DO-NOT-PUBLISH';
+  await f.write('data/staff.json', privateRoster);
   const sources = {};
   for (const tree of ['src', 'scripts', 'data', 'content']) sources[tree] = await hashes(join(f.directory, tree));
   await assert.rejects(lstat(join(f.directory, 'public')), { code: 'ENOENT' });
@@ -65,6 +69,18 @@ test('clean checkout builds deterministically, removes stale output, copies byte
   assert(dashboardModule.includes('Under development'));
   assert(!Object.keys(output).some(path => path.includes('dashboard') && !/\.(css|js)$/.test(path)));
   const roster = await f.json('data/staff.json');
+  for (const path of Object.keys(output).filter(path => /\.(html|js)$/.test(path))) {
+    const text = await f.read('public/' + path);
+    assert(!/staffUID|SESSION_SECRET|DISCORD_CLIENT_SECRET|src\/server\/|data\/staff\.json/.test(text), path);
+    assert(!text.includes('PRIVATE-ROSTER-CANARY-DO-NOT-PUBLISH'), path);
+    for (const member of Object.values(roster)) if (member.UID) assert(!text.includes(member.UID), path);
+  }
+  const serialized = team.match(/<script id="page-data" type="application\/json">([\s\S]*?)<\/script>/);
+  assert(serialized, 'Team includes its public hydration data');
+  const payload = JSON.parse(serialized[1]);
+  for (const person of payload.content.profiles) {
+    assert.deepEqual(Object.keys(person).sort(), ['id', 'name', 'photo', 'roles', 'socials']);
+  }
   for (const member of Object.values(roster)) {
     if (member.UID) assert(!dashboardModule.includes(member.UID));
     assert(!dashboardModule.includes(member.name));
@@ -120,7 +136,7 @@ test('malformed content and staged validation failures preserve all prior output
     assert.deepEqual(await hashes(join(f.directory, 'public')), baseline);
     await f.write(path, original);
   }
-  for (const path of ['secret.json', 'nested/_routes.json']) {
+  for (const path of ['secret.json', 'nested/_routes.json', 'source.tsx']) {
     await f.write('src/static/' + path, '{}');
     await assert.rejects(f.build(), /Source file leaked/);
     assert.deepEqual(await hashes(join(f.directory, 'public')), baseline);
@@ -141,7 +157,7 @@ test('updates remain on the existing page and production URL comes from site dat
   assert(!updates.includes('No updates yet.'));
   assert(updates.includes('<h2>A &amp; B</h2>'));
   assert(updates.includes('<strong>milestone</strong>'));
-  assert(updates.includes('datetime="2026-11-20"'));
+  assert.match(updates, /datetime="2026-11-20"/i);
   const home = await f.read('public/index.html');
   assert(!home.includes('https://projectsuricate.studio'));
   assert(home.includes('https://example.org/#organization'));

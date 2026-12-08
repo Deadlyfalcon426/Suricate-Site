@@ -1,5 +1,7 @@
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap');
 [hidden] { display: none !important; }
+/* Markdown keeps its own paragraph markup without introducing layout boxes. */
+.prose { display: contents; }
 /* Keep checkout and account controls together when the header wraps. */
 header .header-actions { display: flex; flex-wrap: nowrap; align-items: center; gap: 8px; flex: 0 0 auto; max-width: 100%; }
 header .account-menu { display: flex; position: relative; flex: 0 0 auto; }

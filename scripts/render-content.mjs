@@ -1,6 +1,5 @@
 import MarkdownIt from 'markdown-it';
 import assert from 'node:assert/strict';
-import { escapeHtml as e } from './render-socials.mjs';
 
 const md = new MarkdownIt('commonmark', { html: false });
 // Reject unsupported destinations instead of silently publishing broken Markdown links.
@@ -31,7 +30,7 @@ function parse(source, inline) {
   const tokens = inline ? md.parseInline(source, {}) : md.parse(source, {});
   /**
    * Recursively reject unsafe links and images in Markdown tokens.
-   * @param {Object[]} items
+   * @param {ReturnType<typeof md.parse>} items
    * @returns {void}
    */
   function validate(items) {
@@ -96,51 +95,41 @@ export function date(value) {
     new Date(value + 'T00:00:00Z').toISOString().slice(0, 10) === value, 'Invalid maintained date');
 }
 /**
- * Validate animal records and render their cards.
+ * Validate animal records before they cross the browser boundary.
  * @param {Array<{ id: string, label: string, name: string, description: string }>} animals
- * @returns {string}
+ * @returns {void}
  */
-export function renderAnimals(animals) {
+export function validateAnimals(animals) {
   records(animals, 'Animals');
-  return animals.map(animal => {
-    for (const key of ['label', 'name', 'description']) requiredText(animal[key], `Animal ${key}`);
-    return `        <article class="card" id="${e(animal.id)}">
-          <span class="number">${e(animal.label)}</span>
-          <h2>${e(animal.name)}</h2>
-          <p>${e(animal.description)}</p>
-        </article>`;
-  }).join('\n');
+  animals.forEach(animal => {
+    requiredText(animal.label, 'Animal label');
+    requiredText(animal.name, 'Animal name');
+    requiredText(animal.description, 'Animal description');
+  });
 }
 /**
- * Render FAQ questions and validated Markdown answers.
+ * Validate FAQ questions and Markdown answers.
  * @param {Array<{ question: string, answer: string, open: boolean }>} faqs
- * @returns {string}
+ * @returns {void}
  */
-export function renderFaqs(faqs) {
+export function validateFaqs(faqs) {
   assert(Array.isArray(faqs), 'FAQs must be an ordered array');
-  return faqs.map(faq => {
+  faqs.forEach(faq => {
     requiredText(faq.question, 'FAQ question');
     assert(typeof faq.open === 'boolean', 'FAQ open must be boolean');
-    return `          <details${faq.open ? ' open' : ''}>
-            <summary>${e(faq.question)}</summary>
-            ${markdown(faq.answer)}
-          </details>`;
-  }).join('\n');
+    markdown(faq.answer);
+  });
 }
 /**
- * Validate update records and render their Markdown bodies.
+ * Validate update records and Markdown bodies.
  * @param {Array<{ id: string, title: string, date: string, body: string }>} updates
- * @returns {string}
+ * @returns {void}
  */
-export function renderUpdates(updates) {
+export function validateUpdates(updates) {
   records(updates, 'Updates');
-  return updates.map(update => {
+  updates.forEach(update => {
     requiredText(update.title, 'Update title');
     date(update.date);
-    return `<article id="${e(update.id)}">
-        <h2>${e(update.title)}</h2>
-        <time datetime="${update.date}">${update.date}</time>
-        ${markdown(update.body)}
-      </article>`;
-  }).join('\n');
+    markdown(update.body);
+  });
 }

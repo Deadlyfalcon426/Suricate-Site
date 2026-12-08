@@ -15,7 +15,7 @@ const publicDirectory = fileURLToPath(new URL('../src/static/', import.meta.url)
 export function escapeHtml(value) {
   return value.replace(/[&<>"']/g, character => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-  })[character]);
+  })[character] ?? character);
 }
 
 /**
@@ -28,17 +28,17 @@ function requireValue(condition, message) {
   if (!condition) throw new Error('Social links: ' + message);
 }
 
-// Validate every link and referenced asset before returning any markup.
+// Validate every link and referenced asset before React receives the records.
 /**
- * Validate social links and icon assets before returning anchor markup.
+ * Validate social links and icon assets.
  * @param {Array<{ platform: string, url: string, title: string }>} links
  * @param {Object} [options]
  * @param {string} [options.publicPath] - Asset root; defaults to src/static.
  * @param {boolean} [options.newTab=false]
  * @param {string} [options.label="socials"]
- * @returns {Promise<string>}
+ * @returns {Promise<void>}
  */
-export async function renderSocials(links, {
+export async function validateSocialLinks(links, {
   publicPath = publicDirectory,
   newTab = false,
   label = 'socials'
@@ -64,10 +64,7 @@ export async function renderSocials(links, {
     try {
       requireValue((await stat(icon)).isFile(), icon + ' must be a file.');
     } catch (error) {
-      throw new Error(`Social links: missing SVG asset for ${platform}: ${icon}: ${error.message}`);
+      throw new Error(`Social links: missing SVG asset for ${platform}: ${icon}: ${String(error)}`);
     }
   }
-  return links.map(({ platform, url, title }) =>
-    `<a class="social-link" data-platform="${platform}" href="${escapeHtml(url)}"${newTab ? ' target="_blank" rel="noopener noreferrer"' : ''}><img src="/assets/social-logos/${platform}.svg" alt="${escapeHtml(title)}" width="28" height="28"></a>`
-  ).join('\n');
 }

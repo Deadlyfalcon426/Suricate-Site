@@ -1,12 +1,15 @@
-import { cp, mkdtemp, readFile, rm, writeFile, mkdir } from 'node:fs/promises';
+import { cp, mkdtemp, readFile, rm, writeFile, mkdir, lstat } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { createHash } from 'node:crypto';
 import { files } from './validate-site.mjs';
 import { confined } from './build.mjs';
+import { build as viteBuild } from 'vite';
+import { loadPublicProfiles } from './load-staff.mjs';
+import { validateSocialLinks } from './validate-socials.mjs';
 
 const run = promisify(execFile);
 const root = fileURLToPath(new URL('../', import.meta.url));
@@ -22,12 +25,18 @@ export async function fixture(t) {
   for (const name of ['src', 'scripts', 'data', 'content']) {
     await cp(join(root, name), join(directory, name), { recursive: true });
   }
+  await cp(join(root, 'tsconfig.json'), join(directory, 'tsconfig.json'));
   // Source-only builds need runtime dependencies, not Wrangler/browser binaries.
   // Use the lockfile's dependency classification to keep fixtures small as dev
   // tooling grows, without maintaining a second list of build dependencies.
   const lock = JSON.parse(await readFile(join(root, 'package-lock.json'), 'utf8'));
   for (const [path, info] of Object.entries(lock.packages)) {
     if (path.startsWith('node_modules/') && !/** @type {{dev?: boolean}} */ (info).dev) {
+      // Optional native packages for other platforms are recorded but not installed.
+      try { await lstat(join(root, path)); } catch (error) {
+        if (error instanceof Error && 'code' in error && error.code === 'ENOENT') continue;
+        throw error;
+      }
       await cp(join(root, path), join(directory, path), { recursive: true });
     }
   }
@@ -61,6 +70,35 @@ export async function fixture(t) {
      */
     build: () => run(process.execPath, ['scripts/build.mjs'], { cwd: directory })
   };
+}
+
+// Test JSX through the same Vite compiler used by the build.
+let renderer;
+async function testRenderer() {
+  renderer ??= (async () => {
+    await mkdir(join(root, '.cache'), { recursive: true });
+    const directory = await mkdtemp(join(root, '.cache/test-render-'));
+    try {
+      await viteBuild({ root, configFile: false, publicDir: false, logLevel: 'error',
+        build: { ssr: join(root, 'scripts/test-render.tsx'), outDir: directory,
+          rollupOptions: { output: { entryFileNames: 'render.mjs' } } } });
+      return await import(pathToFileURL(join(directory, 'render.mjs')).href);
+    } finally { await rm(directory, { recursive: true, force: true }); }
+  })();
+  return renderer;
+}
+
+/** @param {Parameters<typeof loadPublicProfiles>[0]} options */
+export async function renderStaff(options) {
+  const profiles = await loadPublicProfiles(options);
+  return (await testRenderer()).profileMarkup(profiles);
+}
+
+/** @param {import('../src/types/content.ts').SocialLink[]} links
+ * @param {{publicPath?: string, newTab?: boolean}} options */
+export async function renderSocials(links, options = {}) {
+  await validateSocialLinks(links, options);
+  return (await testRenderer()).socialMarkup(links, options.newTab ?? false).replaceAll('</a><a', '</a>\n<a');
 }
 /**
  * Hash every file by relative path for output and source comparisons.

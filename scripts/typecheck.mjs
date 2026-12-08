@@ -6,7 +6,7 @@ const compiler = fileURLToPath(new URL('../node_modules/typescript/bin/tsc', imp
 let failed = false;
 
 // Check every environment even when an earlier one reports source errors.
-for (const config of ['tsconfig.json', 'src/static/tsconfig.json', 'functions/tsconfig.json']) {
+for (const config of ['tsconfig.json', 'src/tsconfig.json', 'src/static/tsconfig.json', 'functions/tsconfig.json']) {
   console.log(`Type checking ${config}`);
   const result = spawnSync(process.execPath, [compiler, '--project', config, '--noEmit'], {
     cwd: root,

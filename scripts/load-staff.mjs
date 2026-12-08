@@ -2,10 +2,8 @@ import { readFile, realpath, stat } from 'node:fs/promises';
 import { isAbsolute, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { escapeHtml, renderSocials } from './render-socials.mjs';
+import { validateSocialLinks } from './validate-socials.mjs';
 
-export const STAFF_START = '<!-- STAFF PROFILES START -->';
-export const STAFF_END = '<!-- STAFF PROFILES END -->';
 const root = fileURLToPath(new URL('../', import.meta.url));
 
 /**
@@ -55,16 +53,16 @@ function within(directory, file) {
   return path !== '' && path !== '..' && !path.startsWith('..' + sep) && !isAbsolute(path);
 }
 
-// Return complete profile markup without reading or writing generated output.
+// Never pass the raw authorization roster to the browser renderer.
 /**
- * Validate staff data, ordering, and assets, then return profile markup.
+ * Validate staff data, ordering, and assets, then return only public profile fields.
  * @param {Object} [options]
  * @param {string} [options.dataPath] - Defaults to maintained staff data.
  * @param {string} [options.orderPath] - Defaults to maintained staff order.
  * @param {string} [options.publicPath] - Asset root; defaults to src/static.
- * @returns {Promise<string>}
+ * @returns {Promise<import("../src/types/content.ts").PublicProfile[]>}
  */
-export async function renderStaff({
+export async function loadPublicProfiles({
   dataPath = resolve(root, 'data/staff.json'),
   orderPath = resolve(root, 'data/staff-order.json'),
   publicPath = resolve(root, 'src/static')
@@ -73,14 +71,14 @@ export async function renderStaff({
   try {
     data = JSON.parse(await readFile(dataPath, 'utf8'));
   } catch (error) {
-    throw new Error('Staff: cannot read valid JSON from ' + dataPath + ': ' + error.message);
+    throw new Error('Staff: cannot read valid JSON from ' + dataPath + ': ' + String(error));
   }
   requireValue(data && typeof data === 'object' && !Array.isArray(data), 'staff data must be an object keyed by staff ID.');
   let order;
   try {
     order = JSON.parse(await readFile(orderPath, 'utf8'));
   } catch (error) {
-    throw new Error('Staff: cannot read valid JSON from ' + orderPath + ': ' + error.message);
+    throw new Error('Staff: cannot read valid JSON from ' + orderPath + ': ' + String(error));
   }
   requireValue(Array.isArray(order), 'staff order must be an array of staff IDs.');
   const orderedIds = new Set();
@@ -94,7 +92,6 @@ export async function renderStaff({
     id(memberId, 'member ID');
     requireValue(orderedIds.has(memberId), 'staff order is missing ID: ' + memberId);
   }
-  const socialMarkup = new Map();
   for (const [memberId, member] of Object.entries(data)) {
     const field = 'staff[' + memberId + ']';
     requireValue(member && typeof member === 'object' && !Array.isArray(member), field + ' must be an object.');
@@ -105,7 +102,7 @@ export async function renderStaff({
       text(role, field + '.roles[' + roleIndex + ']');
     }
     requireValue(Array.isArray(member.socials), field + '.socials must be an array.');
-    socialMarkup.set(memberId, await renderSocials(member.socials, { publicPath, label: field + '.socials' }));
+    await validateSocialLinks(member.socials, { publicPath, label: field + '.socials' });
     requireValue(
       typeof member.photo === 'string' &&
         /^\/assets\/staff\/(?:[a-zA-Z0-9_-]+\/)*[a-zA-Z0-9_-]+\.(?:jpe?g|png|webp|avif)$/i.test(
@@ -127,40 +124,13 @@ export async function renderStaff({
           '.photo (' +
           member.photo +
           ') is missing or outside the staff assets folder: ' +
-          error.message
+          String(error)
       );
     }
   }
 
-  const profiles = `  <div class="staff-grid">
-${order
-  .map(memberId => {
+  return order.map(/** @param {string} memberId */ memberId => {
     const member = data[memberId];
-    return `      <article class="staff-card" aria-labelledby="${escapeHtml(memberId)}-name">
-        <img class="staff-photo" src="${escapeHtml(member.photo)}" alt="Portrait of ${escapeHtml(member.name)}" width="600" height="600" loading="lazy">
-        <h2 class="staff-name" id="${escapeHtml(memberId)}-name">${escapeHtml(member.name)}</h2>
-        <h3 class="staff-roles">${escapeHtml(formatRoles(member.roles))}</h3>${
-          member.socials.length
-            ? `
-        <div class="staff-socials">
-          ${socialMarkup.get(memberId).replace(/\n/g, '\n          ')}
-        </div>`
-            : ''
-        }
-      </article>`;
-  })
-  .join('\n')}
-  </div>`;
-  return profiles;
-}
-
-/**
- * Join ordered role names into a readable list.
- * @param {string[]} roles
- * @returns {string}
- */
-function formatRoles(roles) {
-  if (roles.length === 1) return roles[0];
-  if (roles.length === 2) return roles.join(' and ');
-  return roles.slice(0, -1).join(', ') + ', and ' + roles.at(-1);
+    return { id: memberId, name: member.name, roles: member.roles, photo: member.photo, socials: member.socials };
+  });
 }

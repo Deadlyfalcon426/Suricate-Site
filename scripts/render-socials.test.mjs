@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
-import { renderSocials, supportedPlatforms } from './render-socials.mjs';
+import { supportedPlatforms } from './validate-socials.mjs';
+import { renderSocials } from './test-helpers.mjs';
 
 const link = { platform: 'github', url: 'https://example.org/profile', title: 'Supplied title' };
 
@@ -22,7 +23,7 @@ test('all supported icons, supplied labels, repeated platforms, and ordering in 
       assert(anchor.includes('class="social-link"'));
       assert(!anchor.includes('aria-label='));
       assert(!anchor.includes(' title='));
-      assert(anchor.includes(`<img src="/assets/social-logos/${platform}.svg" alt="Custom label ${index}" width="28" height="28">`));
+      assert(anchor.includes(`<img src="/assets/social-logos/${platform}.svg" alt="Custom label ${index}" width="28" height="28"/>`));
       assert.equal(anchor.includes('target="_blank" rel="noopener noreferrer"'), newTab);
       assert.equal(anchor.includes('target='), newTab);
     }
@@ -34,8 +35,8 @@ test('escapes URLs and supplied labels without deriving them from hostnames', as
   const markup = await renderSocials([{ ...link,
     url: `https://example.org/?a=1&b="<x>'`, title: `A & B <C> "D" 'E'`
   }]);
-  assert(markup.includes('href="https://example.org/?a=1&amp;b=&quot;&lt;x&gt;&#39;"'));
-  assert(markup.includes('alt="A &amp; B &lt;C&gt; &quot;D&quot; &#39;E&#39;"'));
+  assert(markup.includes('href="https://example.org/?a=1&amp;b=&quot;&lt;x&gt;&#x27;"'));
+  assert(markup.includes('alt="A &amp; B &lt;C&gt; &quot;D&quot; &#x27;E&#x27;"'));
   assert(!markup.includes('aria-label='));
   assert(markup.includes('data-platform="github"'));
 });

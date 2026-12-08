@@ -2,33 +2,23 @@ import { cp, lstat, mkdir, mkdtemp, readFile, readdir, realpath, rename, rm, wri
 import { isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import assert from 'node:assert/strict';
-import { renderStaff } from './render-staff.mjs';
-import { loadLayoutTemplates } from './render-layout.mjs';
-import { date, markdown, records, requiredText } from './render-content.mjs';
-import { document } from '../src/templates/document.mjs';
-import { layout } from '../src/templates/layout.mjs';
+import { loadPublicProfiles } from './load-staff.mjs';
+import { validateSocialLinks } from './validate-socials.mjs';
+import { build as viteBuild } from 'vite';
+import { date, markdown, markdownInline, records, requiredText, validateAnimals, validateFaqs, validateUpdates } from './render-content.mjs';
 import { validateSite } from './validate-site.mjs';
 import { renderSitemap } from './render-sitemap.mjs';
-import { render as home } from '../src/templates/pages/home.mjs';
-import { render as animals } from '../src/templates/pages/animals.mjs';
-import { render as collection } from '../src/templates/pages/collection.mjs';
-import { render as checkout } from '../src/templates/pages/checkout.mjs';
-import { render as team } from '../src/templates/pages/team.mjs';
-import { render as updates } from '../src/templates/pages/updates.mjs';
-import { render as notFound } from '../src/templates/pages/not-found.mjs';
-import { render as dashboard } from '../src/templates/pages/staff-dashboard.mjs';
-import { render as serverError } from '../src/templates/pages/server-error.mjs';
 
 const registry = Object.freeze({
-  home: { path: 'index.html', render: home },
-  animals: { path: 'animals.html', render: animals },
-  collection: { path: 'collection.html', render: collection },
-  checkout: { path: 'checkout.html', render: checkout },
-  team: { path: 'team.html', render: team },
-  updates: { path: 'updates.html', render: updates },
-  'not-found': { path: '404.html', render: notFound },
-  'staff-dashboard': { path: 'staff/dashboard', render: dashboard },
-  'server-error': { path: '500.html', render: serverError }
+  home: { path: 'index.html', prose: { hero: 'inline', mission: 'block', impact: 'inline', transparency: 'inline', explore: 'inline' } },
+  animals: { path: 'animals.html' },
+  collection: { path: 'collection.html' },
+  checkout: { path: 'checkout.html', prose: { sandbox: 'block', 'payment-details': 'inline', tax: 'inline' } },
+  team: { path: 'team.html' },
+  updates: { path: 'updates.html' },
+  'not-found': { path: '404.html' },
+  'staff-dashboard': { path: 'staff/dashboard' },
+  'server-error': { path: '500.html' }
 });
 /**
  * Return a target path only if it is strictly inside the workspace root.
@@ -47,7 +37,10 @@ export function confined(root, target) {
  * @returns {Promise<import("node:fs").Stats|null>}
  */
 async function exists(path) {
-  try { return await lstat(path); } catch (error) { if (error.code === 'ENOENT') return null; throw error; }
+  try { return await lstat(path); } catch (error) {
+    if (error instanceof Error && 'code' in error && error.code === 'ENOENT') return null;
+    throw error;
+  }
 }
 // Never follow symlinks or junctions out of maintained source trees.
 /**
@@ -68,7 +61,7 @@ async function sourceTree(path) {
  */
 async function json(path) {
   try { return JSON.parse(await readFile(path, 'utf8')); }
-  catch (error) { throw new Error('Cannot read valid JSON from ' + path + ': ' + error.message); }
+  catch (error) { throw new Error('Cannot read valid JSON from ' + path + ': ' + String(error)); }
 }
 /**
  * Reject unsafe local asset paths.
@@ -84,7 +77,7 @@ function localResource(value) {
  * @param {Array<{key: keyof typeof registry, path: string, delivery?: string, url: string,
  * sitemap: boolean, canonical: boolean, updated: string, title: string,
  * meta: Record<string, string|{pageTitle: true}>, styles: string[],
- * scripts: Array<{src: string, location: string}>, icon: string, verifications?: string[]}>} pages
+ * icon: string, verifications?: string[]}>} pages
  * @param {{origin: string, name: string}} site
  * @returns {void}
  */
@@ -112,12 +105,8 @@ function validateManifest(pages, site) {
       else requiredText(value, 'Metadata ' + name);
       if (['og:url', 'og:image', 'twitter:image'].includes(name)) assert(typeof value === 'string' && /^\/(?!\/)[\w/.-]*$/.test(value) && !value.includes('..'), 'Metadata URL must be origin-relative');
     }
-    assert(Array.isArray(page.styles) && Array.isArray(page.scripts), 'Styles and scripts must be arrays');
+    assert(Array.isArray(page.styles), 'Styles must be an array');
     page.styles.forEach(localResource); localResource(page.icon);
-    for (const script of page.scripts) {
-      localResource(script.src);
-      assert(['head', 'body'].includes(script.location), 'Invalid script location');
-    }
     if (page.verifications) {
       assert(Array.isArray(page.verifications), 'Verifications must be an array');
       page.verifications.forEach(value => requiredText(value, 'Verification'));
@@ -151,12 +140,13 @@ export async function build(root = fileURLToPath(new URL('../', import.meta.url)
   const pages = await json(join(root, 'data/pages.json'));
   validateManifest(pages, site);
   const staticPath = confined(root, join(root, 'src/static'));
-  const templates = await loadLayoutTemplates(pathToFileURL(join(root, 'src/templates/layout') + sep), {
-    dataPath: join(root, 'data/socials.json'), publicPath: staticPath
-  });
+  const socials = await json(join(root, 'data/socials.json'));
+  await validateSocialLinks(socials, { publicPath: staticPath });
   const animalData = await json(join(root, 'data/animals.json'));
   const faqs = await json(join(root, 'data/faqs.json'));
-  const profiles = await renderStaff({ dataPath: join(root, 'data/staff.json'), orderPath: join(root, 'data/staff-order.json'), publicPath: staticPath });
+  validateAnimals(animalData);
+  validateFaqs(faqs);
+  const profiles = await loadPublicProfiles({ dataPath: join(root, 'data/staff.json'), orderPath: join(root, 'data/staff-order.json'), publicPath: staticPath });
   const updateData = await json(join(root, 'content/updates.json'));
   records(updateData, 'Updates');
   const renderedUpdates = [];
@@ -164,31 +154,54 @@ export async function build(root = fileURLToPath(new URL('../', import.meta.url)
     assert(typeof update.bodyFile === 'string' && /^updates\/(?:[a-z0-9-]+\/)*[a-z0-9-]+\.md$/.test(update.bodyFile), 'Unsafe update body path');
     renderedUpdates.push({ ...update, body: await readFile(join(root, 'content', update.bodyFile), 'utf8') });
   }
+  validateUpdates(renderedUpdates);
   const rendered = new Map();
   const mainByPage = new Map();
-  for (const page of pages) {
-    const copy = await json(join(root, 'data/pages', page.key + '.json'));
-    assert(copy && typeof copy === 'object' && !Array.isArray(copy), 'Page copy must be an object');
-    Object.entries(copy).forEach(([key, value]) => requiredText(value, 'Page copy ' + key));
-    /** @type {Record<string, string>} */
-    const prose = {};
-    const proseDir = join(root, 'content', page.key);
-    if (await exists(proseDir)) for (const file of (await readdir(proseDir)).sort()) {
-      assert(/^[a-z0-9-]+\.md$/.test(file), 'Unexpected prose file');
-      prose[file.slice(0, -3)] = await readFile(join(proseDir, file), 'utf8');
-      markdown(prose[file.slice(0, -3)]);
-    }
-    const main = registry[/** @type {keyof typeof registry} */ (page.key)].render({ copy, prose, animals: animalData, faqs, profiles, updates: renderedUpdates });
-    mainByPage.set(page.path, main);
-    rendered.set(page.path, document({ site, page, body: layout(main, page, templates) }));
-  }
   // Only these fresh, confined directories are disposable.
   const staging = confined(root, await mkdtemp(join(root, '.suricate-build-')));
   const stagedSite = confined(staging, join(staging, 'site'));
   const previous = confined(staging, join(staging, 'previous'));
   try {
-
+    // Compile the hydration entry and a separate build-only React renderer.
+    const browserAssets = join(staging, 'browser');
+    const rendererAssets = join(staging, 'renderer');
+    await viteBuild({ root, configFile: false, publicDir: false, logLevel: 'error',
+      build: { outDir: browserAssets, assetsDir: 'browser', emptyOutDir: false, manifest: true,
+        rollupOptions: { input: join(root, 'src/client/hydrate.tsx') } } });
+    const manifest = await json(join(browserAssets, '.vite/manifest.json'));
+    const browserScript = '/' + manifest['src/client/hydrate.tsx'].file;
+    await rm(join(browserAssets, '.vite'), { recursive: true });
+    await viteBuild({ root, configFile: false, publicDir: false, logLevel: 'error',
+      build: { ssr: join(root, 'scripts/render-react.tsx'), outDir: rendererAssets,
+        emptyOutDir: false, rollupOptions: { output: { entryFileNames: 'render.mjs' } } } });
+    const { renderPage, renderMain } = await import(pathToFileURL(join(rendererAssets, 'render.mjs')).href);
+    for (const page of pages) {
+      /** @type {Record<string, string>} */
+      const prose = {};
+      const proseDir = join(root, 'content', page.key);
+      if (await exists(proseDir)) {
+        for (const file of await readdir(proseDir)) assert(/^[a-z0-9-]+\.md$/.test(file), 'Unexpected prose file');
+      }
+      const entry = registry[/** @type {keyof typeof registry} */ (page.key)];
+      for (const [name, mode] of Object.entries('prose' in entry ? entry.prose : {})) {
+        const raw = await readFile(join(proseDir, name + '.md'), 'utf8');
+        prose[name] = mode === 'inline' ? markdownInline(raw) : markdown(raw);
+      }
+      const content = {
+        prose, animals: page.key === 'animals' ? animalData : [],
+        faqs: page.key === 'home' ? faqs.map(/** @param {{question: string, open: boolean, answer: string}} faq */ faq => ({ question: faq.question, open: faq.open, answer: markdown(faq.answer) })) : [],
+        profiles: page.key === 'team' ? profiles : [],
+        updates: page.key === 'updates' ? renderedUpdates.map(update => ({
+          id: update.id, title: update.title, date: update.date, body: markdown(update.body)
+        })) : []
+      };
+      const props = { page, site, content, socials, browserScript };
+      mainByPage.set(page.path, renderMain(props));
+      rendered.set(page.path, renderPage(props));
+    }
     await cp(staticPath, stagedSite, { recursive: true, errorOnExist: true, force: false, filter: path => relative(staticPath, path) !== 'tsconfig.json' && !relative(staticPath, path).split(sep).some(part => part.startsWith('.')) });
+    assert(!(await exists(join(stagedSite, 'browser'))), 'Browser asset collision');
+    await cp(join(browserAssets, 'browser'), join(stagedSite, 'browser'), { recursive: true, errorOnExist: true, force: false });
     for (const [path, html] of rendered) {
       if (path === 'staff/dashboard') continue;
       assert(!(await exists(join(stagedSite, path))), 'Static asset collides with generated page');

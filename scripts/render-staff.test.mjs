@@ -2,8 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
 import { rm } from 'node:fs/promises';
-import { renderStaff } from './render-staff.mjs';
-import { fixture, hashes } from './test-helpers.mjs';
+import { fixture, hashes, renderStaff } from './test-helpers.mjs';
 /**
  * Create a social-link fixture with a supplied URL.
  * @param {string} url
@@ -48,7 +47,7 @@ test('staff source rendering, ordered roles, escaping, photos and failed-build p
   escaped['test-member'].socials = [link('https://example.org/?a=1&b=2'), link('https://example.org/two')];
   await f.write('data/staff.json', escaped);
   const html = await renderStaff(options);
-  assert(html.includes('A &amp; B &lt;C&gt; &quot;D&quot; &#39;E&#39;'));
+  assert(html.includes('A &amp; B &lt;C&gt; &quot;D&quot; &#x27;E&#x27;'));
   assert(html.includes('href="https://example.org/?a=1&amp;b=2"'));
   assert.equal((html.match(/<a /g) || []).length, 3);
   await f.write('data/staff.json', source);
