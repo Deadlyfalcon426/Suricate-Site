@@ -18,7 +18,7 @@ import {
  */
 
 /**
- * Create an uncached authentication error response.
+ * Create a error response with chosen message and html status code
  * @param {string} [msg="Invalid Authentication Request"]
  * @param {number} [status=400]
  * @returns {Response}
