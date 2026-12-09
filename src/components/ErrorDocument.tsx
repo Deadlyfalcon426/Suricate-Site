@@ -4,14 +4,15 @@ import { Header } from './Header.tsx';
 import { Footer } from './Footer.tsx';
 import socials from "../../data/socials.json";
 import { SessionProvider } from "../client/SessionProvider.tsx";
-import { Page } from '../pages/Page.tsx';
 
-interface ErrorDocumentProps {
+export interface ErrorDocumentProps {
     status: number;
     message: string;
+    browserScript: string;
 }
 
-export function ErrorDocument({ status, message }: ErrorDocumentProps) {
+export function ErrorDocument(props: ErrorDocumentProps) {
+    const {status, message, browserScript} = props;
     return (
         <html lang="en">
             <head>
@@ -30,6 +31,14 @@ export function ErrorDocument({ status, message }: ErrorDocumentProps) {
                     <ErrorPage status={status} message={message} />
                     <Footer socials={socials} floating={false} />
                 </SessionProvider>
+                <script
+                    id="error-data"
+                    type="application/json"
+                    dangerouslySetInnerHTML={{
+                        __html: JSON.stringify(props).replaceAll('<', '\\u003c')
+                    }}
+                />
+                <script type="module" src={browserScript} />
             </body>
         </html>
     );

@@ -2,6 +2,7 @@ import staff from "../../data/staff.json";
 import { ErrorDocument } from "../components/ErrorDocument.tsx";
 import { renderToString } from "react-dom/server";
 import { createElement } from "react";
+import browserScript from "../../.suricate-generated/browser-script.js";
 
 /*
 import {
@@ -32,7 +33,8 @@ export function invalidAuthResponse(msg, status) {
     if(!msg) msg="Invalid Authentication Request";
     const page = createElement(ErrorDocument, {
         status: status,
-        message: msg
+        message: msg,
+        browserScript: browserScript
     });
     //above is a react comp so we gotta like make it into html
     const html = "<!doctype html>\n" + renderToString(page);
