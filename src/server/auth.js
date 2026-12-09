@@ -2,7 +2,7 @@ import staff from "../../data/staff.json";
 import { ErrorDocument } from "../components/ErrorDocument.tsx";
 import { renderToString } from "react-dom/server";
 import { createElement } from "react";
-import browserScript from "../../.suricate-generated/browser-script.js";
+import browserScript from "../../.suricate-generated/dashboard.js";
 
 /*
 import {
