@@ -1,5 +1,5 @@
 import staff from "../../data/staff.json";
-import { ErrorPage } from "../pages/ErrorPage.tsx";
+import { ErrorDocument } from "../components/ErrorDocument.tsx";
 import { renderToString } from "react-dom/server";
 import { createElement } from "react";
 
@@ -30,12 +30,12 @@ import {
 export function invalidAuthResponse(msg, status) {
     if(!status) status=400;
     if(!msg) msg="Invalid Authentication Request";
-    const page = createElement(ErrorPage, {
+    const page = createElement(ErrorDocument, {
         status: status,
         message: msg
     });
     //above is a react comp so we gotta like make it into html
-    const html = renderToString(page);
+    const html = "<!doctype html>\n" + renderToString(page);
     return new Response(html, {
         status: status,
         headers: {
