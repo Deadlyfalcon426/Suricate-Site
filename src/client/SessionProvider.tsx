@@ -78,19 +78,13 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     const restore = (event: PageTransitionEvent) => {
       if (event.persisted) void refresh();
     };
-    const visibility = () => {
-      if (document.visibilityState === 'visible') void refresh();
-      else clear();
-    };
     window.addEventListener('pageshow', restore);
     window.addEventListener('pagehide', clear);
-    document.addEventListener('visibilitychange', visibility);
     return () => {
       pending.current?.abort();
       pending.current = null;
       window.removeEventListener('pageshow', restore);
       window.removeEventListener('pagehide', clear);
-      document.removeEventListener('visibilitychange', visibility);
     };
   }, [refresh, clear]);
 
@@ -98,9 +92,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     <SessionContext.Provider
       value={{
         session,
-        refresh: () => {
-          void refresh();
-        }
+        refresh
       }}
     >
       {children}
