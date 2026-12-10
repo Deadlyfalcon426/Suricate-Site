@@ -216,7 +216,12 @@ export async function build(root = fileURLToPath(new URL('../', import.meta.url)
     const moduleInfo = await exists(modulePath);
     assert(!moduleInfo || (moduleInfo.isFile() && !moduleInfo.isSymbolicLink()), 'Unsafe generated module');
     const stagedModule = join(staging, 'dashboard.js');
-    await writeFile(stagedModule, 'export default ' + JSON.stringify(rendered.get('staff/dashboard')) + ';\n', 'utf8');
+    await writeFile(
+      stagedModule,
+      'export default ' + JSON.stringify(rendered.get('staff/dashboard')) + ';\n' +
+      'export const browserScript = ' + JSON.stringify(browserScript) + ';\n',
+      'utf8'
+    );
     await checkOutput();
     if (await exists(output)) await rename(output, previous);
     let published = false;

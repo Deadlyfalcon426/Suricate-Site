@@ -1,4 +1,9 @@
 import staff from "../../data/staff.json";
+import { ErrorDocument } from "../components/ErrorDocument.tsx";
+import { renderToString } from "react-dom/server";
+import { createElement } from "react";
+import browserScript from "../../.suricate-generated/dashboard.js";
+
 /*
 import {
     invalidAuthResponse,
@@ -19,17 +24,24 @@ import {
 
 /**
  * Create a error response with chosen message and html status code
- * @param {string} [msg="Invalid Authentication Request"]
- * @param {number} [status=400]
+ * @param {string} [msg]
+ * @param {number} [status]
  * @returns {Response}
  */
-export function invalidAuthResponse(msg = "Invalid Authentication Request",status = 400){
-    if(msg==""){
-        msg = "Invalid Authentication Request";
-    }
-    return new Response(msg, {
-        status: status, 
+export function invalidAuthResponse(msg, status) {
+    if(!status) status=400;
+    if(!msg) msg="Invalid Authentication Request";
+    const page = createElement(ErrorDocument, {
+        status: status,
+        message: msg,
+        browserScript: browserScript
+    });
+    //above is a react comp so we gotta like make it into html
+    const html = "<!doctype html>\n" + renderToString(page);
+    return new Response(html, {
+        status: status,
         headers: {
+            "Content-Type": "text/html; charset=utf-8",
             "Cache-Control": "no-store"
         }
     });
